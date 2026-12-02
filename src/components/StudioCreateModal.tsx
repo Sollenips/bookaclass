@@ -3,8 +3,7 @@ import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
-import { geocodeAddress } from '@/lib/geocode';
-import { planClasses, scheduledClassFields, safeHttps } from '@/lib/schoolPublish';
+import { safeHttps } from '@/lib/schoolPublish';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import { emptyListingValues, expandScheduleDays, formatSchedule, type ListingFormValues } from '@/lib/listingForm';
 
@@ -13,8 +12,7 @@ type Props = {
   onSaved: () => void;
 };
 
-// "Add Studio" in the Admin Dashboard: the same form visitors see under "List Your School".
-// It publishes the school and its classes straight away, exactly like approving an application.
+// Staff-entered schools use the same agreement workflow as public applications.
 export function StudioCreateModal({ onClose, onSaved }: Props) {
   const { t } = useI18n();
   const [form, setForm] = useState<ListingFormValues>(emptyListingValues);
@@ -46,20 +44,17 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
         cost: cost.trim(),
         availability: availability.trim(),
       }));
-    const planned = planClasses(rows);
-    const point = await geocodeAddress(address, form.area);
-
-    const { data, error: storeErr } = await supabase
-      .from('stores')
-      .insert([
+    const { error: saveError } = await supabase.from('pre_registrations').insert([
         {
+          role: 'store',
+          email_status: 'skipped',
           name,
           description,
           category,
           area: form.area,
           address,
           phone: form.phone.trim(),
-          email: form.email.trim(),
+          email: form.email.trim().toLowerCase(),
           image_url: cover,
           photo_url_1: safeHttps(form.photo_url_1),
           photo_url_2: safeHttps(form.photo_url_2),
@@ -73,45 +68,13 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
               cost: t('lf.cost'),
               availability: t('lf.availability'),
             }) || null,
-          latitude: point?.latitude ?? null,
-          longitude: point?.longitude ?? null,
-          geocoded_at: point ? new Date().toISOString() : null,
+          schedule_rows: rows,
         },
-      ])
-      .select('id')
-      .single();
-
-    if (storeErr || !data) {
-      setError(`${t('admin.errorSave')} (${storeErr?.message ?? 'no id returned'})`);
+      ]);
+    if (saveError) {
+      setError(`${t('admin.errorSave')} (${saveError.message})`);
       setSaving(false);
       return;
-    }
-
-    // Publish its classes; if that fails, undo the school so nothing is half-saved
-    if (planned.length > 0) {
-      const classes = await supabase.from('classes').insert(
-        planned.map((c) => ({
-          store_id: data.id,
-          ...scheduledClassFields(data.id, c),
-          title: c.title,
-          description: description || `${c.title} - ${name}`,
-          category,
-          instructor: name,
-          age_min: c.age_min,
-          age_max: c.age_max,
-          price_eur: c.price_eur,
-          duration_minutes: c.duration_minutes,
-          capacity: c.capacity,
-          weekly_schedule: c.weekly_schedule || '-',
-          image_url: cover,
-        }))
-      );
-      if (classes.error) {
-        await supabase.from('stores').delete().eq('id', data.id);
-        setError(`${t('admin.errorSave')} (${classes.error.message})`);
-        setSaving(false);
-        return;
-      }
     }
     onSaved();
   };

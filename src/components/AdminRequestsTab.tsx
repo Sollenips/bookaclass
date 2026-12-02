@@ -1,6 +1,6 @@
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedAvailability, isUnlimitedCapacity } from '@/lib/availability';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   Check,
   Loader2,
@@ -23,10 +23,12 @@ import { geocodeAddress } from '@/lib/geocode';
 import { schoolApplicationPhotoUrl } from '@/lib/studioImageUpload';
 import { planClasses, scheduledClassFields, requestScheduleRows, type PlannedClass } from '@/lib/schoolPublish';
 import { StudioRequestEditModal } from '@/components/StudioRequestEditModal';
+import { AdminSchoolAgreement } from '@/components/AdminSchoolAgreement';
 
 type Props = {
   requests: PreRegistration[];
   rejected?: PreRegistration[];
+  approved?: PreRegistration[];
   onChanged: () => void;
   onFlash: (message: string) => void;
 };
@@ -62,10 +64,23 @@ function Detail({ icon: Icon, label, children }: { icon?: React.ComponentType<{ 
   );
 }
 
-export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }: Props) {
+function PendingAgreement({ request, onEligibility }: {
+  request: PreRegistration;
+  onEligibility: (id: string, eligible: boolean) => void;
+}) {
+  const update = useCallback((eligible: boolean) => onEligibility(request.id, eligible), [request.id, onEligibility]);
+  return <AdminSchoolAgreement request={request} onPublishEligibility={update} />;
+}
+
+export function AdminRequestsTab({ requests, rejected = [], approved = [], onChanged, onFlash }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingReq, setEditingReq] = useState<PreRegistration | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [eligibility, setEligibility] = useState<Record<string, boolean>>({});
+  const updateEligibility = useCallback((id: string, eligible: boolean) => {
+    setEligibility((current) => ({ ...current, [id]: eligible }));
+  }, []);
   const label = (key: string) => t(key).replace(/\s*\*$/, '');
 
   const approvingRef = useRef(false);
@@ -81,124 +96,49 @@ export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }
     const cover = schoolApplicationPhotoUrl(req.image_url);
     const planned = planClasses(requestScheduleRows(req));
 
-    // If an earlier attempt for this same application already created the school
-    // (for example the final save failed), reuse that school instead of creating a copy.
-    const found = await supabase
-      .from('stores')
-      .select('id')
-      .eq('name', name)
-      .eq('email', req.email)
-      .eq('address', address)
-      .eq('area', area)
-      .order('created_at', { ascending: true })
-      .limit(1);
-    if (found.error) {
-      alert(`${t('admin.errorSave')} (${found.error.message})`);
-      setBusyId(null);
-      return;
-    }
-    const existingId: string | null = found.data?.[0]?.id ?? null;
-
-    const point = existingId ? null : await geocodeAddress(address, area);
-
-    // 1) prepare the school (skipped when it already exists)
-    let storeId: string | null = existingId;
-    const created = !existingId;
-    if (!storeId) {
-      const { data, error } = await supabase
-        .from('stores')
-        .insert([
-          {
-            name,
-            description,
-            category,
-            area,
-            address,
-            phone: req.phone ?? '',
-            email: req.email,
-            image_url: cover,
-            photo_url_1: schoolApplicationPhotoUrl(req.photo_url_1),
-            photo_url_2: schoolApplicationPhotoUrl(req.photo_url_2),
-            school_manager: req.school_manager,
-            disability_access: req.disability_access ?? false,
-            accessibility_info: req.accessibility_info,
-            rate_info: req.rate_info,
-            weekly_schedule: req.weekly_schedule,
-            latitude: point?.latitude ?? null,
-            longitude: point?.longitude ?? null,
-            geocoded_at: point ? new Date().toISOString() : null,
-          },
-        ])
-        .select('id')
-        .single();
-
-      if (error || !data) {
-        alert(`${t('admin.errorSave')} (${error?.message ?? 'no id returned'})`);
-        setBusyId(null);
-        return;
-      }
-      storeId = data.id;
-    }
-    const sid = storeId as string;
-
-    // 2) prepare its classes (if this fails, undo the school so nothing is half-published)
-    // A reused school only gets classes if it has none yet, so classes are never doubled.
-    let needClasses = planned.length > 0;
-    if (needClasses && !created) {
-      const have = await supabase.from('classes').select('id', { count: 'exact', head: true }).eq('store_id', sid);
-      if (have.error) {
-        alert(`${t('admin.errorSave')} (${have.error.message})`);
-        setBusyId(null);
-        return;
-      }
-      needClasses = (have.count ?? 0) === 0;
-    }
-    if (needClasses) {
-      const classes = await supabase.from('classes').insert(
-        planned.map((c) => ({
-          store_id: sid,
-          ...scheduledClassFields(sid, c),
-          title: c.title,
-          description: description || `${c.title} - ${name}`,
-          category,
-          instructor: name,
-          age_min: c.age_min,
-          age_max: c.age_max,
-          price_eur: c.price_eur,
-          duration_minutes: c.duration_minutes,
-          capacity: c.capacity,
-          weekly_schedule: c.weekly_schedule || '-',
+    try {
+      const proposedStore = crypto.randomUUID();
+      const point = await geocodeAddress(address, area);
+      const classes = planned.map((c) => ({
+        ...scheduledClassFields(proposedStore, c),
+        title: c.title,
+        description: description || `${c.title} - ${name}`,
+        category,
+        instructor: name,
+        age_min: c.age_min,
+        age_max: c.age_max,
+        price_eur: c.price_eur,
+        duration_minutes: c.duration_minutes,
+        capacity: c.capacity,
+        weekly_schedule: c.weekly_schedule || '-',
+        image_url: cover,
+      }));
+      const { data, error } = await supabase.rpc('approve_school_partner_application', {
+        p_application: req.id,
+        p_proposed_store: proposedStore,
+        p_location: {
+          fallback_category: category,
+          latitude: point?.latitude ?? null,
+          longitude: point?.longitude ?? null,
           image_url: cover,
-        }))
-      );
-      if (classes.error) {
-        if (created) await supabase.from('stores').delete().eq('id', sid);
-        alert(`${t('admin.errorSave')} (${classes.error.message})`);
-        setBusyId(null);
+          photo_url_1: schoolApplicationPhotoUrl(req.photo_url_1),
+          photo_url_2: schoolApplicationPhotoUrl(req.photo_url_2),
+        },
+        p_classes: classes,
+      });
+      if (error) {
+        alert(`${t('admin.errorSave')} (${error.message})`);
         return;
       }
-    }
-
-    // Publish the prepared school and approve the application in one transaction.
-    const { error: publishError } = await supabase.rpc('publish_school_application', {
-      application_id: req.id,
-      school_id: sid,
-    });
-    if (publishError) {
-      alert(`${t('admin.errorSave')} (${publishError.message})`);
+      onFlash(t(data?.location_known ? 'admin.requestApproved' : 'admin.requestApprovedNoLocation', { count: planned.length }));
+    } finally {
       setBusyId(null);
-      return;
     }
-
-    setBusyId(null);
-    onFlash(
-      t(point || !created ? 'admin.requestApproved' : 'admin.requestApprovedNoLocation', { count: planned.length })
-    );
     onChanged();
   };
 
   const handleApprove = async (req: PreRegistration) => {
-    if (approvingRef.current) return;
+    if (approvingRef.current || !eligibility[req.id]) return;
     approvingRef.current = true;
     try {
       await approveRequest(req);
@@ -261,20 +201,12 @@ export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }
       </div>
     ) : null;
 
-  if (requests.length === 0) {
-    return (
-      <>
-        <div className="text-center py-16 text-stone-400">
-          <p className="text-sm">{t('admin.requestsEmpty')}</p>
-        </div>
-        {rejectedList}
-      </>
-    );
-  }
-
   return (
     <>
     <div className="space-y-4">
+      {requests.length === 0 && (
+        <p className="py-16 text-center text-sm text-stone-400">{t('admin.requestsEmpty')}</p>
+      )}
       {editingReq && (
         <StudioRequestEditModal
           key={editingReq.id}
@@ -377,6 +309,7 @@ export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }
               )}
             </div>
 
+            <PendingAgreement key={JSON.stringify([req.email, req.name, req.address])} request={req} onEligibility={updateEligibility} />
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 {email === 'sent' && (
@@ -418,7 +351,7 @@ export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }
                 </button>
                 <button
                   onClick={() => handleApprove(req)}
-                  disabled={busy}
+                  disabled={busy || !eligibility[req.id]}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
@@ -433,12 +366,18 @@ export function AdminRequestsTab({ requests, rejected = [], onChanged, onFlash }
                 </button>
               </div>
             </div>
-            <p className="text-[11px] text-stone-400 mt-2 text-right">{t('admin.req.approveHint')}</p>
+            <p className="mt-2 text-right text-xs text-stone-500">{eligibility[req.id] ? t('admin.req.approveHint') : t('admin.req.agreementRequired')}</p>
           </div>
         );
       })}
     </div>
     {rejectedList}
+    {approved.length > 0 && (
+      <details className="mt-6" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
+        <summary className="cursor-pointer font-semibold">Ιστορικό αποδεκτών συμφωνητικών</summary>
+        {historyOpen && approved.map((request) => <AdminSchoolAgreement key={request.id} request={request} archived />)}
+      </details>
+    )}
     </>
   );
 }

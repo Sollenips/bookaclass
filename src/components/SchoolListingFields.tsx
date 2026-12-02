@@ -1,3 +1,4 @@
+import { SchoolAddressInput } from '@/components/SchoolAddressInput';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Accessibility, Plus, Trash2 } from 'lucide-react';
@@ -33,6 +34,9 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
   const areaId = useId();
   const [customAreaSelected, setCustomAreaSelected] = useState(false);
   const usesCustomArea = customAreaSelected || Boolean(values.area && (values.area === 'Other' || !LISTING_AREAS.some(({ value }) => value === values.area)));
+
+  const listingArea = LISTING_AREAS.find(({ value }) => value === values.area);
+  const addressArea = !usesCustomArea && listingArea ? t(`lf.${listingArea.key}`) : values.area;
 
   const textOf =
     (field: TextField) =>
@@ -105,10 +109,15 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         </div>
       </div>
 
-      <div>
-        <label className={studioLabelCls}>{t('lf.address')}</label>
-        <input value={values.address} onChange={textOf('address')} required className={studioInputCls} />
-      </div>
+      {showPrivacy ? (
+        <SchoolAddressInput value={values.address} area={addressArea}
+          onChange={(address) => onChange((current) => ({ ...current, address }))} />
+      ) : (
+        <label className="block">
+          <span className={studioLabelCls}>{t('lf.address')}</span>
+          <input value={values.address} onChange={textOf('address')} required className={studioInputCls} />
+        </label>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

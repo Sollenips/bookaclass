@@ -39,6 +39,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [approvingClassId, setApprovingClassId] = useState<string | null>(null);
   const [requests, setRequests] = useState<PreRegistration[]>([]);
   const [rejectedRequests, setRejectedRequests] = useState<PreRegistration[]>([]);
+  const [approvedRequests, setApprovedRequests] = useState<PreRegistration[]>([]);
   const [locating, setLocating] = useState<{ done: number; total: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingClass, setEditingClass] = useState<ClassItem | null>(null);
@@ -48,13 +49,11 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [approvingStoreId, setApprovingStoreId] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    const [classesRes, bookingsRes, storesRes, requestsRes] = await Promise.all([
-      supabase.from('classes').select('*, store:stores(*)').order('created_at', { ascending: false }),
-      supabase.from('bookings').select('*').order('created_at', { ascending: false }),
-      supabase.from('stores').select('*').order('created_at', { ascending: true }),
+  const fetchRequests = useCallback(async () => {
+    const [requestsRes, approvedRes] = await Promise.all([
       supabase.from('pre_registrations').select('*').eq('role', 'store').is('approved_at', null).order('created_at', { ascending: false }),
+      supabase.from('pre_registrations').select('*').eq('role', 'store').not('approved_at', 'is', null)
+        .not('store_id', 'is', null).is('rejected_at', null).order('approved_at', { ascending: false }),
     ]);
     if (requestsRes.data) {
       // rejected applications are kept (rejected_at is set) but are never shown as pending
@@ -62,15 +61,33 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
       setRequests(all.filter((r) => !r.rejected_at));
       setRejectedRequests(all.filter((r) => r.rejected_at));
     }
+    if (approvedRes.data) setApprovedRequests(approvedRes.data as PreRegistration[]);
+  }, []);
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    const [classesRes, bookingsRes, storesRes] = await Promise.all([
+      supabase.from('classes').select('*, store:stores(*)').order('created_at', { ascending: false }),
+      supabase.from('bookings').select('*').order('created_at', { ascending: false }),
+      supabase.from('stores').select('*').order('created_at', { ascending: true }),
+      fetchRequests(),
+    ]);
     if (classesRes.data) setClasses(classesRes.data as ClassItem[]);
     if (bookingsRes.data) setBookings(bookingsRes.data as Booking[]);
     if (storesRes.data) setStores(storesRes.data as Store[]);
     setLoading(false);
-  }, []);
+  }, [fetchRequests]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (tab !== 'requests') return;
+    void fetchRequests();
+    const timer = window.setInterval(() => { if (!document.hidden) void fetchRequests(); }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [fetchRequests, tab]);
 
   const showFlash = (msg: string) => {
     setFlash(msg);
@@ -330,7 +347,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             tCat={tCat}
           />
         ) : tab === 'requests' ? (
-          <AdminRequestsTab requests={requests} rejected={rejectedRequests} onChanged={() => {
+          <AdminRequestsTab requests={requests} rejected={rejectedRequests} approved={approvedRequests} onChanged={() => {
             void fetchData();
             onPublicationChanged();
           }} onFlash={showFlash} />
@@ -361,7 +378,12 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
       {showStudioForm && !editingStore && (
         <StudioCreateModal
           onClose={() => { setShowStudioForm(false); }}
-          onSaved={handleSaveStore}
+          onSaved={() => {
+            setShowStudioForm(false);
+            setTab('requests');
+            showFlash(t('admin.studioSaved'));
+            void fetchData();
+          }}
         />
       )}
 
