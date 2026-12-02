@@ -98,7 +98,11 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
 
     try {
       const proposedStore = crypto.randomUUID();
-      const point = await geocodeAddress(address, area);
+      const point = req.latitude != null && req.longitude != null
+        && Number.isFinite(req.latitude) && Number.isFinite(req.longitude)
+        && Math.abs(req.latitude) <= 90 && Math.abs(req.longitude) <= 180
+        ? { latitude: req.latitude, longitude: req.longitude }
+        : await geocodeAddress(address, area);
       const classes = planned.map((c) => ({
         ...scheduledClassFields(proposedStore, c),
         title: c.title,
