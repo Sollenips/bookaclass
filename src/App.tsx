@@ -7,7 +7,7 @@ import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
 import { groupSchools, schoolPhotos, combineSchoolSchedules, locatedSchool } from '@/lib/schoolGroups';
-import { LessonComparison, LESSON_COMPARISON_LIMIT } from '@/components/LessonComparison';
+import { LessonComparison, LESSON_COMPARISON_LIMIT } from '@/components/SchoolComparison';
 import { ClassCard } from '@/components/ClassCard';
 import { ClassDetail } from '@/components/ClassDetail';
 import { RequestForm, RequestSuccess } from '@/components/RequestForm';
