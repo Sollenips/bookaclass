@@ -6,8 +6,6 @@ import { filterAreaOptions } from '@/lib/areas';
 import './HeroCollage.css';
 import './HolidayTree.css';
 
-const animatedActivities = new Set(['dance', 'painting', 'swimming', 'guitar']);
-
 type Props = {
   schoolsOnly: boolean;
   schoolAreas: string[];
@@ -229,11 +227,9 @@ export function Hero({
               return (
                 <div key={activity} className={`hero-collage__frame hero-collage__tile--${activity}`}>
                   <img className="hero-collage__tile" src={mediaPath + '.jpg'} alt="" decoding="async" />
-                  {animatedActivities.has(activity) && (
-                    <video className="hero-collage__tile hero-collage__video" src={mediaPath + '.mp4'}
-                      poster={mediaPath + '.jpg'} muted loop playsInline preload="none"
-                      onError={event => { event.currentTarget.style.display = 'none'; }} />
-                  )}
+                  <video className="hero-collage__tile hero-collage__video" src={mediaPath + '.mp4'}
+                    poster={mediaPath + '.jpg'} muted loop playsInline preload="none"
+                    onError={event => { event.currentTarget.style.display = 'none'; }} />
                   {activity === 'painting' && <img className="hero-collage__bow" src={import.meta.env.BASE_URL + 'hero/christmas-bow.png'} alt="" />}
                 </div>
               );
