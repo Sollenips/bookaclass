@@ -1,3 +1,4 @@
+import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -92,7 +93,7 @@ function AppContent() {
 
   const [view, setView] = useState<View>(() => signupReturn.memberDestination || signupReturn.signupSession ? 'student-return' : 'browse');
   const [browseMode, setBrowseMode] = useState<BrowseMode>('home');
-  const [scrollToResults, setScrollToResults] = useState<boolean | 'how-it-works' | 'category-results' | 'class-search'>(false);
+  const [scrollToResults, setScrollToResults] = useState<boolean | 'classes' | 'how-it-works' | 'category-results' | 'class-search'>(false);
 
   useEffect(() => {
     if (view !== 'browse' || !scrollToResults) return;
@@ -112,7 +113,21 @@ function AppContent() {
   const [schoolLayout, setSchoolLayout] = useState<'list' | 'map'>('list');
 
   const [search, setSearch] = useState('');
-  const showSearchResults = browseMode === 'home' && Boolean(normalizeSearch(search));
+  const [todayOnly, setTodayOnly] = useState(false);
+  const [todayWeekday, setTodayWeekday] = useState(weekdayInAthens);
+  const showSearchResults = browseMode === 'home' && (todayOnly || Boolean(normalizeSearch(search)));
+
+  useEffect(() => {
+    if (!todayOnly) return;
+    const syncDay = () => setTodayWeekday(weekdayInAthens());
+    syncDay();
+    const timer = window.setInterval(syncDay, 15_000);
+    window.addEventListener('focus', syncDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', syncDay);
+    };
+  }, [todayOnly]);
   const [filterArea, setFilterArea] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
   const [selectedClassGroup, setSelectedClassGroup] = useState<ClassGroup | null>(null);
@@ -221,11 +236,12 @@ function AppContent() {
       if (selectedClassGroup && classGroup(cls) !== selectedClassGroup) return false;
       if (!matchesInterest(filterCategory, cls.category, cls.title)) return false;
       if (!matchesAge(cls, filterAge)) return false;
+      if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
       return includesSearch(q, cls.title, cls.instructor, cls.category, cls.store?.name,
         tCat(cls.category, 'el'), tCat(cls.category, 'en'), cls.store?.area,
         cls.store ? tArea(cls.store.area) : undefined);
     });
-  }, [classes, search, selectedSchool, selectedClassGroup, filterArea, filterCategory, filterAge, tCat, tArea]);
+  }, [classes, search, selectedSchool, selectedClassGroup, filterArea, filterCategory, filterAge, todayOnly, todayWeekday, tCat, tArea]);
 
   const filteredScheduledClasses = filteredClasses.flatMap((cls) => {
     if (!cls.schedule_key || !cls.store) return [];
@@ -270,7 +286,7 @@ function AppContent() {
       && matchesInterest(filterCategory, group.school.category)
       && includesSearch(schoolQuery, group.school.name, group.school.address, tArea(group.school.area),
         group.school.category, tCat(group.school.category, 'el'), tCat(group.school.category, 'en'));
-    if (!filterSchool && !matchesSchool && !matchingClasses.length) return [];
+    if (!matchingClasses.length && (todayOnly || (!filterSchool && !matchesSchool))) return [];
 
     const store = locatedSchool(group.stores);
     return [{ key, store: store ?? group.school, classes: matchingClasses, located: Boolean(store) }];
@@ -288,7 +304,7 @@ function AppContent() {
     (filterSchool ? 1 : 0) +
     (filterArea !== 'all' ? 1 : 0) +
     (filterCategory !== 'all' ? 1 : 0) +
-    (filterAge !== 'all' ? 1 : 0);
+    (filterAge !== 'all' ? 1 : 0) + Number(todayOnly);
 
   const clearFilters = () => {
     setSelectedClassGroup(null);
@@ -297,6 +313,7 @@ function AppContent() {
     setFilterArea('all');
     setFilterCategory('all');
     setFilterAge('all');
+    setTodayOnly(false);
   };
 
   const handleSelectClass = (cls: ClassItem) => {
@@ -473,8 +490,8 @@ function AppContent() {
         schoolAreas={schools.map(({ area }) => area).filter((area) => area && area !== 'Other')}
         onSearch={setSearch}
         onSearchSubmit={() => {
-          if (!normalizeSearch(search)) return;
-          const target = browseMode === 'schools' || (showSearchResults && filteredSchools.length > 0) ? 'schools' : 'classes';
+          if (!todayOnly && !normalizeSearch(search)) return;
+          const target = !todayOnly && (browseMode === 'schools' || (showSearchResults && filteredSchools.length > 0)) ? 'schools' : 'classes';
           document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
         searchValue={search}
@@ -483,7 +500,7 @@ function AppContent() {
         filterCategory={filterCategory}
         setFilterCategory={(category) => {
           setFilterCategory(category);
-          if (category !== 'all') {
+          if (category !== 'all' && !todayOnly) {
             setFilterSchool(null);
             browseResults('schools');
           }
@@ -492,6 +509,20 @@ function AppContent() {
         setFilterAge={(age) => {
           setFilterSchool(null);
           setFilterAge(age);
+        }}
+        todayOnly={todayOnly}
+        onToggleToday={() => {
+          if (todayOnly) {
+            setTodayOnly(false);
+            return;
+          }
+          setTodayWeekday(weekdayInAthens());
+          setTodayOnly(true);
+          setFilterSchool(null);
+          setSelectedClassGroup(null);
+          setLayout('list');
+          setBrowseMode('home');
+          setScrollToResults('classes');
         }}
         activeFilterCount={activeFilterCount - Number(browseMode === 'schools' && Boolean(filterSchool))}
         onClear={clearFilters}
@@ -541,7 +572,7 @@ function AppContent() {
         </section>
       )}
 
-      {(browseMode === 'schools' || showSearchResults) && (
+      {!todayOnly && (browseMode === 'schools' || showSearchResults) && (
         <section id="schools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-2xl font-bold text-stone-900">{t('nav.schools')}</h1>
@@ -603,6 +634,7 @@ function AppContent() {
       )}
 
       {browseMode !== 'categories' && <section hidden={browseMode !== 'classes' && !showSearchResults} id="classes" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
+        {todayOnly && <h2 className="mb-4 text-2xl font-bold">{t('filter.today')}</h2>}
         {selectedSchool && (
           <button type="button" onClick={handleBackToSchools}
             className="mb-5 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
@@ -708,7 +740,7 @@ function AppContent() {
         ) : visibleClassCount === 0 ? (
           <div className="text-center py-24">
             <p className="text-lg font-semibold text-stone-800">
-              {t(classes.length === 0 ? 'browse.noPublishedClasses' : 'browse.noResults')}
+              {t(todayOnly ? 'browse.noTodayResults' : classes.length === 0 ? 'browse.noPublishedClasses' : 'browse.noResults')}
             </p>
             {classes.length === 0 && isAdmin && (
               <button type="button" onClick={handleAccountClick}

@@ -38,6 +38,8 @@ const dict: Dict = {
   'hero.interest': { en: 'Interest', el: 'ΕΝΔΙΑΦΕΡΟΝ' },
 
   // Filters
+  'filter.today': { en: 'Classes today', el: 'Μαθήματα σήμερα' },
+  'browse.noTodayResults': { en: 'No classes are scheduled today with these filters.', el: 'Δεν βρέθηκαν προγραμματισμένα μαθήματα για σήμερα με αυτά τα φίλτρα.' },
   'filter.active': { en: 'active', el: 'ενεργά' },
   'filter.clear': { en: 'Clear', el: 'Καθαρισμός' },
   'filter.allAreas': { en: 'All areas', el: 'Όλες οι περιοχές' },
@@ -371,6 +373,9 @@ const dict: Dict = {
   'student.guardianSignup': { en: 'A parent or legal guardian must create the account using their own details and email address.', el: 'Ο λογαριασμός πρέπει να δημιουργηθεί από γονέα ή νόμιμο κηδεμόνα, με τα δικά του στοιχεία και email.' },
   'student.guardianCheck': { en: 'I am the parent or legal guardian and I am 18 or older.', el: 'Είμαι ο γονέας ή ο νόμιμος κηδεμόνας και είμαι 18 ετών και άνω.' },
   'student.fullName': { en: 'Full name', el: 'Ονοματεπώνυμο' },
+  'student.legalAccept': { en: 'I accept the Terms of Use and confirm that I have read the Privacy Policy.', el: 'Αποδέχομαι τους Όρους Χρήσης και δηλώνω ότι διάβασα την Πολιτική Απορρήτου.' },
+  'student.termsTitle': { en: 'Terms of Use', el: 'Όροι Χρήσης' },
+  'student.privacyTitle': { en: 'Member Privacy Policy', el: 'Πολιτική Απορρήτου Μέλους' },
   'student.signup': { en: 'Create a Book@Class account', el: 'Κάνε εγγραφή στο Book@Class' },
   'student.account': { en: 'My account', el: 'Ο λογαριασμός μου' },
   'student.recommendedClasses': { en: 'Recommended classes', el: 'Προτεινόμενα μαθήματα' },
@@ -600,6 +605,7 @@ const dict: Dict = {
   'listing.securityLoading': { en: 'Loading Cloudflare verification…', el: 'Φόρτωση επαλήθευσης Cloudflare…' },
   'listing.error': { en: 'Something went wrong. Please try again.', el: 'Κάτι πήγε στραβά. Δοκιμάστε ξανά.' },
   'listing.privacy': { en: 'We only use these details to contact you about your listing.', el: 'Χρησιμοποιούμε αυτά τα στοιχεία μόνο για να επικοινωνήσουμε μαζί σας για την καταχώρισή σας.' },
+  'listing.addressNumberNotFound': { en: 'This street number was not found on the map. You can keep the address you typed.', el: 'Ο αριθμός της οδού δεν βρέθηκε στον χάρτη. Μπορείς να κρατήσεις τη διεύθυνση που έγραψες.' },
   'listing.addressNoResults': { en: 'No matching address. Try adding the street number or area.', el: 'Δεν βρέθηκε διεύθυνση. Δοκίμασε να προσθέσεις αριθμό ή περιοχή.' },
   'listing.addressUnavailable': { en: 'Address suggestions are temporarily unavailable.', el: 'Οι προτάσεις διευθύνσεων δεν είναι προσωρινά διαθέσιμες.' },
   'listing.addressSearching': { en: 'Searching addresses…', el: 'Αναζήτηση διευθύνσεων…' },

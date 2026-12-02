@@ -236,78 +236,21 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         <h1 className="text-2xl font-bold text-stone-900 mb-1">{t('admin.title')}</h1>
         <p className="text-stone-500 text-sm mb-6">{t('admin.subtitle')}</p>
 
-        {/* Tabs */}
-        <div className="flex items-center gap-2 mb-6 border-b border-stone-200 overflow-x-auto">
-          <button
-            onClick={() => setTab('classes')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'classes'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.classes')} ({manualPendingClasses.length})
-          </button>
-          <button
-            onClick={() => setTab('studios')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'studios'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.studios')} ({pendingSchoolGroups.length})
-          </button>
-          <button
-            onClick={() => setTab('requests')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'requests'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.requests')} ({requests.length})
-          </button>
-          <button
-            onClick={() => setTab('teachers')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'teachers'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.teachers')}
-          </button>
-          <button
-            onClick={() => setTab('trials')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'trials'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.trials')} ({bookings.filter((b) => b.kind === 'trial' && b.status === 'pending').length})
-          </button>
-          <button
-            onClick={() => setTab('enrollments')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'enrollments'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.enrollments')} ({bookings.filter((b) => b.kind === 'enrollment' && b.status === 'pending').length})
-          </button>
-          <button
-            onClick={() => setTab('waitlist')}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              tab === 'waitlist'
-                ? 'border-teal-600 text-teal-600'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            {t('admin.waitlist')}
-          </button>
+        <div className="mb-6 flex flex-wrap gap-2">
+          {([
+            ['classes', t('admin.classes'), manualPendingClasses.length],
+            ['studios', t('admin.studios'), pendingSchoolGroups.length],
+            ['requests', t('admin.requests'), requests.length],
+            ['teachers', t('admin.teachers')],
+            ['trials', t('admin.trials'), bookings.filter(b => b.kind === 'trial' && b.status === 'pending').length],
+            ['enrollments', t('admin.enrollments'), bookings.filter(b => b.kind === 'enrollment' && b.status === 'pending').length],
+            ['waitlist', t('admin.waitlist')],
+          ] as const).map(([key, label, count]) => (
+            <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}
+              className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
+              {label}{count !== undefined && ` (${count})`}
+            </button>
+          ))}
         </div>
 
         {flash && (

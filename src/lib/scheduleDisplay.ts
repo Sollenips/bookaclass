@@ -131,3 +131,16 @@ export function localizeScheduleDays(schedule: string, t: (key: string) => strin
   return schedule.replace(/\b(?:any-day|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/gi,
     (day) => t(`lf.${abbreviations[day.toLowerCase()] ?? day.toLowerCase()}`));
 }
+
+const athensWeekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', weekday: 'long' });
+
+export function weekdayInAthens(date = new Date()) {
+  return athensWeekday.format(date).toLowerCase();
+}
+
+export function isScheduledOnWeekday(schedule: string, weekday: string) {
+  const tokens = schedule.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/\p{L}+/gu) ?? [];
+  const greek = Object.keys(DAY_NAMES).find(name => DAY_NAMES[name] === weekday && name !== weekday);
+  const greekDay = greek?.normalize('NFD').replace(/\p{M}/gu, '');
+  return tokens.some(day => day === weekday || day === weekday.slice(0, 3) || day === greekDay);
+}

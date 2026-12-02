@@ -36,6 +36,10 @@ const areaCenters: Record<string, [number, number]> = {
   Koukaki: [37.965, 23.723], Ampelokipoi: [37.992, 23.759], Exarchia: [37.989, 23.734], Sepolia: [38.001, 23.711],
 };
 
+function normalizeStreetName(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ').trim();
+}
+
 function formatFeature(feature: PhotonFeature): Suggestion | null {
   const properties = feature.properties ?? {};
   const coordinates = feature.geometry?.coordinates;
@@ -74,6 +78,10 @@ export function SchoolAddressPicker({
 
   useEffect(() => {
     const query = address.trim();
+    const addressLine = query.split(',')[0].trim();
+    const numberMatch = addressLine.match(/\s(\d+[\p{L}]?)$/u);
+    const houseNumber = numberMatch?.[1].toLowerCase();
+    const inputStreet = numberMatch ? addressLine.slice(0, numberMatch.index).trim() : '';
     setSuggestions([]);
     setSearching(false);
     setSearchMessage(null);
@@ -95,13 +103,35 @@ export function SchoolAddressPicker({
         });
         params.append('layer', 'house');
         params.append('layer', 'street');
-        const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal: controller.signal });
-        if (!response.ok) throw new Error('Address search failed');
-        const data = await response.json() as { features?: PhotonFeature[] };
-        const matches = (data.features ?? []).map(formatFeature).filter((item): item is Suggestion => item !== null);
+        const lookup = async (search: string) => {
+          params.set('q', search);
+          const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal: controller.signal });
+          if (!response.ok) throw new Error('Address search failed');
+          const data = await response.json() as { features?: PhotonFeature[] };
+          return data.features ?? [];
+        };
+        const matchesNumber = (feature: PhotonFeature) =>
+          !houseNumber || feature.properties?.housenumber?.trim().toLowerCase() === houseNumber;
+
+        const features = await lookup(query);
+        let matchingFeatures = features.filter(matchesNumber);
+        if (!matchingFeatures.length && houseNumber) {
+          const officialStreet = features
+            .map(feature => feature.properties?.street || feature.properties?.name)
+            .find(name => name && name !== inputStreet && normalizeStreetName(name) === normalizeStreetName(inputStreet));
+          if (officialStreet) {
+            const correctedQuery = query.replace(inputStreet, officialStreet);
+            matchingFeatures = (await lookup(correctedQuery)).filter(matchesNumber);
+          }
+        }
+        const matches = matchingFeatures
+          .map(formatFeature)
+          .filter((item): item is Suggestion => item !== null);
         if (!controller.signal.aborted) {
           setSuggestions(matches);
-          if (!matches.length) setSearchMessage('listing.addressNoResults');
+          if (!matches.length) {
+            setSearchMessage(houseNumber ? 'listing.addressNumberNotFound' : 'listing.addressNoResults');
+          }
         }
       } catch {
         if (!controller.signal.aborted) setSearchMessage('listing.addressUnavailable');

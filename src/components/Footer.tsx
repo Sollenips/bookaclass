@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/BrandLogo';
 import { useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
@@ -9,17 +10,8 @@ export function Footer() {
   return (
     <footer className="bg-stone-900 text-stone-300 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-center gap-4 sm:gap-6">
-          <div className="inline-flex shrink-0 flex-col items-center">
-            <img
-              src={import.meta.env.BASE_URL + 'bookaclass-logo-footer.png'}
-              width={100}
-              height={100}
-              alt="Book a Class"
-              className="h-[100px] w-[100px] object-contain"
-            />
-            <span className="-mt-1.5 text-xs leading-tight text-stone-400">{t('footer.logoTagline')}</span>
-          </div>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <BrandLogo onDark />
           <div className="min-w-0 space-y-2 text-sm leading-relaxed text-stone-400">
             <p>
               {t('footer.desc')}

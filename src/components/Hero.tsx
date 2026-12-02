@@ -17,6 +17,8 @@ type Props = {
   setFilterCategory: (v: string) => void;
   filterAge: string;
   setFilterAge: (v: string) => void;
+  todayOnly: boolean;
+  onToggleToday: () => void;
   activeFilterCount: number;
   onClear: () => void;
 };
@@ -33,6 +35,8 @@ export function Hero({
   setFilterCategory,
   filterAge,
   setFilterAge,
+  todayOnly,
+  onToggleToday,
   activeFilterCount,
   onClear,
 }: Props) {
@@ -155,6 +159,11 @@ export function Hero({
               </label>
             </div>
 
+            <button type="button" aria-pressed={todayOnly} onClick={onToggleToday}
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 aria-pressed:border-teal-700 aria-pressed:bg-teal-100">
+              <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+              {t('filter.today')}
+            </button>
             {activeFilterCount > 0 && (
               <div className="flex items-center justify-between mt-3 px-1">
                 <span className="text-xs font-semibold text-teal-700">

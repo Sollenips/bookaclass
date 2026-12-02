@@ -1,3 +1,4 @@
+import { MEMBER_LEGAL_VERSION, MemberLegalDialog } from '@/components/MemberLegalPage';
 import { useState } from 'react';
 import { CalendarCheck, Loader2, AlertCircle } from 'lucide-react';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, useAuth } from '@/lib/auth';
@@ -26,6 +27,8 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
 
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [ageGroup, setAgeGroup] = useState('');
+  const [legalDialog, setLegalDialog] = useState<'terms' | 'privacy' | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
   const isSignUp = !adminOnly && mode === 'signUp';
   const studentSignup = student && isSignUp;
@@ -35,14 +38,14 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!mayEnterDetails || (isSignUp && !strongPassword)) return;
+    if (!mayEnterDetails || (isSignUp && !strongPassword) || (studentSignup && !legalAccepted)) return;
 
     setSubmitting(true);
     try {
       if (isSignUp) {
         const callback = new URL(import.meta.env.BASE_URL, window.location.origin);
         callback.searchParams.set('account', 'student');
-        const signedIn = await signUp(email.trim(), password, student ? callback.href : undefined, student ? fullName.trim() : undefined);
+        const signedIn = await signUp(email.trim(), password, student ? callback.href : undefined, student ? fullName.trim() : undefined, studentSignup ? MEMBER_LEGAL_VERSION : undefined);
         if (signedIn) onAuthenticated?.();
         else if (student) setAwaitingConfirmation(true);
       } else {
@@ -97,6 +100,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
                       setPassword('');
                       setError(null);
                       setAwaitingConfirmation(false);
+                  setLegalAccepted(false);
                     }}
                     className="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5"
                   >
@@ -175,6 +179,19 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
                   </div>
                 )}
               </div>
+              {studentSignup && (
+                <div className="flex items-start gap-2 text-sm text-stone-700">
+                  <input id="member-legal-acceptance" type="checkbox" required checked={legalAccepted}
+                    onChange={event => setLegalAccepted(event.target.checked)} className="mt-1 accent-teal-700" />
+                  <div>
+                    <label htmlFor="member-legal-acceptance">{t('student.legalAccept')}</label>
+                    <div className="mt-1 flex flex-wrap gap-x-3">
+                      <button type="button" onClick={() => setLegalDialog('terms')} className="text-teal-800 underline">{t('student.termsTitle')}</button>
+                      <button type="button" onClick={() => setLegalDialog('privacy')} className="text-teal-800 underline">{t('student.privacyTitle')}</button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </fieldset>
 
             {awaitingConfirmation && (
@@ -189,7 +206,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
 
             <button
               type="submit"
-              disabled={submitting || !mayEnterDetails || (isSignUp && !strongPassword)}
+              disabled={submitting || !mayEnterDetails || (isSignUp && !strongPassword) || (studentSignup && !legalAccepted)}
               className="w-full py-3.5 rounded-xl bg-teal-600 text-white font-semibold text-base hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {submitting ? (
@@ -199,6 +216,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
               )}
             </button>
           </form>
+          {legalDialog && <MemberLegalDialog privacy={legalDialog === 'privacy'} onClose={() => setLegalDialog(null)} />}
 
           <div className="px-6 pb-6 text-center space-y-3">
             {!adminOnly && (
@@ -206,6 +224,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
                 onClick={() => {
                   setError(null);
                   setAwaitingConfirmation(false);
+                  setLegalAccepted(false);
                   setMode(isSignUp ? 'signIn' : 'signUp');
                 }}
                 className="text-sm font-medium text-teal-700 hover:text-teal-800 transition-colors"

@@ -1,4 +1,5 @@
-import { CalendarCheck, LayoutDashboard, Eye, Store as StoreIcon } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import { LayoutDashboard, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { profileAvatar, useAuth } from '@/lib/auth';
@@ -12,6 +13,10 @@ type Props = {
   onHowItWorks: () => void;
   onListSchool: () => void;
 };
+
+const navAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 font-semibold text-white shadow-sm transition-colors hover:bg-teal-700';
+const desktopAction = navAction + ' px-3.5 py-1.5';
+const mobileAction = navAction + ' px-2.5 py-2';
 
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang, setLang } = useI18n();
@@ -53,30 +58,23 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             className="inline-flex shrink-0 items-center gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             aria-label="Book@Class home"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-600 text-white sm:h-9 sm:w-9">
-              <CalendarCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="whitespace-nowrap text-base font-bold tracking-tight text-stone-900 sm:text-xl">
-              Book<span className="text-teal-600">@Class</span>
-            </span>
+            <BrandLogo />
           </button>
 
           <div className="flex items-center gap-1 sm:gap-4">
             <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-600">
-              <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className="hover:text-teal-600 transition-colors">
+              <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={desktopAction}>
+                <ListChecks className="h-4 w-4" aria-hidden="true" />
                 {t('nav.howItWorks')}
               </a>
               {!user && (
-                <button type="button" onClick={onMemberClick}
-                  className="whitespace-nowrap rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 font-semibold text-teal-800 hover:bg-teal-100">
+                <button type="button" onClick={onMemberClick} className={desktopAction}>
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
                   {t('student.join')}
                 </button>
               )}
-              <button
-                onClick={onListSchool}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 transition-colors shadow-sm"
-              >
-                <StoreIcon className="w-4 h-4" />
+              <button type="button" onClick={onListSchool} className={desktopAction}>
+                <StoreIcon className="h-4 w-4" aria-hidden="true" />
                 {t('nav.listSchool')}
               </button>
             </nav>
@@ -162,15 +160,18 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
           </div>
         </div>
         <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
-          <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className="hover:text-teal-600">{t('nav.howItWorks')}</a>
+          <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={mobileAction}>
+            <ListChecks className="h-4 w-4" aria-hidden="true" />
+            {t('nav.howItWorks')}
+          </a>
           {!user && (
-            <button type="button" onClick={onMemberClick}
-              className="whitespace-nowrap rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 font-semibold text-teal-800 hover:bg-teal-100">
+            <button type="button" onClick={onMemberClick} className={mobileAction}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
               {t('student.join')}
             </button>
           )}
-          <button type="button" onClick={onListSchool}
-            className="ml-auto rounded-lg bg-teal-700 px-2.5 py-2 font-semibold text-white hover:bg-teal-800">
+          <button type="button" onClick={onListSchool} className={mobileAction}>
+            <StoreIcon className="h-4 w-4" aria-hidden="true" />
             {t('nav.listSchool')}
           </button>
         </nav>

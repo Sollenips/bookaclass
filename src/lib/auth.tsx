@@ -32,7 +32,7 @@ type AuthCtx = {
   roleError: boolean;
   isMember: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, emailRedirectTo?: string, fullName?: string) => Promise<boolean>;
+  signUp: (email: string, password: string, emailRedirectTo?: string, fullName?: string, memberLegalVersion?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
 };
 
@@ -103,8 +103,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
-  const signUp = async (email: string, password: string, emailRedirectTo?: string, fullName?: string) => {
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo, data: fullName ? { full_name: fullName } : undefined } });
+  const signUp = async (email: string, password: string, emailRedirectTo?: string, fullName?: string, memberLegalVersion?: string) => {
+    const metadata = fullName ? { full_name: fullName } : undefined;
+    const legal = memberLegalVersion ? { member_legal_version: memberLegalVersion } : undefined;
+    const { data, error } = await supabase.auth.signUp({
+      email, password, options: { emailRedirectTo, data: metadata || legal ? { ...metadata, ...legal } : undefined },
+    });
     if (error) throw error;
     return Boolean(data.session);
   };
