@@ -11,11 +11,9 @@ type Props = {
   onMemberClick: () => void;
   onHowItWorks: () => void;
   onListSchool: () => void;
-  onBrowseClasses: () => void;
-  onBrowseSchools: () => void;
 };
 
-export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool, onBrowseClasses, onBrowseSchools }: Props) {
+export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang, setLang } = useI18n();
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
@@ -65,12 +63,6 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
 
           <div className="flex items-center gap-1 sm:gap-4">
             <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-600">
-              <button type="button" onClick={onBrowseClasses} className="hover:text-teal-600 transition-colors">
-                {t('nav.browse')}
-              </button>
-              <button type="button" onClick={onBrowseSchools} className="hover:text-teal-600 transition-colors">
-                {t('nav.schools')}
-              </button>
               <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className="hover:text-teal-600 transition-colors">
                 {t('nav.howItWorks')}
               </a>
@@ -170,12 +162,6 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
           </div>
         </div>
         <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
-          <button type="button" onClick={onBrowseClasses} className="hover:text-teal-600">
-            {t('nav.browse')}
-          </button>
-          <button type="button" onClick={onBrowseSchools} className="hover:text-teal-600">
-            {t('nav.schools')}
-          </button>
           <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className="hover:text-teal-600">{t('nav.howItWorks')}</a>
           {!user && (
             <button type="button" onClick={onMemberClick}

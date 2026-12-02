@@ -7,7 +7,7 @@ const STEPS = [
   { icon: CalendarCheck, word: 'KICK', title: 'how.s3.title', desc: 'how.s3.desc' },
 ] as const;
 
-export function HowItWorks({ onListSchool, onBrowseSchools, onJoin }: { onListSchool: () => void; onBrowseSchools: () => void; onJoin?: () => void }) {
+export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchool: () => void; onOpenSearch: () => void; onJoin?: () => void }) {
   const { t } = useI18n();
 
   return (
@@ -36,7 +36,7 @@ export function HowItWorks({ onListSchool, onBrowseSchools, onJoin }: { onListSc
                     {t(step.title)}
                   </a>
                 ) : index === 1 ? (
-                  <button type="button" onClick={onBrowseSchools}
+                  <button type="button" onClick={onOpenSearch}
                     className="text-left after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:ring-2 focus-visible:after:ring-teal-600">
                     {t(step.title)}
                   </button>

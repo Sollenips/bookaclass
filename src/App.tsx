@@ -7,6 +7,7 @@ import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
 import { groupSchools, schoolPhotos, combineSchoolSchedules, locatedSchool } from '@/lib/schoolGroups';
+import { LessonComparison, LESSON_COMPARISON_LIMIT } from '@/components/LessonComparison';
 import { ClassCard } from '@/components/ClassCard';
 import { ClassDetail } from '@/components/ClassDetail';
 import { RequestForm, RequestSuccess } from '@/components/RequestForm';
@@ -91,7 +92,7 @@ function AppContent() {
 
   const [view, setView] = useState<View>(() => signupReturn.memberDestination || signupReturn.signupSession ? 'student-return' : 'browse');
   const [browseMode, setBrowseMode] = useState<BrowseMode>('home');
-  const [scrollToResults, setScrollToResults] = useState<boolean | 'how-it-works' | 'category-results'>(false);
+  const [scrollToResults, setScrollToResults] = useState<boolean | 'how-it-works' | 'category-results' | 'class-search'>(false);
 
   useEffect(() => {
     if (view !== 'browse' || !scrollToResults) return;
@@ -102,6 +103,7 @@ function AppContent() {
   const [schools, setSchools] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [comparisonIds, setComparisonIds] = useState<string[]>([]);
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null);
   const [requestKind, setRequestKind] = useState<RequestKind>('trial');
   const [listingOpen, setListingOpen] = useState(false);
@@ -387,11 +389,13 @@ function AppContent() {
     </div>
   );
 
-  const handleBrowseSchools = () => {
+  const handleOpenSearch = () => {
     schoolAccountOrigin.current = null;
+    schoolListFilters.current = null;
     setSelectedClassGroup(null);
     setFilterSchool(null);
-    browseResults('schools');
+    setBrowseMode('home');
+    setScrollToResults('class-search');
   };
 
   const renderClassCard = (cls: ClassItem) => {
@@ -426,6 +430,39 @@ function AppContent() {
         onEnroll={(c) => handleStartRequest(c, 'enrollment')}
         onWaitlist={handleStartWaitlist}
       />
+    );
+  };
+
+  const comparedLessons = comparisonIds.flatMap(id => {
+    const lesson = classes.find(item => item.id === id);
+    return lesson ? [lesson] : [];
+  });
+  const removeComparisonLesson = (id: string) => setComparisonIds(ids => ids.filter(item => item !== id));
+
+  const renderCompareButton = (id: string) => {
+    const selected = comparedLessons.some(lesson => lesson.id === id);
+    const atLimit = !selected && comparedLessons.length >= LESSON_COMPARISON_LIMIT;
+    return (
+      <button type="button" aria-pressed={selected} disabled={atLimit}
+        className="w-full rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 aria-pressed:bg-teal-100 disabled:opacity-50"
+        onClick={() => {
+          if (selected) removeComparisonLesson(id);
+          else setComparisonIds(ids => {
+            const available = ids.filter(item => classes.some(lesson => lesson.id === item));
+            return available.length >= LESSON_COMPARISON_LIMIT || available.includes(id) ? available : [...available, id];
+          });
+        }}>
+        {t(selected ? 'compare.remove' : atLimit ? 'compare.limit' : 'compare.add')}
+      </button>
+    );
+  };
+
+  const renderComparableClass = (lesson: ClassItem) => {
+    return (
+      <div key={lesson.id} className="flex flex-col gap-2">
+        {renderClassCard(lesson)}
+        {renderCompareButton(lesson.id)}
+      </div>
     );
   };
 
@@ -496,7 +533,7 @@ function AppContent() {
                 : filteredClasses.length === 0 ? <p>{t('browse.noResults')}</p>
                 : (
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {filteredClasses.map(renderClassCard)}
+                    {filteredClasses.map(renderComparableClass)}
                   </div>
                 )}
             </div>
@@ -537,7 +574,7 @@ function AppContent() {
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredSchools.map(([key, { school, storeIds }]) => (
-                <li key={key}>
+                <li key={key} className="flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => handleSelectSchool(key)}
@@ -693,7 +730,7 @@ function AppContent() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredClasses.map(renderClassCard)}
+            {filteredClasses.map(renderComparableClass)}
           </div>
         )}
         {layout === 'list' && selectedSchool && (
@@ -702,7 +739,8 @@ function AppContent() {
         )}
       </section>}
 
-      <HowItWorks onListSchool={openListing} onBrowseSchools={handleBrowseSchools} onJoin={user ? undefined : () => goTo('student-auth')} />
+      <LessonComparison lessons={comparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
+      <HowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
     </>
   );
 
@@ -839,15 +877,6 @@ function AppContent() {
           setScrollToResults('how-it-works');
         }}
         onListSchool={openListing}
-        onBrowseClasses={() => {
-          schoolAccountOrigin.current = null;
-          schoolListFilters.current = null;
-          clearFilters();
-          setLayout('list');
-          browseResults('categories');
-          void fetchClasses(classes.length > 0 && !loadError);
-        }}
-        onBrowseSchools={handleBrowseSchools}
       />
       <main className="flex-1">{reviewCode ? <SchoolReviewForm code={reviewCode} /> : renderView()}</main>
       <Footer />
