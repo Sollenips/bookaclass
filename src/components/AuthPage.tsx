@@ -68,9 +68,9 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
   };
 
   return (
-    <div className={`min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 ${student ? 'member-auth-background relative isolate overflow-hidden' : 'bg-stone-50'}`}>
+    <div className={`min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 ${student || adminOnly ? 'member-auth-background relative isolate overflow-hidden' : 'bg-stone-50'}`}>
       <div className="relative z-10 w-full max-w-md">
-        <div className={`bg-white rounded-2xl border overflow-hidden ${student ? 'border-white/30 shadow-2xl shadow-teal-950/25' : 'border-stone-200 shadow-sm'}`}>
+        <div className={`bg-white rounded-2xl border overflow-hidden ${student || adminOnly ? 'border-white/30 shadow-2xl shadow-teal-950/25' : 'border-stone-200 shadow-sm'}`}>
           <div className="bg-teal-600 px-6 py-8 text-center">
             <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-4">
               <CalendarCheck className="w-7 h-7 text-white" />
