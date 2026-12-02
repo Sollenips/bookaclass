@@ -121,8 +121,6 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         <SchoolAddressPicker
           address={values.address}
           area={values.area}
-          latitude={values.latitude}
-          longitude={values.longitude}
           onAddressChange={updateAddress}
           onPointChange={updatePoint}
         />
