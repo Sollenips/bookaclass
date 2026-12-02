@@ -17,8 +17,6 @@ const dict: Dict = {
   'nav.listSchool': { en: 'List your school', el: 'Δήλωσε τη σχολή σου' },
 
   // Hero
-  'hero.pauseMotion': { en: 'Pause motion', el: 'Παύση κίνησης' },
-  'hero.playMotion': { en: 'Play videos', el: 'Αναπαραγωγή βίντεο' },
   'hero.badge': { en: 'Now in Athens too', el: 'Τώρα και στην Αθήνα' },
   'hero.showAllAreas': { en: 'Show all {count} areas', el: 'Εμφάνιση και των {count} περιοχών' },
   'hero.showFewerAreas': { en: 'Show fewer', el: 'Λιγότερες' },

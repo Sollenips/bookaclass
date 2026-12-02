@@ -490,7 +490,12 @@ function AppContent() {
         schoolAreas={schools.map(({ area }) => area).filter((area) => area && area !== 'Other')}
         onSearch={setSearch}
         onSearchSubmit={() => {
-          if (!todayOnly && !normalizeSearch(search)) return;
+          if (!todayOnly && !normalizeSearch(search)) {
+            const hasFilters = filterAge !== 'all' || filterArea !== 'all' || filterCategory !== 'all';
+            if (!hasFilters) return;
+            browseResults(browseMode === 'schools' ? 'schools' : 'classes');
+            return;
+          }
           const target = !todayOnly && (browseMode === 'schools' || (showSearchResults && filteredSchools.length > 0)) ? 'schools' : 'classes';
           document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}

@@ -24,8 +24,12 @@
 .hero-collage__tile--guitar { grid-area: 6 / 5 / 10 / 10; }
 .hero-collage__tile--yoga { grid-area: 6 / 10 / 10 / 13; }
 .hero-collage__tile--robotics { grid-area: 10 / 2 / 13 / 6; }
-.hero-collage__tile--languages { grid-area: 10 / 6 / 13 / 10; }
-.hero-collage__tile--theater { grid-area: 10 / 10 / 12 / 13; }
+.hero-collage__tile--languages { grid-area: 10 / 6 / 13 / 9; }
+.hero-collage__tile--theater { grid-area: 10 / 9 / 13 / 13; }
+
+.hero-collage__tile--theater .hero-collage__tile {
+  object-position: center 35%;
+}
 
 @media (max-width: 639px) {
   .hero-collage {

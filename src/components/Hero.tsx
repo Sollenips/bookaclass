@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarCheck, Clock3, Pause, Play, Search, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, CalendarCheck, Clock3, Search, Sparkles, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
@@ -43,31 +43,24 @@ export function Hero({
 }: Props) {
   const { t, tArea, tCat } = useI18n();
   const collage = useRef<HTMLDivElement>(null);
-  const [motionEnabled, setMotionEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncPreference = () => setMotionEnabled(!preference.matches);
-    preference.addEventListener('change', syncPreference);
-    return () => preference.removeEventListener('change', syncPreference);
-  }, []);
-
   useEffect(() => {
     const clips = collage.current?.querySelectorAll('video');
     if (!clips) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePlayback = () => clips.forEach((clip) => {
-      if (motionEnabled && clip.getClientRects().length) void clip.play().catch(() => undefined);
+      if (!preference.matches && clip.getClientRects().length) void clip.play().catch(() => undefined);
       else clip.pause();
     });
     const mobile = window.matchMedia('(max-width: 639px)');
     updatePlayback();
     mobile.addEventListener('change', updatePlayback);
+    preference.addEventListener('change', updatePlayback);
     return () => {
       mobile.removeEventListener('change', updatePlayback);
+      preference.removeEventListener('change', updatePlayback);
       clips.forEach(clip => clip.pause());
     };
-  }, [motionEnabled]);
-  const MotionIcon = motionEnabled ? Pause : Play;
+  }, []);
   const bookingSteps = [
     { label: t('hero.findClass'), Icon: Search },
     { label: t('hero.pickTime'), Icon: Clock3 },
@@ -235,11 +228,6 @@ export function Hero({
               );
             })}
           </div>
-          <button type="button" onClick={() => setMotionEnabled(enabled => !enabled)}
-            className="mt-2 ml-auto flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-            <MotionIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {t(motionEnabled ? 'hero.pauseMotion' : 'hero.playMotion')}
-          </button>
         </div>
       </div>
 
