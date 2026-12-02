@@ -31,6 +31,17 @@
   object-position: center 35%;
 }
 
+@media (min-width: 640px) {
+  .hero-collage__frame:is(.hero-collage__tile--robotics, .hero-collage__tile--languages, .hero-collage__tile--theater) {
+    transform: translateX(calc(-1 * clamp(10px, 1.4vw, 22px)));
+  }
+
+  .hero-collage__frame.hero-collage__tile--swimming {
+    width: calc(100% + clamp(14px, 1.8vw, 26px));
+    margin-top: calc(-1 * clamp(6px, 1vw, 14px));
+  }
+}
+
 @media (max-width: 639px) {
   .hero-collage {
     grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr));
