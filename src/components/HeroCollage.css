@@ -72,3 +72,9 @@
   filter: drop-shadow(0 3px 3px #30251965);
 }
 
+
+.hero-collage__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+}

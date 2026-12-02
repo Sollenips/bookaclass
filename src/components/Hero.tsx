@@ -1,9 +1,12 @@
-import { ArrowRight, CalendarCheck, Clock3, Search, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarCheck, Clock3, Pause, Play, Search, Sparkles, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
 import './HeroCollage.css';
 import './HolidayTree.css';
+
+const animatedActivities = new Set(['dance', 'painting', 'swimming', 'guitar']);
 
 type Props = {
   schoolsOnly: boolean;
@@ -41,6 +44,32 @@ export function Hero({
   onClear,
 }: Props) {
   const { t, tArea, tCat } = useI18n();
+  const collage = useRef<HTMLDivElement>(null);
+  const [motionEnabled, setMotionEnabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPreference = () => setMotionEnabled(!preference.matches);
+    preference.addEventListener('change', syncPreference);
+    return () => preference.removeEventListener('change', syncPreference);
+  }, []);
+
+  useEffect(() => {
+    const clips = collage.current?.querySelectorAll('video');
+    if (!clips) return;
+    const updatePlayback = () => clips.forEach((clip) => {
+      if (motionEnabled && clip.getClientRects().length) void clip.play().catch(() => undefined);
+      else clip.pause();
+    });
+    const mobile = window.matchMedia('(max-width: 639px)');
+    updatePlayback();
+    mobile.addEventListener('change', updatePlayback);
+    return () => {
+      mobile.removeEventListener('change', updatePlayback);
+      clips.forEach(clip => clip.pause());
+    };
+  }, [motionEnabled]);
+  const MotionIcon = motionEnabled ? Pause : Play;
   const bookingSteps = [
     { label: t('hero.findClass'), Icon: Search },
     { label: t('hero.pickTime'), Icon: Clock3 },
@@ -194,20 +223,27 @@ export function Hero({
           </ol>
         </div>
         <div className="w-full min-w-0 max-w-2xl justify-self-center">
-          <div className="hero-collage" aria-hidden="true">
+          <div ref={collage} className="hero-collage" aria-hidden="true">
             {['dance', 'painting', 'swimming', 'boxing', 'guitar', 'yoga', 'robotics', 'languages', 'theater'].map((activity) => {
-              const image = (
-                <img className="hero-collage__tile" src={`${import.meta.env.BASE_URL}hero/${activity}.jpg`} alt="" decoding="async" />
-              );
-  
+              const mediaPath = `${import.meta.env.BASE_URL}hero/${activity}`;
               return (
                 <div key={activity} className={`hero-collage__frame hero-collage__tile--${activity}`}>
-                  {image}
+                  <img className="hero-collage__tile" src={mediaPath + '.jpg'} alt="" decoding="async" />
+                  {animatedActivities.has(activity) && (
+                    <video className="hero-collage__tile hero-collage__video" src={mediaPath + '.mp4'}
+                      poster={mediaPath + '.jpg'} muted loop playsInline preload="none"
+                      onError={event => { event.currentTarget.style.display = 'none'; }} />
+                  )}
                   {activity === 'painting' && <img className="hero-collage__bow" src={import.meta.env.BASE_URL + 'hero/christmas-bow.png'} alt="" />}
                 </div>
               );
             })}
           </div>
+          <button type="button" onClick={() => setMotionEnabled(enabled => !enabled)}
+            className="mt-2 ml-auto flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            <MotionIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            {t(motionEnabled ? 'hero.pauseMotion' : 'hero.playMotion')}
+          </button>
         </div>
       </div>
 
