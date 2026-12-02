@@ -1,0 +1,29 @@
+.member-auth-background {
+  background:
+    radial-gradient(ellipse 75% 62% at 0% 100%, #32c6a066, transparent 76%),
+    linear-gradient(125deg, #08746e, #098b81 50%, #08a983);
+}
+
+.member-auth-background::before,
+.member-auth-background::after {
+  content: '';
+  position: absolute;
+  width: min(74vw, 64rem);
+  height: min(48vw, 33rem);
+  border: 1px solid rgb(255 255 255 / 27%);
+  border-radius: 48% 52% 43% 57%;
+  box-shadow: 0 0 0 18px rgb(255 255 255 / 13%), 0 0 0 39px rgb(255 255 255 / 7%);
+  pointer-events: none;
+}
+
+.member-auth-background::before {
+  top: -31%;
+  right: -24%;
+  transform: rotate(-24deg);
+}
+
+.member-auth-background::after {
+  bottom: -34%;
+  left: -26%;
+  transform: rotate(-19deg);
+}
