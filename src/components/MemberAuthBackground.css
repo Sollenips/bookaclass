@@ -1,5 +1,6 @@
 .member-auth-background {
   background:
+    radial-gradient(circle clamp(4rem, 11vw, 11rem) at 19% 46%, transparent 98.8%, rgb(255 255 255 / 17%) 99.3%, transparent 100%),
     radial-gradient(ellipse 75% 62% at 0% 100%, #32c6a066, transparent 76%),
     linear-gradient(125deg, #08746e, #098b81 50%, #08a983);
 }
