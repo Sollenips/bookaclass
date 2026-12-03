@@ -47,6 +47,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [editingStore, setEditingStore] = useState<SchoolGroup | null>(null);
   const [showClassForm, setShowClassForm] = useState(false);
   const [showStudioForm, setShowStudioForm] = useState(false);
+  const [showDraftForm, setShowDraftForm] = useState(false);
   const [approvingStoreId, setApprovingStoreId] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -294,6 +295,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             canLocate={stores.some((store) => !store.geocoded_at)}
             classes={classes}
             onAdd={() => { setEditingStore(null); setShowStudioForm(true); }}
+            onAddDraft={() => setShowDraftForm(true)}
             onEdit={(store) => { setEditingStore(store); setShowStudioForm(true); }}
             onDelete={handleDeleteStore}
             onApprove={handleApproveStore}
@@ -328,6 +330,17 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           stores={stores}
           onClose={() => { setShowClassForm(false); setEditingClass(null); }}
           onSaved={handleSaveClass}
+        />
+      )}
+
+      {showDraftForm && (
+        <StudioFormModal
+          store={null}
+          onClose={() => setShowDraftForm(false)}
+          onSaved={() => {
+            setShowDraftForm(false);
+            handleSaveStore();
+          }}
         />
       )}
 
@@ -469,6 +482,7 @@ function StudiosTab({
   canLocate,
   classes,
   onAdd,
+  onAddDraft,
   onEdit,
   onDelete,
   onApprove,
@@ -482,6 +496,7 @@ function StudiosTab({
   canLocate: boolean;
   classes: ClassItem[];
   onAdd: () => void;
+  onAddDraft: () => void;
   onEdit: (group: SchoolGroup) => void;
   onDelete: (group: SchoolGroup) => void;
   onApprove: (group: SchoolGroup) => void;
@@ -490,7 +505,7 @@ function StudiosTab({
   locating: { done: number; total: number } | null;
   tCat: (cat: string) => string;
 }) {
-  const { t, tArea } = useI18n();
+  const { t, tArea, lang } = useI18n();
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -499,6 +514,11 @@ function StudiosTab({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
         >
           <Plus className="w-4 h-4" /> {t('admin.addStudio')}
+        </button>
+        <button type="button" onClick={onAddDraft}
+          className="inline-flex items-center gap-2 rounded-xl border border-teal-200 px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {lang === 'el' ? 'Προσθήκη αδημοσίευτης σχολής' : 'Add unpublished school'}
         </button>
         {canLocate && (
           <button

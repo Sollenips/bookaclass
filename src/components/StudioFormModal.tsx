@@ -45,7 +45,7 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
 });
 
 export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, onClose, onSaved }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [form, setForm] = useState<ListingFormValues>(() => toFormValues(store));
   const [rateInfo, setRateInfo] = useState(store?.rate_info ?? '');
   // The schedule starts as an editable table (read from schedule_rows or from the saved
@@ -60,6 +60,7 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
   );
   const [legacyText, setLegacyText] = useState(loaded.text);
   const [ownerEmail, setOwnerEmail] = useState('');
+  const [invitationSaved, setInvitationSaved] = useState(false);
   const [mapCoordinates, setMapCoordinates] = useState('');
   const [uploadCount, setUploadCount] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -105,6 +106,19 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       {approvingKey === key ? <Loader2 className="h-4 w-4 animate-spin" /> : t('admin.approveStudio')}
     </button>
   );
+
+  const saveOwnerInvitation = async () => {
+    if (!showOwnerInvite || !store || !ownerEmail.trim()) return true;
+    const { error: inviteError } = await supabase.from('studio_owner_invites').upsert(
+      { email: ownerEmail.trim().toLowerCase(), store_id: store.id },
+      { onConflict: 'email' },
+    );
+    if (inviteError) {
+      setError(`${t('admin.errorSave')} (${inviteError.message})`);
+      return false;
+    }
+    return true;
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,16 +208,9 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       return;
     }
 
-    const invitedEmail = ownerEmail.trim().toLowerCase();
-    if (showOwnerInvite && store && invitedEmail) {
-      const inviteRes = await supabase
-        .from('studio_owner_invites')
-        .upsert({ email: invitedEmail, store_id: store.id }, { onConflict: 'email' });
-      if (inviteRes.error) {
-        setError(t('admin.errorSave'));
-        setSaving(false);
-        return;
-      }
+    if (!(await saveOwnerInvitation())) {
+      setSaving(false);
+      return;
     }
     onSaved();
   };
@@ -299,12 +306,33 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
               <label className={studioLabelCls}>{t('form.ownerEmail')}</label>
               <input
                 type="email"
+                name="owner-invite-email"
                 value={ownerEmail}
-                onChange={(e) => setOwnerEmail(e.target.value)}
+                onChange={(e) => { setOwnerEmail(e.target.value); setInvitationSaved(false); }}
                 placeholder="owner@example.com"
                 className={studioInputCls}
               />
               <p className="text-xs text-stone-400 mt-1.5">{t('form.ownerEmailHelp')}</p>
+              <button type="button" disabled={saving || !ownerEmail.trim()}
+                className="mt-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50"
+                onClick={async (event) => {
+                  const input = event.currentTarget.form?.querySelector<HTMLInputElement>('[name="owner-invite-email"]');
+                  if (!input?.reportValidity()) return;
+                  setError(null);
+                  setInvitationSaved(false);
+                  setSaving(true);
+                  try {
+                    setInvitationSaved(await saveOwnerInvitation());
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                {lang === 'el' ? 'Αποθήκευση πρόσκλησης ιδιοκτήτη' : 'Save owner invitation'}
+              </button>
+              {invitationSaved && <p role="status" className="mt-2 text-sm text-teal-800">
+                {lang === 'el' ? 'Η πρόσκληση ιδιοκτήτη αποθηκεύτηκε.' : 'Owner invitation saved.'}
+              </p>}
             </div>
           )}
 
