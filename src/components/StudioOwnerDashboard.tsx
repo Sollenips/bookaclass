@@ -4,7 +4,7 @@ import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teache
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
 import { useAuth } from '@/lib/auth';
-import { isClassFull } from '@/lib/availability';
+import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
@@ -27,6 +27,7 @@ export function StudioOwnerDashboard({ onBack }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showStudioForm, setShowStudioForm] = useState(false);
+  const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -103,10 +104,8 @@ export function StudioOwnerDashboard({ onBack }: Props) {
           </div>
         </div>
 
-        <h1 className="mb-5 text-2xl font-bold text-stone-900">{el ? 'Η σχολή μου' : 'My school'}</h1>
-
         {flash && (
-          <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
+          <div role="status" className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
             {flash}
           </div>
         )}
@@ -127,36 +126,21 @@ export function StudioOwnerDashboard({ onBack }: Props) {
           </div>
         ) : (
           <div className="space-y-10">
-            <section>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500 mb-3">{t('owner.studioSection')}</h2>
-              <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col sm:flex-row">
-                <div className="sm:w-48 h-40 sm:h-auto flex-shrink-0 bg-stone-100">
-                  {store.image_url ? (
-                    <img src={store.image_url} alt={store.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-stone-300">
-                      <Building2 className="w-10 h-10" />
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 p-5 flex flex-col justify-between gap-4">
-                  <div>
-                    <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-2 bg-stone-100 text-stone-700">
-                      {tCat(store.category)}
-                    </span>
-                    <h3 className="text-lg font-bold text-stone-900">{store.name}</h3>
-                    <p className="text-sm text-stone-500 mt-0.5">{tArea(store.area)} · {store.address}</p>
-                  </div>
-                  <div>
-                    <button
-                      onClick={() => setShowStudioForm(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
-                    >
-                      <Pencil className="w-4 h-4" /> {t('owner.editStudio')}
-                    </button>
-                  </div>
-                </div>
+            <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
+              <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-teal-50 text-teal-700 sm:h-20 sm:w-20">
+                {store.image_url ? (
+                  <img src={store.image_url} alt="" className="h-full w-full object-cover" />
+                ) : <Building2 className="h-7 w-7" aria-hidden="true" />}
               </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="break-words text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
+                <p className="mt-1 text-sm text-stone-600">{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
+              </div>
+              <button type="button" onClick={() => setShowStudioForm(true)}
+                className="inline-flex items-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+                {el ? 'Επεξεργασία προφίλ' : 'Edit profile'}
+              </button>
             </section>
 
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -180,36 +164,53 @@ export function StudioOwnerDashboard({ onBack }: Props) {
                 {el ? 'Δεν υπάρχουν καταχωρισμένα μαθήματα.' : 'There are no classes yet.'}
               </p> : (
                 <ul className="grid gap-3">
-                  {classes.map((item) => (
-                    <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4">
-                      <div>
-                        <h3 className="font-semibold">{item.title}</h3>
-                        {formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).map((line, index) => (
-                          <p key={index} className="mt-1 text-sm text-stone-600">{line}</p>
-                        ))}
-                      </div>
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isClassFull(item)
-                        ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}>
-                        {!item.published_at ? (el ? 'Αδημοσίευτο' : 'Unpublished') : isClassFull(item)
-                          ? (el ? 'Πλήρες' : 'Full') : (el ? 'Διαθέσιμο' : 'Available')}
-                      </span>
-                      <OwnerClassAvailability key={item.capacity} id={item.id} capacity={item.capacity}
-                        onSaved={(capacity) => {
-                          setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, capacity } : row) ?? null);
-                          showFlash(el ? 'Η διαθεσιμότητα ενημερώθηκε.' : 'Availability updated.');
-                        }}
-                      />
-                    </li>
-                  ))}
+                  {classes.map((item) => {
+                    const open = editingAvailability === item.id;
+                    const full = isClassFull(item);
+                    const schedule = formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).join(' · ');
+                    const places = full ? t('waitlist.full') : isUnlimitedCapacity(item.capacity) ? t('sched.unlimited')
+                      : el ? (item.capacity === 1 ? '1 διαθέσιμη θέση' : `${item.capacity} διαθέσιμες θέσεις`)
+                        : (item.capacity === 1 ? '1 place available' : `${item.capacity} places available`);
+                    return (
+                      <li key={item.id} className="rounded-2xl border border-stone-200 bg-white p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <h3 className="font-semibold">{item.title}</h3>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+                              {schedule && <span>{schedule}</span>}
+                              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${full ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}>
+                                {places}
+                              </span>
+                              {!item.published_at && <span className="text-xs">{el ? 'Αδημοσίευτο' : 'Unpublished'}</span>}
+                            </div>
+                          </div>
+                          <button type="button" aria-expanded={open} aria-controls={`availability-${item.id}`}
+                            onClick={() => setEditingAvailability(open ? null : item.id)}
+                            className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">
+                            {open ? (el ? 'Κλείσιμο' : 'Close') : (el ? 'Αλλαγή διαθεσιμότητας' : 'Edit availability')}
+                          </button>
+                        </div>
+                        <div id={`availability-${item.id}`} hidden={!open} className="mt-3">
+                          {open && <OwnerClassAvailability key={item.capacity} id={item.id} capacity={item.capacity}
+                            onSaved={(capacity) => {
+                              setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, capacity } : row) ?? null);
+                              setEditingAvailability((current) => current === item.id ? null : current);
+                              showFlash(el ? 'Η διαθεσιμότητα ενημερώθηκε.' : 'Availability updated.');
+                            }}
+                          />}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>
 
-            <section>
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
-                  {t('owner.teachersSection')} ({teachers.length})
-                </h2>
+            <details className="rounded-xl border border-stone-200 bg-white p-4">
+              <summary className="cursor-pointer text-sm font-semibold text-teal-800">
+                {t('owner.teachersSection')}{!teachersUnavailable && ` (${teachers.length})`}
+              </summary>
+              <div className="mb-3 mt-4 flex justify-end">
                 <button
                   disabled={teachersUnavailable}
                   onClick={() => { setEditingTeacher(null); setShowTeacherForm(true); }}
@@ -267,7 +268,7 @@ export function StudioOwnerDashboard({ onBack }: Props) {
                   ))}
                 </div>
               )}
-            </section>
+            </details>
           </div>
         )}
       </div>
