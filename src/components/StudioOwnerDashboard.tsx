@@ -8,6 +8,7 @@ import { isClassFull } from '@/lib/availability';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
+import { OwnerClassAvailability } from '@/components/OwnerClassAvailability';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 
 type Props = {
@@ -191,6 +192,12 @@ export function StudioOwnerDashboard({ onBack }: Props) {
                         {!item.published_at ? (el ? 'Αδημοσίευτο' : 'Unpublished') : isClassFull(item)
                           ? (el ? 'Πλήρες' : 'Full') : (el ? 'Διαθέσιμο' : 'Available')}
                       </span>
+                      <OwnerClassAvailability key={item.capacity} id={item.id} capacity={item.capacity}
+                        onSaved={(capacity) => {
+                          setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, capacity } : row) ?? null);
+                          showFlash(el ? 'Η διαθεσιμότητα ενημερώθηκε.' : 'Availability updated.');
+                        }}
+                      />
                     </li>
                   ))}
                 </ul>

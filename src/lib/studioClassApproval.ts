@@ -1,5 +1,5 @@
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
-import { DEFAULT_CAPACITY, planClasses, scheduledClassFields, type PlannedClass } from '@/lib/schoolPublish';
+import { planClasses, scheduledClassFields, type PlannedClass } from '@/lib/schoolPublish';
 import { scheduleRowsForEditing } from '@/lib/scheduleDisplay';
 import { supabase, type ClassItem, type Store } from '@/lib/supabase';
 
@@ -17,8 +17,7 @@ export function studioClassIds(schoolGroups: SchoolGroup[], classes: ClassItem[]
         lesson.title.toLowerCase() === cls.title.trim().toLowerCase()
         && (lesson.weekly_schedule || '-') === cls.weekly_schedule
         && lesson.age_min === cls.age_min && lesson.age_max === cls.age_max
-        && lesson.price_eur === Number(cls.price_eur)
-        && (lesson.capacity === cls.capacity || (!lesson.submitted.availability && cls.capacity === DEFAULT_CAPACITY)));
+        && lesson.price_eur === Number(cls.price_eur));
       if (match) ids.add(cls.id);
     }
   }

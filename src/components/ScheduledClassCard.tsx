@@ -33,7 +33,7 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
     { label: t('detail.schedule'), value: <WeeklySchedule schedule={lesson.weekly_schedule} /> },
     { label: t('sched.ages'), value: lesson.submitted.ages || '\u2014' },
     { label: t('sched.cost'), value: hasMonthlyPackages ? '' : localizeLessonCost(lesson.submitted.cost, t) },
-    { label: t('sched.availability'), value: isUnlimitedCapacity(lesson.capacity) ? t('sched.unlimited') : lesson.submitted.availability || lesson.capacity.toString() },
+    { label: t('sched.availability'), value: isUnlimitedCapacity(lesson.capacity) ? t('sched.unlimited') : full ? t('waitlist.full') : lesson.capacity.toString() },
   ];
 
   return (

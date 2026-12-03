@@ -853,7 +853,7 @@ const dict: Dict = {
   'teachers.meetTeachers': { en: 'Meet the teachers', el: 'Γνωρίστε τους εκπαιδευτές' },
   'owner.title': { en: 'Your studio', el: 'Το στούντιό σας' },
   'owner.subtitle': { en: 'Update your studio details and manage your teachers.', el: 'Ενημερώστε τα στοιχεία του στούντιο και διαχειριστείτε τους εκπαιδευτές σας.' },
-  'owner.studioSection': { en: 'Studio profile', el: 'Προφίλ στούντιο' },
+  'owner.studioSection': { en: 'Studio profile', el: 'ΠΡΟΦΙΛ ΣΤΟΥΝΤΙΟ' },
   'owner.teachersSection': { en: 'Teachers', el: 'Εκπαιδευτές' },
   'owner.editStudio': { en: 'Edit studio', el: 'Επεξεργασία στούντιο' },
   'owner.noStudio': { en: 'Your studio could not be found. Please contact the Book@Class team.', el: 'Δεν βρέθηκε το στούντιό σας. Επικοινωνήστε με την ομάδα του Book@Class.' },

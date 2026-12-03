@@ -830,7 +830,7 @@ function AppContent() {
       case 'detail':
         return selectedClass && (
           <ClassDetail
-            cls={selectedClass}
+            cls={classes.find((lesson) => lesson.id === selectedClass.id) ?? selectedClass}
             favorite={renderFavorite('classes', selectedClass.id, selectedClass.title, 'absolute right-3 top-3')}
             schoolCover={classSchoolCovers.get(selectedClass.store_id)}
             onBack={() => goTo('browse')}

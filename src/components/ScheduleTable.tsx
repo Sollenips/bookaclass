@@ -1,7 +1,7 @@
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import type { ClassItem } from '@/lib/supabase';
 import { localizeLessonCost } from '@/lib/listingForm';
-import { isUnlimitedAvailability } from '@/lib/availability';
+import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { Calendar } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import type { ScheduleDisplayRow } from '@/lib/scheduleDisplay';
@@ -56,7 +56,7 @@ export function ScheduleTable({ rows, onSelectLesson }: {
                       </details>
                     ) : r.cost ? localizeLessonCost(r.cost, t) : '—'}
                   </td>
-                  <td className="px-2.5 py-2">{!r.availability || isUnlimitedAvailability(r.availability) ? t('sched.unlimited') : r.availability}</td>
+                  <td className="px-2.5 py-2">{isClassFull(r.lessonDetails) ? t('waitlist.full') : isUnlimitedCapacity(r.lessonDetails.capacity) ? t('sched.unlimited') : r.lessonDetails.capacity}</td>
                 </tr>
               ))}
             </tbody>
