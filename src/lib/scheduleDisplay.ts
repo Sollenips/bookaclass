@@ -132,6 +132,46 @@ export function localizeScheduleDays(schedule: string, t: (key: string) => strin
     (day) => t(`lf.${abbreviations[day.toLowerCase()] ?? day.toLowerCase()}`));
 }
 
+const scheduleWeekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+export function formatWeeklyScheduleLines(schedule: string, t: (key: string, params?: Record<string, string>) => string) {
+  const localize = (value: string) => localizeScheduleDays(value, t);
+  const normalize = (value: string) => value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const dayIndex = (label: string) => {
+    const day = normalize(label);
+    return scheduleWeekdays.findIndex(key =>
+      key === day || key.slice(0, 3) === day ||
+      Object.keys(DAY_NAMES).some(name => DAY_NAMES[name] === key && normalize(name) === day));
+  };
+
+  const byTime = new Map<string, Set<number>>();
+  for (const block of schedule.split(/[,;\n]+/).map(value => value.trim()).filter(Boolean)) {
+    const match = block.match(/^(.+?)\s+(\d{1,2}:\d{2}(?:\s*[-–—]\s*\d{1,2}:\d{2})?)$/u);
+    if (!match) return schedule.trim() ? [localize(schedule)] : [];
+    const days = match[1].split(/\s*&\s*|\s+και\s+|\s+and\s+/iu).map(dayIndex);
+    if (days.some(day => day < 0)) return [localize(schedule)];
+    const time = match[2].replace(/\s*[-–—]\s*/g, '–');
+    const group = byTime.get(time) ?? new Set<number>();
+    days.forEach(day => group.add(day));
+    byTime.set(time, group);
+  }
+
+  return [...byTime].flatMap(([time, indices]) => {
+    const ranges: { start: number; end: number; time: string }[] = [];
+    for (const index of [...indices].sort((a, b) => a - b)) {
+      const current = ranges[ranges.length - 1];
+      if (current && index === current.end + 1) current.end = index;
+      else ranges.push({ start: index, end: index, time });
+    }
+    return ranges;
+  }).sort((a, b) => a.start - b.start || a.time.localeCompare(b.time, undefined, { numeric: true }))
+    .map(({ start, end, time }) => {
+      const first = t(`lf.${scheduleWeekdays[start]}`);
+      const days = start === end ? first : t('detail.scheduleDayRange', { first, last: t(`lf.${scheduleWeekdays[end]}`) });
+      return `${days} ${time}`;
+    });
+}
+
 const athensWeekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', weekday: 'long' });
 
 export function weekdayInAthens(date = new Date()) {

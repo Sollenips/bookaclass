@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
-import { localizeScheduleDays } from '@/lib/scheduleDisplay';
+import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon } from 'lucide-react';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
@@ -29,6 +29,8 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
     ? `${cls.age_min}–${cls.age_max} ${t('detail.years')}`
     : `${cls.age_min}${t('detail.yearsPlus')}`;
 
+  const schedule = formatWeeklyScheduleLines(cls.weekly_schedule, t)
+    .map((line, index) => <span className="block" key={index}>{line}</span>);
   const photos = [store?.photo_url_1, store?.photo_url_2].filter(Boolean) as string[];
 
   return (
@@ -75,7 +77,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
             <InfoCard icon={Users} label={t('detail.ageRange')} value={ageLabel} />
             <InfoCard icon={Clock} label={t('detail.duration')} value={`${cls.duration_minutes} ${t('detail.minutes')}`} />
             <InfoCard icon={Users} label={t('detail.classSize')} value={isClassFull(cls) ? t('waitlist.full') : isUnlimitedCapacity(cls.capacity) ? t('sched.unlimited') : `${t('detail.upTo')} ${cls.capacity}`} />
-            <InfoCard icon={Calendar} label={t('detail.schedule')} value={localizeScheduleDays(cls.weekly_schedule, t)} />
+            <InfoCard icon={Calendar} label={t('detail.schedule')} value={schedule} />
             <InfoCard icon={Euro} label={t('detail.price')} value={monthlyPackageSummary(cls.monthly_packages, lang, t) ?? localizeLessonCost(cls.schedule_cost || String(cls.price_eur), t)} />
           </div>
 
@@ -142,7 +144,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
                   {monthlyPackageSummary(cls.monthly_packages, lang, t) ?? localizeLessonCost(cls.schedule_cost || String(cls.price_eur), t)}
                 </span>
               </div>
-              <p className="text-sm text-stone-500 mt-2">{localizeScheduleDays(cls.weekly_schedule, t)}</p>
+              <p className="text-sm text-stone-500 mt-2">{schedule}</p>
             </div>
 
             <div className="space-y-2 mb-4 text-sm text-stone-600">
@@ -204,7 +206,7 @@ function InfoCard({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: string;
+  value: ReactNode;
 }) {
   return (
     <div className="bg-stone-50 rounded-xl p-3.5 border border-stone-100">

@@ -29,3 +29,11 @@
   left: -26%;
   transform: rotate(-19deg);
 }
+
+.member-account-background {
+  background:
+    radial-gradient(circle clamp(4rem, 11vw, 11rem) at 9% 59%, transparent 98.7%, rgb(33 140 118 / 18%) 99.3%, transparent 100%),
+    radial-gradient(circle clamp(3rem, 8vw, 8rem) at 91% 23%, transparent 98.7%, rgb(33 140 118 / 16%) 99.3%, transparent 100%),
+    radial-gradient(circle clamp(6rem, 16vw, 16rem) at 95% 100%, transparent 98.7%, rgb(255 255 255 / 70%) 99.3%, transparent 100%),
+    linear-gradient(130deg, #edf9f3, #daefe7);
+}
