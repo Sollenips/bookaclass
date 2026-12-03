@@ -8,6 +8,7 @@ import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { signupReturn, supabase } from '@/lib/supabase';
+import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 
 type BookingRow = { id: string; class_title: string; status: string; preferred_date: string | null; preferred_time: string | null };
@@ -53,7 +54,7 @@ export function PartnerPortal() {
   const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
-  const [section, setSection] = useState<'schedule' | 'bookings' | 'finance'>('schedule');
+  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance'>('schedule');
   const [adminLogin, setAdminLogin] = useState(false);
   const [setupOwner, setSetupOwner] = useState(() => new URLSearchParams(location.search).get('setup') === 'owner');
   const finishSetup = () => {
@@ -65,6 +66,7 @@ export function PartnerPortal() {
   const sections = {
     schedule: el ? 'Η σχολή μου' : 'My school',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
+    stats: el ? 'Στατιστικά' : 'Statistics',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
   };
   return (
@@ -123,6 +125,7 @@ export function PartnerPortal() {
                 <div className="rounded-2xl border border-teal-100 bg-white p-6">
                   <h1 className="mb-3 text-xl font-bold">{sections[section]}</h1>
                   {section === 'bookings' ? <Bookings key={ownedStoreId} storeId={ownedStoreId} el={el} />
+                    : section === 'stats' ? <PartnerStats key={ownedStoreId} storeId={ownedStoreId} el={el} />
                     : <p>{el ? 'Οι ηλεκτρονικές πληρωμές δεν έχουν ενεργοποιηθεί ακόμη.' : 'Online payments have not been enabled yet.'}</p>}
                 </div>
               </section>
