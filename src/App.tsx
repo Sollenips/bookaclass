@@ -417,6 +417,7 @@ function AppContent() {
     setSelectedClassGroup(null);
     setFilterSchool(null);
     setBrowseMode('home');
+    setView('browse');
     setScrollToResults('class-search');
   };
 
@@ -812,7 +813,7 @@ function AppContent() {
         handleSelectSchool(key);
         schoolAccountOrigin.current = { memberId: user.id, section };
       }}
-      onBack={() => goTo(selectedClass ? 'request' : 'browse')}
+      onOpenSearch={handleOpenSearch}
       onSignOut={async () => {
         await signOut();
         goTo('browse');

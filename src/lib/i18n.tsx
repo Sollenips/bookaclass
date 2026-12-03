@@ -377,6 +377,7 @@ const dict: Dict = {
   'student.termsTitle': { en: 'Terms of Use', el: 'Όροι Χρήσης' },
   'student.privacyTitle': { en: 'Member Privacy Policy', el: 'Πολιτική Απορρήτου Μέλους' },
   'student.signup': { en: 'Create a Book@Class account', el: 'Κάνε εγγραφή στο Book@Class' },
+  'student.backToSearch': { en: 'Back to search', el: 'Πίσω στην αναζήτηση' },
   'student.account': { en: 'My account', el: 'Ο λογαριασμός μου' },
   'student.recommendedClasses': { en: 'Recommended classes', el: 'Προτεινόμενα μαθήματα' },
   'student.profile': { en: 'Profile', el: 'Προφίλ' },

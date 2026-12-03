@@ -1,25 +1,14 @@
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
-import { CalendarCheck, Gift, Heart, Layers, School, UserRound } from 'lucide-react';
+import { CalendarCheck, Gift, Heart, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
-import { AREAS, INTEREST_OPTIONS, matchesInterest, type Area } from '@/lib/constants';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { supabase, type ClassItem, type RequestKind, type RequestStatus, type Store } from '@/lib/supabase';
 
-const NEARBY: Partial<Record<Area, readonly Area[]>> = {
-  Pagrati: ['Vironas', 'Kaisariani'],
-  Ilioupoli: ['Vironas'],
-  Zografou: ['Kaisariani'],
-  Vironas: ['Kaisariani', 'Pagrati', 'Ilioupoli'],
-  Kaisariani: ['Vironas', 'Pagrati', 'Zografou'],
-};
-
 const ACCOUNT_SECTIONS = [
   { key: 'requests', label: 'student.myClasses', Icon: CalendarCheck },
-  { key: 'classes', label: 'student.recommendedClasses', Icon: Layers },
-  { key: 'schools', label: 'nav.schools', Icon: School },
   { key: 'favorites', label: 'student.favorites', Icon: Heart },
   { key: 'details', label: 'student.details', Icon: UserRound },
 ] as const;
@@ -48,7 +37,7 @@ type Props = {
   schools: { key: string; school: Store; mapStore: Store | undefined; storeIds: Set<string> }[];
   onClass: (lesson: ClassItem) => void;
   onSchool: (key: string, section: AccountSection) => void;
-  onBack: () => void;
+  onOpenSearch: () => void;
   onSignOut: () => void;
 };
 
@@ -194,12 +183,10 @@ function AccountDetails({ name, email }: Pick<Props, 'name' | 'email'>) {
   );
 }
 
-export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onBack, onSignOut }: Props) {
-  const { t, tArea, tCat, lang } = useI18n();
+export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
+  const { t, tArea, lang } = useI18n();
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [preferredArea, setPreferredArea] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
   const [activeSection, setActiveSection] = useState<AccountSection>(initialSection);
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
@@ -218,26 +205,6 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     return () => { active = false; };
   }, []);
 
-  const history = (requests ?? []).filter(({ status }) => status !== 'cancelled' && status !== 'rejected');
-  const area = preferredArea || history.find((request) => request.area)?.area || '';
-  const nearby = NEARBY[area as Area] ?? [];
-  const categories = new Set(history.map((request) => request.category));
-  const requested = new Set(history.map((request) => request.class_id));
-  const locationScore = (location: string) =>
-    area && location === area ? 6 : nearby.some((item) => item === location) ? 3 : 0;
-  const ranked = classes.flatMap((lesson) => {
-    if (!lesson.store || lesson.capacity <= 0 || requested.has(lesson.id)) return [];
-    if (selectedCategory && !matchesInterest(selectedCategory, lesson.category, lesson.title) && !matchesInterest(selectedCategory, lesson.store.category)) return [];
-    const score = locationScore(lesson.store.area) + (categories.has(lesson.category) ? 2 : 0);
-    return selectedCategory || score > 0 ? [{ lesson, score }] : [];
-  }).sort((a, b) => b.score - a.score);
-  const visibleRecommendations = selectedCategory ? ranked : ranked.slice(0, 6);
-  const orderedSchools = [...schools].sort((a, b) => {
-    const score = ({ school }: (typeof schools)[number]) =>
-      locationScore(school.area) + (categories.has(school.category) ? 2 : 0);
-    return score(b) - score(a) || a.school.name.localeCompare(b.school.name, lang);
-  });
-
   const classCard = (lesson: ClassItem) => (
     <FavoriteCard key={lesson.id} title={lesson.title}
       subtitle={[lesson.store?.name, tArea(lesson.store?.area ?? '')].filter(Boolean).join(' · ')}
@@ -250,7 +217,8 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
       onToggle={() => toggleFavorite('schools', key)} />
   );
   const savedClasses = classes.filter(({ id }) => favorites.classes.includes(id));
-  const savedSchools = orderedSchools.filter(({ key }) => favorites.schools.includes(key));
+  const savedSchools = schools.filter(({ key }) => favorites.schools.includes(key))
+    .sort((a, b) => a.school.name.localeCompare(b.school.name, lang));
 
   return (
     <section className="mx-auto max-w-7xl space-y-8 px-4 py-10">
@@ -274,6 +242,11 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)]">
         <div className="min-w-0">
+          <button type="button" onClick={onOpenSearch}
+            className="mb-3 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+            <Search className="h-4 w-4" aria-hidden="true" />
+            {t('student.backToSearch')}
+          </button>
           <nav aria-label={t('student.account')} className="relative z-10 -mb-px flex gap-1 overflow-x-auto px-1 pt-1">
             {ACCOUNT_SECTIONS.map(({ key, label, Icon }) => (
               <button
@@ -315,7 +288,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   )
             ) : activeSection === 'details' ? (
               <AccountDetails name={name} email={email} />
-            ) : activeSection === 'favorites' ? (
+            ) : (
               savedClasses.length || savedSchools.length ? (
                 <>
                   {savedClasses.length > 0 && (
@@ -332,39 +305,6 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   )}
                 </>
               ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
-            ) : (
-              <>
-                <label className="block text-sm font-medium">
-                  {t('student.area')}
-                  <select value={preferredArea} onChange={(event) => setPreferredArea(event.target.value)} className="mt-1 block w-full max-w-xs rounded-xl border border-stone-200 bg-white p-2">
-                    <option value="">{t('student.autoArea')}</option>
-                    {AREAS.map((location) => <option key={location} value={location}>{tArea(location)}</option>)}
-                  </select>
-                </label>
-                {activeSection === 'classes' && (
-                  <label className="block text-sm font-medium">
-                    {t('hero.interest')}
-                    <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)} className="mt-1 block w-full max-w-xs rounded-xl border border-stone-200 bg-white p-2">
-                      <option value="">{t('filter.allCategories')}</option>
-                      {INTEREST_OPTIONS.map((category) => <option key={category} value={category}>{tCat(category)}</option>)}
-                    </select>
-                  </label>
-                )}
-                {activeSection === 'classes' && (
-                  visibleRecommendations.length ? (
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                      {visibleRecommendations.map(({ lesson }) => classCard(lesson))}
-                    </ul>
-                  ) : <p className="text-sm text-stone-600">{t(area || selectedCategory ? 'student.noSuggestions' : 'student.chooseArea')}</p>
-                )}
-                {activeSection === 'schools' && (
-                  orderedSchools.length ? (
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                      {orderedSchools.map(schoolCard)}
-                    </ul>
-                  ) : <p className="text-sm text-stone-600">{t('student.schoolsEmpty')}</p>
-                )}
-              </>
             )}
           </section>
         </div>
@@ -384,7 +324,6 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
           />
         </aside>
       </div>
-      <button type="button" onClick={onBack} className="text-sm font-semibold text-teal-700 underline">{t('admin.backToSite')}</button>
     </section>
   );
 }
