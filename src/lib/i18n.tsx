@@ -265,6 +265,7 @@ const dict: Dict = {
 
   // Auth
   'auth.signIn': { en: 'Sign In', el: 'Σύνδεση' },
+  'auth.signingOut': { en: 'Signing out…', el: 'Αποσύνδεση…' },
   'auth.signOut': { en: 'Sign Out', el: 'Αποσύνδεση' },
   'auth.signUp': { en: 'Sign Up', el: 'Εγγραφή' },
   'auth.admin': { en: 'Admin', el: 'Διαχειριστής' },

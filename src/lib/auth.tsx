@@ -1,6 +1,6 @@
 import { BookOpen, Heart, Music, Star, UserRound } from 'lucide-react';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { supabase } from '@/lib/supabase';
+import { authStorageKey, supabase } from '@/lib/supabase';
 import type { Session, User } from '@supabase/supabase-js';
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -33,6 +33,7 @@ type AuthCtx = {
   isMember: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, emailRedirectTo?: string, fullName?: string, memberLegalVersion?: string) => Promise<boolean>;
+  signingOut: boolean;
   signOut: () => Promise<void>;
 };
 
@@ -41,6 +42,7 @@ const Ctx = createContext<AuthCtx | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
   const [role, setRole] = useState<{
     userId: string;
     isAdmin: boolean;
@@ -58,7 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(sess);
     });
 
-    return () => sub.subscription.unsubscribe();
+    const handleSessionRemoved = (event: StorageEvent) => {
+      if (event.key === authStorageKey && event.newValue === null) setSession(null);
+    };
+    window.addEventListener('storage', handleSessionRemoved);
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener('storage', handleSessionRemoved);
+    };
   }, []);
 
   const userId = session?.user.id ?? null;
@@ -114,7 +123,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    } catch {
+      // The SDK keeps the browser session when the server request fails.
+      try {
+        localStorage.removeItem(authStorageKey);
+        localStorage.removeItem(`${authStorageKey}-user`);
+        localStorage.removeItem(`${authStorageKey}-code-verifier`);
+      } catch {
+        // Storage can be unavailable in private or restricted browser contexts.
+      }
+    } finally {
+      setSession(null);
+      setRole(null);
+      setSigningOut(false);
+    }
   };
 
   return (
@@ -130,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isMember,
         signIn,
         signUp,
+        signingOut,
         signOut,
       }}
     >

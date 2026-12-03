@@ -50,7 +50,7 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
 const goHome = () => window.location.assign('https://bookaclass.gr/');
 
 export function PartnerPortal() {
-  const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut } = useAuth();
+  const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
   const [section, setSection] = useState<'schedule' | 'bookings' | 'finance'>('schedule');
@@ -88,7 +88,7 @@ export function PartnerPortal() {
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
             </button>
             <LanguageFlags />
-            {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut}>{t('auth.signOut')}</button>}
+            {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut} disabled={signingOut}>{t(signingOut ? 'auth.signingOut' : 'auth.signOut')}</button>}
           </div>
         </div>
       </header>

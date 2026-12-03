@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function StudioOwnerDashboard({ onBack }: Props) {
-  const { user, signOut, ownedStoreId } = useAuth();
+  const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
   const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'capacity' | 'published_at'>[] | null>(null);
@@ -95,9 +95,10 @@ export function StudioOwnerDashboard({ onBack }: Props) {
             <span className="text-sm text-stone-400 hidden sm:block">{user?.email}</span>
             <button
               onClick={signOut}
+              disabled={signingOut}
               className="px-3 py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-rose-300 hover:text-rose-600 transition-colors"
             >
-              {t('auth.signOut')}
+              {t(signingOut ? 'auth.signingOut' : 'auth.signOut')}
             </button>
           </div>
         </div>

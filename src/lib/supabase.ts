@@ -15,7 +15,8 @@ export const signupReturn = {
   failed: signupFragment.has('error') || signupFragment.has('error_code'),
 };
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { storageKey: authStorageKey } });
 
 export async function signInAsAdmin(email: string, password: string, allowOwner = false) {
   const verificationClient = createClient(supabaseUrl, supabaseAnonKey, {

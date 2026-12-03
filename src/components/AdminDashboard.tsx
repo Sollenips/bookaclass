@@ -24,7 +24,7 @@ type Props = {
 };
 
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
   const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist'>('classes');
   const [classes, setClasses] = useState<ClassItem[]>([]);
@@ -233,9 +233,10 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             <span className="text-sm text-stone-400 hidden sm:block">{user?.email}</span>
             <button
               onClick={signOut}
+              disabled={signingOut}
               className="px-3 py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-rose-300 hover:text-rose-600 transition-colors"
             >
-              {t('auth.signOut')}
+              {t(signingOut ? 'auth.signingOut' : 'auth.signOut')}
             </button>
           </div>
         </div>
