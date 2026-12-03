@@ -1,5 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo';
-import { LayoutDashboard, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
+import { LayoutDashboard, LogIn, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { profileAvatar, useAuth } from '@/lib/auth';
@@ -20,6 +20,8 @@ const mobileAction = navAction + ' px-2.5 py-2';
 
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang } = useI18n();
+  const partnerLabel = lang === 'el' ? 'Είσοδος συνεργατών' : 'Partner sign-in';
+  const partnerUrl = 'https://schools.bookaclass.gr/';
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
   const nameParts = typeof fullName === 'string' ? fullName.trim().split(/\s+/).filter(Boolean) : [];
@@ -62,7 +64,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
           </button>
 
           <div className="flex items-center gap-1 sm:gap-4">
-            <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-600">
+            <nav className="hidden lg:flex items-center gap-2 xl:gap-4 text-sm font-medium text-stone-600">
               <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={desktopAction}>
                 <ListChecks className="h-4 w-4" aria-hidden="true" />
                 {t('nav.howItWorks')}
@@ -77,6 +79,10 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
                 <StoreIcon className="h-4 w-4" aria-hidden="true" />
                 {t('nav.listSchool')}
               </button>
+              <a href={partnerUrl} className={desktopAction}>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                {partnerLabel}
+              </a>
             </nav>
 
             {/* Colorblind accessibility toggle */}
@@ -156,6 +162,10 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             <StoreIcon className="h-4 w-4" aria-hidden="true" />
             {t('nav.listSchool')}
           </button>
+          <a href={partnerUrl} className={mobileAction}>
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            {partnerLabel}
+          </a>
         </nav>
       </div>
     </header>
