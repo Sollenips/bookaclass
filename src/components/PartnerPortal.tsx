@@ -63,7 +63,7 @@ export function PartnerPortal() {
     setSetupOwner(false);
   };
   const sections = {
-    schedule: el ? 'Μαθήματα και διαθεσιμότητα' : 'Classes and availability',
+    schedule: el ? 'Η σχολή μου' : 'My school',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
   };

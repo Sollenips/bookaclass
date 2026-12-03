@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, Users } from 'lucide-react';
-import { supabase, STORE_DISPLAY_FIELDS, type Store, type Teacher } from '@/lib/supabase';
+import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
 import { useAuth } from '@/lib/auth';
+import { isClassFull } from '@/lib/availability';
+import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
@@ -14,7 +16,11 @@ type Props = {
 
 export function StudioOwnerDashboard({ onBack }: Props) {
   const { user, signOut, ownedStoreId } = useAuth();
-  const { t, tArea, tCat } = useI18n();
+  const { t, tArea, tCat, lang } = useI18n();
+  const el = lang === 'el';
+  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'capacity' | 'published_at'>[] | null>(null);
+  const [pendingBookings, setPendingBookings] = useState<number | null>(null);
+  const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,16 +34,18 @@ export function StudioOwnerDashboard({ onBack }: Props) {
     if (!ownedStoreId) return;
     setLoading(true);
     setError(null);
-    const [storeRes, teachersRes] = await Promise.all([
+    const [storeRes, classesRes, teachersRes, bookingsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
+      supabase.from('classes').select('id,title,weekly_schedule,capacity,published_at').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
+      supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
     ]);
-    if (storeRes.error || teachersRes.error) {
-      setError(t('owner.loadError'));
-    } else {
-      setStore(storeRes.data as Store | null);
-      setTeachers((teachersRes.data ?? []) as Teacher[]);
-    }
+    if (storeRes.error) setError(t('owner.loadError'));
+    setStore(storeRes.data as Store | null);
+    setClasses(classesRes.error ? null : classesRes.data);
+    setTeachersUnavailable(Boolean(teachersRes.error));
+    setTeachers((teachersRes.data ?? []) as Teacher[]);
+    setPendingBookings(bookingsRes.error ? null : (bookingsRes.data ?? []).filter((row: { status: string }) => row.status === 'pending').length);
     setLoading(false);
   }, [ownedStoreId, t]);
 
@@ -93,8 +101,7 @@ export function StudioOwnerDashboard({ onBack }: Props) {
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold text-stone-900 mb-1">{t('owner.title')}</h1>
-        <p className="text-stone-500 text-sm mb-6">{t('owner.subtitle')}</p>
+        <h1 className="mb-5 text-2xl font-bold text-stone-900">{el ? 'Η σχολή μου' : 'My school'}</h1>
 
         {flash && (
           <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
@@ -112,7 +119,9 @@ export function StudioOwnerDashboard({ onBack }: Props) {
           </div>
         ) : !store ? (
           <div className="text-center py-16 text-stone-400">
-            <p className="text-sm">{t('owner.noStudio')}</p>
+            {error ? <button type="button" onClick={fetchData} className="rounded-lg border px-4 py-2 text-sm font-medium text-teal-800">
+              {el ? 'Δοκίμασε ξανά' : 'Try again'}
+            </button> : <p className="text-sm">{t('owner.noStudio')}</p>}
           </div>
         ) : (
           <div className="space-y-10">
@@ -148,12 +157,53 @@ export function StudioOwnerDashboard({ onBack }: Props) {
               </div>
             </section>
 
+            <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[
+                [el ? 'Αιτήματα σε αναμονή' : 'Pending bookings', pendingBookings],
+                [el ? 'Δημοσιευμένα μαθήματα' : 'Published classes', classes?.filter((item) => item.published_at).length],
+                [el ? 'Διαθέσιμα μαθήματα' : 'Available classes', classes?.filter((item) => item.published_at && !isClassFull(item)).length],
+              ].map(([label, count]) => (
+                <div key={label} className="rounded-2xl border border-teal-100 bg-teal-50 p-4">
+                  <p className="text-2xl font-bold text-teal-800">{count ?? '—'}</p>
+                  <p className="mt-1 text-sm font-medium text-teal-950">{label}</p>
+                </div>
+              ))}
+            </section>
+
+            <section>
+              <h2 className="mb-3 text-lg font-bold">{el ? 'Τα μαθήματά μου' : 'My classes'}</h2>
+              {!classes ? <p role="alert" className="rounded-xl border bg-white p-4 text-sm">
+                {el ? 'Δεν φορτώθηκαν τα μαθήματα της σχολής.' : 'The school classes could not be loaded.'}
+              </p> : classes.length === 0 ? <p className="rounded-xl border bg-white p-4 text-sm">
+                {el ? 'Δεν υπάρχουν καταχωρισμένα μαθήματα.' : 'There are no classes yet.'}
+              </p> : (
+                <ul className="grid gap-3">
+                  {classes.map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+                      <div>
+                        <h3 className="font-semibold">{item.title}</h3>
+                        {formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).map((line, index) => (
+                          <p key={index} className="mt-1 text-sm text-stone-600">{line}</p>
+                        ))}
+                      </div>
+                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isClassFull(item)
+                        ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}>
+                        {!item.published_at ? (el ? 'Αδημοσίευτο' : 'Unpublished') : isClassFull(item)
+                          ? (el ? 'Πλήρες' : 'Full') : (el ? 'Διαθέσιμο' : 'Available')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
             <section>
               <div className="flex items-center justify-between gap-3 mb-3">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
                   {t('owner.teachersSection')} ({teachers.length})
                 </h2>
                 <button
+                  disabled={teachersUnavailable}
                   onClick={() => { setEditingTeacher(null); setShowTeacherForm(true); }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
                 >
@@ -161,7 +211,9 @@ export function StudioOwnerDashboard({ onBack }: Props) {
                 </button>
               </div>
 
-              {teachers.length === 0 ? (
+              {teachersUnavailable ? <p className="rounded-xl border bg-white p-4 text-sm text-stone-600">
+                {el ? 'Δεν ήταν δυνατή η φόρτωση των εκπαιδευτών.' : 'Could not load instructors.'}
+              </p> : teachers.length === 0 ? (
                 <div className="flex flex-col items-center text-center py-16 text-stone-400 bg-white rounded-2xl border border-dashed border-stone-300">
                   <Users className="w-8 h-8 mb-3" />
                   <p className="text-sm">{t('teachers.empty')}</p>
