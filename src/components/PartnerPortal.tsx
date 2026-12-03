@@ -1,3 +1,4 @@
+import './MemberAuthBackground.css';
 import { LayoutDashboard } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageFlags } from '@/components/LanguageFlags';
@@ -63,6 +64,7 @@ export function PartnerPortal() {
     history.replaceState(history.state, '', url);
     setSetupOwner(false);
   };
+  const showOwnerDashboard = Boolean(ownedStoreId && !isAdmin && !adminLogin && !setupOwner);
   const sections = {
     schedule: el ? 'Η σχολή μου' : 'My school',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
@@ -70,7 +72,7 @@ export function PartnerPortal() {
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
   };
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       <header className="border-b border-teal-100 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-2 sm:gap-3">
@@ -94,7 +96,7 @@ export function PartnerPortal() {
           </div>
         </div>
       </header>
-      <main>
+      <main className={showOwnerDashboard ? 'member-account-background flex-1' : 'flex-1'}>
         {loading || roleLoading ? <p role="status" className="p-8 text-center">{el ? 'Φόρτωση…' : 'Loading…'}</p>
           : setupOwner ? (
             user && ownedStoreId && !isAdmin && !signupReturn.failed
@@ -120,7 +122,7 @@ export function PartnerPortal() {
                 </button>
               ))}
             </nav>
-            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} /> : (
+            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} embedded /> : (
               <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
                 <div className="rounded-2xl border border-teal-100 bg-white p-6">
                   <h1 className="mb-3 text-xl font-bold">{sections[section]}</h1>

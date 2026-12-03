@@ -13,9 +13,10 @@ import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 
 type Props = {
   onBack: () => void;
+  embedded?: boolean;
 };
 
-export function StudioOwnerDashboard({ onBack }: Props) {
+export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
@@ -83,7 +84,7 @@ export function StudioOwnerDashboard({ onBack }: Props) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-stone-50">
+    <div className={embedded ? undefined : 'min-h-[calc(100vh-4rem)] bg-stone-50'}>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex items-center justify-between mb-2">
           <button
