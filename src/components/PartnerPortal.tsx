@@ -1,3 +1,5 @@
+import { LayoutDashboard } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageFlags } from '@/components/LanguageFlags';
 import { useEffect, useState } from 'react';
 import { AdminDashboard } from '@/components/AdminDashboard';
@@ -51,6 +53,7 @@ export function PartnerPortal() {
   const { lang, t } = useI18n();
   const el = lang === 'el';
   const [section, setSection] = useState<'schedule' | 'bookings' | 'finance'>('schedule');
+  const [adminLogin, setAdminLogin] = useState(false);
   const sections = {
     schedule: el ? 'Μαθήματα και διαθεσιμότητα' : 'Classes and availability',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
@@ -60,8 +63,22 @@ export function PartnerPortal() {
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-teal-100 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <span className="font-bold text-teal-800">Book@Class · {el ? 'Συνεργάτες' : 'Partners'}</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <BrandLogo />
+            <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Συνεργάτες' : 'Partners'}</span>
+          </div>
           <div className="flex gap-4 text-sm">
+            <button type="button"
+              onClick={() => {
+                if (isAdmin) document.getElementById('portal-admin-dashboard')?.focus();
+                else setAdminLogin((open) => !open);
+              }}
+              aria-label={t('admin.title')}
+              title={el ? 'Σύνδεση διαχειριστή' : 'Administrator sign-in'}
+              className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-teal-300 hover:text-teal-600 transition-colors"
+            >
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+            </button>
             <LanguageFlags />
             {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut}>{t('auth.signOut')}</button>}
           </div>
@@ -69,8 +86,11 @@ export function PartnerPortal() {
       </header>
       <main>
         {loading || roleLoading ? <p role="status" className="p-8 text-center">{el ? 'Φόρτωση…' : 'Loading…'}</p>
-          : !user ? <AuthPage partnerOnly onBack={goHome} />
-          : isAdmin ? <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
+          : isAdmin ? <div id="portal-admin-dashboard" tabIndex={-1}>
+            <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
+          </div>
+          : adminLogin ? <AuthPage key="admin" adminOnly onBack={() => setAdminLogin(false)} onAuthenticated={() => setAdminLogin(false)} />
+          : !user ? <AuthPage key="partner" partnerOnly onBack={goHome} />
           : ownedStoreId ? <>
             <nav aria-label={el ? 'Ενότητες συνεργατών' : 'Partner sections'} className="mx-auto flex max-w-5xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
               {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (

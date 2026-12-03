@@ -161,7 +161,8 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       category: form.category,
       area: form.area,
       address,
-      ...(!store || showOwnerInvite ? { phone: form.phone.trim(), email: form.email.trim() } : {}),
+      ...(!store || (showOwnerInvite && store.phone !== undefined) ? { phone: form.phone.trim() } : {}),
+      ...(!store || (showOwnerInvite && store.email !== undefined) ? { email: form.email.trim() } : {}),
       image_url: form.image_url || null,
       photo_url_1: form.photo_url_1 || null,
       photo_url_2: form.photo_url_2 || null,
@@ -226,7 +227,7 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
             onImageUploadingChange={(uploading) => setUploadCount((count) => count + (uploading ? 1 : -1))}
             showPrivacy={false}
             showSchedule={false}
-            showContact={!store || showOwnerInvite}
+            showContact={!store || (showOwnerInvite && store.phone !== undefined && store.email !== undefined)}
           />
 
           <div>

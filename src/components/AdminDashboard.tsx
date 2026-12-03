@@ -25,11 +25,12 @@ type Props = {
 
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut } = useAuth();
-  const { t, tCat } = useI18n();
+  const { t, tCat, lang } = useI18n();
   const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist'>('classes');
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
+  const [storesError, setStoresError] = useState(false);
   const schoolGroups = useMemo(() => [...groupSchools(stores).values()], [stores]);
   const studioIds = useMemo(() => studioClassIds(schoolGroups, classes), [classes, schoolGroups]);
   const manualPendingClasses = classes.filter((cls) => !cls.published_at && !studioIds.has(cls.id));
@@ -74,7 +75,12 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     ]);
     if (classesRes.data) setClasses(classesRes.data as ClassItem[]);
     if (bookingsRes.data) setBookings(bookingsRes.data as Booking[]);
-    if (storesRes.data) setStores(storesRes.data as Store[]);
+    // Older databases may not yet have the administrative contact-details RPC.
+    const schools = storesRes.error?.code === 'PGRST202'
+      ? await supabase.from('stores').select(STORE_DISPLAY_FIELDS).order('created_at', { ascending: true })
+      : storesRes;
+    if (schools.data) setStores(schools.data as Store[]);
+    setStoresError(Boolean(schools.error));
     setLoading(false);
   }, [fetchRequests]);
 
@@ -274,6 +280,13 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             onDelete={handleDeleteClass}
             tCat={tCat}
           />
+        ) : tab === 'studios' && storesError ? (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {lang === 'el' ? 'Η φόρτωση των σχολών απέτυχε.' : 'Could not load schools.'}
+            <button type="button" onClick={fetchData} className="ms-2 font-semibold underline">
+              {lang === 'el' ? 'Δοκίμασε ξανά' : 'Try again'}
+            </button>
+          </div>
         ) : tab === 'studios' ? (
           <StudiosTab
             groups={pendingSchoolGroups}
@@ -620,7 +633,7 @@ function ClassFormModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { t, tCat } = useI18n();
+  const { t, tCat, lang } = useI18n();
   const [scheduleDay, setScheduleDay] = useState('');
   const [scheduleTimes, setScheduleTimes] = useState<Record<string, string>>({});
   const timing = { day: scheduleDay, time: '', dayTimes: scheduleTimes };
