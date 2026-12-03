@@ -15,12 +15,13 @@ type Props = {
 };
 
 const navAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 font-semibold text-white shadow-sm transition-colors hover:bg-teal-700';
+const partnerAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-teal-200 px-2.5 py-1.5 font-semibold text-teal-800 transition-colors hover:bg-teal-50';
 const desktopAction = navAction + ' px-3.5 py-1.5';
 const mobileAction = navAction + ' px-2.5 py-2';
 
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang } = useI18n();
-  const partnerLabel = lang === 'el' ? 'Είσοδος συνεργατών' : 'Partner sign-in';
+  const partnerLabel = lang === 'el' ? 'Συνεργάτες' : 'Partners';
   const partnerUrl = 'https://schools.bookaclass.gr/';
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
@@ -79,7 +80,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
                 <StoreIcon className="h-4 w-4" aria-hidden="true" />
                 {t('nav.listSchool')}
               </button>
-              <a href={partnerUrl} className={desktopAction}>
+              <a href={partnerUrl} className={partnerAction}>
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 {partnerLabel}
               </a>
@@ -162,7 +163,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             <StoreIcon className="h-4 w-4" aria-hidden="true" />
             {t('nav.listSchool')}
           </button>
-          <a href={partnerUrl} className={mobileAction}>
+          <a href={partnerUrl} className={partnerAction}>
             <LogIn className="h-4 w-4" aria-hidden="true" />
             {partnerLabel}
           </a>
