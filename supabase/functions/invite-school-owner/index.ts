@@ -29,14 +29,32 @@ Deno.serve(async (request) => {
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const storeId = typeof body?.storeId === "string" ? body.storeId : "";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(storeId)) {
-    return reply(400, "Invalid email or school");
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(storeId)) {
+    return reply(400, "Invalid school");
   }
 
   const school = await service.from("stores").select("id").eq("id", storeId).maybeSingle();
   if (school.error) return reply(500, "Could not verify the school");
   if (!school.data) return reply(404, "School not found");
+
+  if (body?.action === "status") {
+    const { data: owners, error: ownersError } = await service.from("store_owners")
+      .select("user_id").eq("store_id", storeId);
+    if (ownersError) return reply(500, "Could not load school owners");
+
+    const accounts = await Promise.all(owners.map(({ user_id }) => service.auth.admin.getUserById(user_id)));
+    if (accounts.some(({ error }) => error)) return reply(500, "Could not load invitation status");
+    return Response.json({
+      owners: accounts.flatMap(({ data: { user } }) => user?.email ? [{
+        email: user.email,
+        confirmed: Boolean(user.email_confirmed_at),
+      }] : []),
+    }, { headers: cors });
+  }
+
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return reply(400, "Invalid email");
+  }
 
   // Reserve the email for this school without moving an existing invitation.
   const reservation = await service.from("studio_owner_invites")

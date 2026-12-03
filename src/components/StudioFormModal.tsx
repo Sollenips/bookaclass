@@ -1,8 +1,9 @@
 import { MonthlyPackageEditor } from '@/components/MonthlyPackageEditor';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, type ClassItem, type Store } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth';
 import { geocodeAddress } from '@/lib/geocode';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import { combineScheduleDays, emptyListingValues, expandScheduleDays, type ListingFormValues } from '@/lib/listingForm';
@@ -46,6 +47,8 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
 
 export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, onClose, onSaved }: Props) {
   const { t, lang } = useI18n();
+  const el = lang === 'el';
+  const { session, isAdmin } = useAuth();
   const [form, setForm] = useState<ListingFormValues>(() => toFormValues(store));
   const [rateInfo, setRateInfo] = useState(store?.rate_info ?? '');
   // The schedule starts as an editable table (read from schedule_rows or from the saved
@@ -61,6 +64,25 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
   const [legacyText, setLegacyText] = useState(loaded.text);
   const [ownerEmail, setOwnerEmail] = useState('');
   const [invitationSaved, setInvitationSaved] = useState(false);
+  const [owners, setOwners] = useState<{ email: string; confirmed: boolean }[] | null>(null);
+  const [ownerStatusError, setOwnerStatusError] = useState(false);
+  const storeId = store?.id;
+  const accessToken = session?.access_token;
+
+  useEffect(() => {
+    if (!showOwnerInvite || !isAdmin || !storeId || !accessToken) return;
+    let active = true;
+    void supabase.functions.invoke('invite-school-owner', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: { action: 'status', storeId },
+    }).then(({ data, error }) => {
+      if (!active) return;
+      const valid = !error && Array.isArray(data?.owners);
+      setOwnerStatusError(!valid);
+      setOwners(valid ? data.owners : null);
+    });
+    return () => { active = false; };
+  }, [showOwnerInvite, isAdmin, storeId, accessToken, invitationSaved]);
   const [mapCoordinates, setMapCoordinates] = useState('');
   const [uploadCount, setUploadCount] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -122,11 +144,20 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
 
   const sendOwnerInvitation = async () => {
     if (!store || !showOwnerInvite) return false;
+    if (!isAdmin || !session || (session.expires_at && session.expires_at <= Date.now() / 1000)) {
+      setError(lang === 'el' ? 'Η συνεδρία έληξε. Συνδέσου ξανά ως διαχειριστής.' : 'Your session expired. Sign in again as an administrator.');
+      return false;
+    }
     const { error: sendError } = await supabase.functions.invoke('invite-school-owner', {
+      headers: { Authorization: `Bearer ${session.access_token}` },
       body: { email: ownerEmail.trim(), storeId: store.id },
     });
     if (!sendError) return true;
     const context = sendError.context;
+    if (context instanceof Response && context.status === 401) {
+      setError(lang === 'el' ? 'Η πρόσκληση δεν στάλθηκε. Συνδέσου ξανά ως διαχειριστής.' : 'The invitation was not sent. Sign in again as an administrator.');
+      return false;
+    }
     const detail = context instanceof Response ? await context.json().catch(() => null) : null;
     const message = lang === 'el' ? 'Δεν στάλθηκε η πρόσκληση.' : 'The invitation was not sent.';
     setError(detail?.message ? `${message} (${detail.message})` : message);
@@ -316,6 +347,18 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
 
           {showOwnerInvite && store && (
             <div>
+              <div role="status" className="mb-3 rounded-lg bg-stone-50 p-3 text-sm text-stone-700">
+                {ownerStatusError ? (el ? 'Η κατάσταση της πρόσκλησης δεν φορτώθηκε.' : 'Invitation status could not be loaded.')
+                  : !owners ? (el ? 'Έλεγχος κατάστασης πρόσκλησης…' : 'Checking invitation status…')
+                  : owners.length === 0 ? (el ? 'Δεν υπάρχει ενεργή πρόσκληση ιδιοκτήτη.' : 'No active owner invitation.')
+                  : owners.map(({ email, confirmed }) => (
+                    <div key={email} className="flex flex-wrap gap-x-2">
+                      <span className="break-all font-medium">{email}</span>
+                      <span>{confirmed ? (el ? 'Επιβεβαιωμένο email' : 'Email confirmed')
+                        : (el ? 'Σε αναμονή ενεργοποίησης' : 'Awaiting activation')}</span>
+                    </div>
+                  ))}
+              </div>
               <label className={studioLabelCls}>{t('form.ownerEmail')}</label>
               <input
                 type="email"
