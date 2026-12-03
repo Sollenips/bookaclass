@@ -43,6 +43,8 @@ export async function signInAsAdmin(email: string, password: string) {
   if (result.error) throw result.error;
 }
 
+export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,area,address,image_url,photo_url_1,photo_url_2,school_manager,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
+
 export type Store = {
   id: string;
   published_at: string | null;
@@ -51,8 +53,8 @@ export type Store = {
   category: string;
   area: string;
   address: string;
-  phone: string;
-  email: string;
+  phone?: string;
+  email?: string;
   image_url: string | null;
   photo_url_1: string | null;
   photo_url_2: string | null;

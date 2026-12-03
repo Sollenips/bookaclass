@@ -22,6 +22,7 @@ type Props = {
   showPrivacy?: boolean;
   /** The lessons table creates classes, so it is only used when adding a new school. */
   showSchedule?: boolean;
+  showContact?: boolean;
 };
 
 type TextField = 'name' | 'description' | 'category' | 'area' | 'address' | 'phone' | 'email' | 'school_manager' | 'accessibility_info';
@@ -29,7 +30,7 @@ type TextField = 'name' | 'description' | 'category' | 'area' | 'address' | 'pho
 const cellCls =
   'w-full min-w-0 px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-stone-800 placeholder:text-stone-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 text-sm';
 
-export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, showSchedule = true }: Props) {
+export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, showSchedule = true, showContact = true }: Props) {
   const { t } = useI18n();
   const areaId = useId();
   const [customAreaSelected, setCustomAreaSelected] = useState(false);
@@ -126,16 +127,18 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label className={studioLabelCls}>{t('lf.phone')}</label>
-          <input type="tel" value={values.phone} onChange={textOf('phone')} required className={studioInputCls} />
+      {showContact && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className={studioLabelCls}>{t('lf.phone')}</label>
+            <input type="tel" value={values.phone} onChange={textOf('phone')} required className={studioInputCls} />
+          </div>
+          <div>
+            <label className={studioLabelCls}>{t('form.email')} *</label>
+            <input type="email" value={values.email} onChange={textOf('email')} required className={studioInputCls} />
+          </div>
         </div>
-        <div>
-          <label className={studioLabelCls}>{t('form.email')} *</label>
-          <input type="email" value={values.email} onChange={textOf('email')} required className={studioInputCls} />
-        </div>
-      </div>
+      )}
 
       <div>
         <label className={studioLabelCls}>{t('lf.cover')}</label>

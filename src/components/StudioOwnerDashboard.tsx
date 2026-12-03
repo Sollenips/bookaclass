@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, Users } from 'lucide-react';
-import { supabase, type Store, type Teacher } from '@/lib/supabase';
+import { supabase, STORE_DISPLAY_FIELDS, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
 import { useAuth } from '@/lib/auth';
@@ -29,7 +29,7 @@ export function StudioOwnerDashboard({ onBack }: Props) {
     setLoading(true);
     setError(null);
     const [storeRes, teachersRes] = await Promise.all([
-      supabase.from('stores').select('*').eq('id', ownedStoreId).maybeSingle(),
+      supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
     ]);
     if (storeRes.error || teachersRes.error) {

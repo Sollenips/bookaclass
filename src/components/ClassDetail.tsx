@@ -2,7 +2,7 @@ import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { localizeScheduleDays } from '@/lib/scheduleDisplay';
-import { ArrowLeft, MapPin, Phone, Mail, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon } from 'lucide-react';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
@@ -84,12 +84,6 @@ export function ClassDetail({ cls, schoolCover, onBack, onTrial, onEnroll, onWai
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-stone-600">
                 <MapPin className="w-4 h-4 text-stone-400" /> {store?.address}
-              </div>
-              <div className="flex items-center gap-2 text-stone-600">
-                <Phone className="w-4 h-4 text-stone-400" /> {store?.phone}
-              </div>
-              <div className="flex items-center gap-2 text-stone-600">
-                <Mail className="w-4 h-4 text-stone-400" /> {store?.email}
               </div>
             </div>
           </div>

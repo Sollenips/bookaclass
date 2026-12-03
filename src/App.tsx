@@ -26,7 +26,7 @@ import { areasMatch } from '@/lib/areas';
 import { AccessibilityProvider } from '@/lib/accessibility';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider, useI18n } from '@/lib/i18n';
-import { signupReturn, supabase, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
+import { signupReturn, supabase, STORE_DISPLAY_FIELDS, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
 
 type BrowseMode = 'home' | 'classes' | 'schools' | 'categories';
 
@@ -145,8 +145,8 @@ function AppContent() {
       setLoadError(false);
     }
     const [classesRes, storesRes] = await Promise.all([
-      supabase.from('classes').select('*, store:stores!inner(*)').not('published_at', 'is', null).not('store.published_at', 'is', null).order('created_at', { ascending: false }),
-      supabase.from('stores').select('*').not('published_at', 'is', null).order('name', { ascending: true }),
+      supabase.from('classes').select(`*, store:stores!inner(${STORE_DISPLAY_FIELDS})`).not('published_at', 'is', null).not('store.published_at', 'is', null).order('created_at', { ascending: false }),
+      supabase.from('stores').select(STORE_DISPLAY_FIELDS).not('published_at', 'is', null).order('name', { ascending: true }),
     ]);
     if (classesRes.error || !Array.isArray(classesRes.data) || storesRes.error || !Array.isArray(storesRes.data)) {
       if (!silent) setLoadError(true);

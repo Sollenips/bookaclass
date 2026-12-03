@@ -4,7 +4,7 @@ import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, Schedu
 import { ANY_DAY, expandScheduleDays, scheduleDays } from '@/lib/listingForm';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, AlertCircle, X, Accessibility, MapPin, Check } from 'lucide-react';
-import { supabase, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
+import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES, CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -67,9 +67,9 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const fetchData = useCallback(async () => {
     setLoading(true);
     const [classesRes, bookingsRes, storesRes] = await Promise.all([
-      supabase.from('classes').select('*, store:stores(*)').order('created_at', { ascending: false }),
+      supabase.from('classes').select(`*, store:stores(${STORE_DISPLAY_FIELDS})`).order('created_at', { ascending: false }),
       supabase.from('bookings').select('*').order('created_at', { ascending: false }),
-      supabase.from('stores').select('*').order('created_at', { ascending: true }),
+      supabase.rpc('admin_list_stores'),
       fetchRequests(),
     ]);
     if (classesRes.data) setClasses(classesRes.data as ClassItem[]);
