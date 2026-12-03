@@ -7,7 +7,8 @@ import { AuthPage } from '@/components/AuthPage';
 import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
-import { supabase } from '@/lib/supabase';
+import { signupReturn, supabase } from '@/lib/supabase';
+import { OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 
 type BookingRow = { id: string; class_title: string; status: string; preferred_date: string | null; preferred_time: string | null };
 
@@ -54,6 +55,13 @@ export function PartnerPortal() {
   const el = lang === 'el';
   const [section, setSection] = useState<'schedule' | 'bookings' | 'finance'>('schedule');
   const [adminLogin, setAdminLogin] = useState(false);
+  const [setupOwner, setSetupOwner] = useState(() => new URLSearchParams(location.search).get('setup') === 'owner');
+  const finishSetup = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete('setup');
+    history.replaceState(history.state, '', url);
+    setSetupOwner(false);
+  };
   const sections = {
     schedule: el ? 'Μαθήματα και διαθεσιμότητα' : 'Classes and availability',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
@@ -86,6 +94,16 @@ export function PartnerPortal() {
       </header>
       <main>
         {loading || roleLoading ? <p role="status" className="p-8 text-center">{el ? 'Φόρτωση…' : 'Loading…'}</p>
+          : setupOwner ? (
+            user && ownedStoreId && !isAdmin && !signupReturn.failed
+              ? <OwnerPasswordSetup el={el} onDone={finishSetup} />
+              : <section className="mx-auto my-12 max-w-md rounded-2xl border bg-white p-6">
+                <p role="alert">{el ? 'Η πρόσκληση δεν είναι διαθέσιμη. Ζήτησε νέα πρόσκληση από τον διαχειριστή.' : 'The invitation is unavailable. Ask the administrator for a new invitation.'}</p>
+                <button type="button" onClick={finishSetup} className="mt-4 font-semibold text-teal-800">
+                  {el ? 'Πίσω στη σύνδεση' : 'Back to sign-in'}
+                </button>
+              </section>
+          )
           : isAdmin ? <div id="portal-admin-dashboard" tabIndex={-1}>
             <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
           </div>

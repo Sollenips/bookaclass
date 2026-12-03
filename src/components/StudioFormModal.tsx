@@ -120,6 +120,19 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
     return true;
   };
 
+  const sendOwnerInvitation = async () => {
+    if (!store || !showOwnerInvite) return false;
+    const { error: sendError } = await supabase.functions.invoke('invite-school-owner', {
+      body: { email: ownerEmail.trim(), storeId: store.id },
+    });
+    if (!sendError) return true;
+    const context = sendError.context;
+    const detail = context instanceof Response ? await context.json().catch(() => null) : null;
+    const message = lang === 'el' ? 'Δεν στάλθηκε η πρόσκληση.' : 'The invitation was not sent.';
+    setError(detail?.message ? `${message} (${detail.message})` : message);
+    return false;
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving || uploadCount > 0) return;
@@ -322,16 +335,18 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
                   setInvitationSaved(false);
                   setSaving(true);
                   try {
-                    setInvitationSaved(await saveOwnerInvitation());
+                    setInvitationSaved(await sendOwnerInvitation());
+                  } catch {
+                    setError(lang === 'el' ? 'Δεν στάλθηκε η πρόσκληση.' : 'The invitation was not sent.');
                   } finally {
                     setSaving(false);
                   }
                 }}
               >
-                {lang === 'el' ? 'Αποθήκευση πρόσκλησης ιδιοκτήτη' : 'Save owner invitation'}
+                {lang === 'el' ? 'Αποστολή πρόσκλησης ιδιοκτήτη' : 'Send owner invitation'}
               </button>
               {invitationSaved && <p role="status" className="mt-2 text-sm text-teal-800">
-                {lang === 'el' ? 'Η πρόσκληση ιδιοκτήτη αποθηκεύτηκε.' : 'Owner invitation saved.'}
+                {lang === 'el' ? 'Στάλθηκε email ενεργοποίησης στον ιδιοκτήτη.' : 'The activation email was sent to the owner.'}
               </p>}
             </div>
           )}
