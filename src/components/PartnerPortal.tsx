@@ -1,0 +1,98 @@
+import { LanguageFlags } from '@/components/LanguageFlags';
+import { useEffect, useState } from 'react';
+import { AdminDashboard } from '@/components/AdminDashboard';
+import { AuthPage } from '@/components/AuthPage';
+import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
+import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
+import { supabase } from '@/lib/supabase';
+
+type BookingRow = { id: string; class_title: string; status: string; preferred_date: string | null; preferred_time: string | null };
+
+const statuses: Record<string, string> = {
+  pending: 'Σε αναμονή', approved: 'Εγκρίθηκε', confirmed: 'Επιβεβαιώθηκε',
+  rejected: 'Απορρίφθηκε', cancelled: 'Ακυρώθηκε',
+};
+
+function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
+  const [rows, setRows] = useState<BookingRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const { data, error } = await supabase.rpc('partner_list_bookings', { target_store: storeId });
+      if (cancelled) return;
+      setFailed(Boolean(error));
+      setRows(data ?? []);
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, [storeId]);
+
+  if (failed) return <p role="alert">{el ? 'Η φόρτωση των κρατήσεων απέτυχε.' : 'Could not load bookings.'}</p>;
+  if (!rows) return <p role="status">{el ? 'Φόρτωση…' : 'Loading…'}</p>;
+  if (!rows.length) return <p>{el ? 'Δεν υπάρχουν αιτήματα κρατήσεων.' : 'No booking requests yet.'}</p>;
+  return <ul className="divide-y divide-stone-200">{rows.map((row) => (
+    <li key={row.id} className="flex flex-wrap justify-between gap-2 py-3">
+      <div>
+        <p className="font-semibold">{row.class_title}</p>
+        <p className="text-sm text-stone-600">{[row.preferred_date, row.preferred_time?.slice(0, 5)].filter(Boolean).join(' · ')}</p>
+      </div>
+      <span className="rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">{el ? statuses[row.status] ?? row.status : row.status}</span>
+    </li>
+  ))}</ul>;
+}
+
+const goHome = () => window.location.assign('https://bookaclass.gr/');
+
+export function PartnerPortal() {
+  const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut } = useAuth();
+  const { lang, t } = useI18n();
+  const el = lang === 'el';
+  const [section, setSection] = useState<'schedule' | 'bookings' | 'finance'>('schedule');
+  const sections = {
+    schedule: el ? 'Μαθήματα και διαθεσιμότητα' : 'Classes and availability',
+    bookings: el ? 'Κρατήσεις' : 'Bookings',
+    finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
+  };
+  return (
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <header className="border-b border-teal-100 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <span className="font-bold text-teal-800">Book@Class · {el ? 'Συνεργάτες' : 'Partners'}</span>
+          <div className="flex gap-4 text-sm">
+            <LanguageFlags />
+            {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut}>{t('auth.signOut')}</button>}
+          </div>
+        </div>
+      </header>
+      <main>
+        {loading || roleLoading ? <p role="status" className="p-8 text-center">{el ? 'Φόρτωση…' : 'Loading…'}</p>
+          : !user ? <AuthPage partnerOnly onBack={goHome} />
+          : isAdmin ? <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
+          : ownedStoreId ? <>
+            <nav aria-label={el ? 'Ενότητες συνεργατών' : 'Partner sections'} className="mx-auto flex max-w-5xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
+              {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (
+                <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}
+                  className={section === id ? 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white' : 'rounded-lg border border-teal-100 bg-white px-4 py-2 text-sm font-semibold text-teal-900'}>
+                  {sections[id]}
+                </button>
+              ))}
+            </nav>
+            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} /> : (
+              <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+                <div className="rounded-2xl border border-teal-100 bg-white p-6">
+                  <h1 className="mb-3 text-xl font-bold">{sections[section]}</h1>
+                  {section === 'bookings' ? <Bookings key={ownedStoreId} storeId={ownedStoreId} el={el} />
+                    : <p>{el ? 'Οι ηλεκτρονικές πληρωμές δεν έχουν ενεργοποιηθεί ακόμη.' : 'Online payments have not been enabled yet.'}</p>}
+                </div>
+              </section>
+            )}
+          </> : <p role="alert" className="mx-auto mt-8 max-w-lg rounded-2xl border bg-white p-6">
+            {el ? 'Η πρόσβαση είναι διαθέσιμη για εγκεκριμένους ιδιοκτήτες σχολών και διαχειριστές.' : 'Access is available to approved school owners and administrators.'}
+          </p>}
+      </main>
+    </div>
+  );
+}

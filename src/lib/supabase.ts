@@ -17,7 +17,7 @@ export const signupReturn = {
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export async function signInAsAdmin(email: string, password: string) {
+export async function signInAsAdmin(email: string, password: string, allowOwner = false) {
   const verificationClient = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       storageKey: `bookaclass-admin-check-${crypto.randomUUID()}`,
@@ -34,7 +34,13 @@ export async function signInAsAdmin(email: string, password: string) {
   const admin = await verificationClient.from('app_admins')
     .select('user_id').eq('user_id', data.user.id).maybeSingle();
   if (admin.error) throw admin.error;
-  if (!admin.data) throw new Error('Invalid login');
+  if (!admin.data) {
+    if (!allowOwner) throw new Error('Invalid login');
+    const owner = await verificationClient.from('store_owners')
+      .select('store_id').eq('user_id', data.user.id).limit(1).maybeSingle();
+    if (owner.error) throw owner.error;
+    if (!owner.data) throw new Error('Invalid login');
+  }
 
   const result = await supabase.auth.setSession({
     access_token: data.session.access_token,

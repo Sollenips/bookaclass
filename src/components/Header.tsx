@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { profileAvatar, useAuth } from '@/lib/auth';
 import { useAccessibility } from '@/lib/accessibility';
-import { GreekFlag, UkFlag } from '@/components/FlagIcons';
+import { LanguageFlags } from '@/components/LanguageFlags';
 
 type Props = {
   onLogoClick: () => void;
@@ -19,7 +19,7 @@ const desktopAction = navAction + ' px-3.5 py-1.5';
 const mobileAction = navAction + ' px-2.5 py-2';
 
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
   const nameParts = typeof fullName === 'string' ? fullName.trim().split(/\s+/).filter(Boolean) : [];
@@ -129,25 +129,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
               </button>
             )}
 
-            <div className="flex items-center gap-1.5" role="group" aria-label="Language">
-              {(['en', 'el'] as const).map((code) => {
-                const active = lang === code;
-                return (
-                  <button
-                    key={code}
-                    onClick={() => setLang(code)}
-                    aria-pressed={active}
-                    aria-label={code === 'en' ? 'English' : 'Ελληνικά'}
-                    title={code === 'en' ? 'English' : 'Ελληνικά'}
-                    className={`w-7 h-6 sm:w-8 rounded-md overflow-hidden border-2 transition-all hover:scale-105 ${
-                      active ? 'border-teal-600 shadow-sm' : 'border-stone-200 opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    {code === 'en' ? <UkFlag className="w-full h-full" /> : <GreekFlag className="w-full h-full" />}
-                  </button>
-                );
-              })}
-            </div>
+            <LanguageFlags />
             {isMember && (
               <button type="button" onClick={onMemberClick} aria-label={t('student.profile')} title={t('student.profile')}
                 className="relative ml-1.5 flex shrink-0 items-center gap-1 rounded-full text-teal-800 sm:ml-2 min-[1440px]:left-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 sm:gap-2">

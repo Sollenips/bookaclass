@@ -10,15 +10,17 @@ type Props = {
   onBack: () => void;
   student?: boolean;
   adminOnly?: boolean;
+  partnerOnly?: boolean;
   onAuthenticated?: () => void;
 };
 
 type Mode = 'signIn' | 'signUp';
 
 
-export function AuthPage({ onBack, student = false, adminOnly = false, onAuthenticated }: Props) {
+export function AuthPage({ onBack, student = false, adminOnly = false, partnerOnly = false, onAuthenticated }: Props) {
   const { signIn, signUp } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const staffOnly = adminOnly || partnerOnly;
   const [mode, setMode] = useState<Mode>(student ? 'signUp' : 'signIn');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -31,7 +33,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
   const [legalDialog, setLegalDialog] = useState<'terms' | 'privacy' | null>(null);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
-  const isSignUp = !adminOnly && mode === 'signUp';
+  const isSignUp = !staffOnly && mode === 'signUp';
   const studentSignup = student && isSignUp;
   const mayEnterDetails = !studentSignup || ageGroup === 'adult' || (ageGroup === 'minor' && guardianConfirmed);
   const strongPassword = isStrongPassword(password);
@@ -50,7 +52,8 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
         if (signedIn) onAuthenticated?.();
         else if (student) setAwaitingConfirmation(true);
       } else {
-        await (adminOnly ? signInAsAdmin : signIn)(email.trim(), password);
+        if (staffOnly) await signInAsAdmin(email.trim(), password, partnerOnly);
+        else await signIn(email.trim(), password);
         onAuthenticated?.();
       }
     } catch (err) {
@@ -68,9 +71,9 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
   };
 
   return (
-    <div className={`min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 ${student || adminOnly ? 'member-auth-background relative isolate overflow-hidden' : 'bg-stone-50'}`}>
+    <div className={`min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 ${student || staffOnly ? 'member-auth-background relative isolate overflow-hidden' : 'bg-stone-50'}`}>
       <div className="relative z-10 w-full max-w-md">
-        <div className={`bg-white rounded-2xl border overflow-hidden ${student || adminOnly ? 'border-white/30 shadow-2xl shadow-teal-950/25' : 'border-stone-200 shadow-sm'}`}>
+        <div className={`bg-white rounded-2xl border overflow-hidden ${student || staffOnly ? 'border-white/30 shadow-2xl shadow-teal-950/25' : 'border-stone-200 shadow-sm'}`}>
           <div className="bg-teal-600 px-6 py-8 text-center">
             <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-4">
               <CalendarCheck className="w-7 h-7 text-white" />
@@ -78,6 +81,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
             <h1 className="text-xl font-bold text-white">
               {isSignUp ? t(student ? 'student.signup' : 'auth.signUpTitle') : t('auth.signIn')}
             </h1>
+            {partnerOnly && <p className="mt-2 text-sm text-teal-50">{lang === 'el' ? 'Για ιδιοκτήτες σχολών και διαχειριστές' : 'For school owners and administrators'}</p>}
             {studentSignup && <p className="mt-2 text-sm leading-relaxed text-teal-50">{t('student.benefits')}</p>}
           </div>
 
@@ -220,7 +224,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, onAuthent
           {legalDialog && <MemberLegalDialog privacy={legalDialog === 'privacy'} onClose={() => setLegalDialog(null)} />}
 
           <div className="px-6 pb-6 text-center space-y-3">
-            {!adminOnly && (
+            {!staffOnly && (
               <button
                 onClick={() => {
                   setError(null);

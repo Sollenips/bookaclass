@@ -21,6 +21,7 @@ import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
 import { StudioListingModal } from '@/components/StudioListingModal';
 import { AuthPage } from '@/components/AuthPage';
+import { PartnerPortal } from '@/components/PartnerPortal';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
 import { CATEGORY_COLORS, matchesInterest } from '@/lib/constants';
@@ -944,14 +945,17 @@ function AppContent() {
 }
 
 function App() {
-  if (new URLSearchParams(window.location.search).has('school-partner-agreement')) {
+  const params = new URLSearchParams(window.location.search);
+  const partnerPortal = window.location.hostname === 'schools.bookaclass.gr'
+    || (import.meta.env.DEV && params.get('portal') === 'schools');
+  if (!partnerPortal && params.has('school-partner-agreement')) {
     return <SchoolPartnerAgreement />;
   }
   return (
     <I18nProvider>
       <AuthProvider>
         <AccessibilityProvider>
-          <AppContent />
+          {partnerPortal ? <PartnerPortal /> : <AppContent />}
         </AccessibilityProvider>
       </AuthProvider>
     </I18nProvider>
