@@ -1,3 +1,5 @@
+import { FavoriteButton } from '@/components/FavoriteButton';
+import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
@@ -81,6 +83,9 @@ function classGroup(lesson: ClassItem): ClassGroup {
 function AppContent() {
   const { t, tCat, tArea } = useI18n();
   const { user, isAdmin, ownedStoreId, roleLoading, roleError, isMember, signOut, loading: authLoading } = useAuth();
+  const memberId = isMember && typeof user?.user_metadata.full_name === 'string'
+    && user.user_metadata.full_name.trim() ? user.id : undefined;
+  const memberFavorites = useMemberFavorites(isMember ? user?.id : undefined);
   const { reviews, setReviews, failed: reviewsFailed } = useSchoolReviews(isAdmin);
   const reviewCode = new URLSearchParams(window.location.hash.slice(1)).get('school-review');
 
@@ -224,7 +229,7 @@ function AppContent() {
         && (cls.schedule_ages == null || cls.schedule_ages === row.ages)
         && (cls.schedule_cost == null || cls.schedule_cost === row.cost)
         && (cls.schedule_availability == null || cls.schedule_availability === row.availability));
-      return match ? [{ ...row, monthlyPackages: match.monthly_packages }] : [];
+      return match ? [{ ...row, lessonDetails: match }] : [];
     });
   }, [classes, selectedSchool]);
 
@@ -474,10 +479,17 @@ function AppContent() {
     );
   };
 
+  const renderFavorite = (kind: FavoriteKind, id: string, title: string, className?: string) =>
+    memberId && (
+      <FavoriteButton title={title} saved={memberFavorites.favorites[kind].includes(id)}
+        onToggle={() => memberFavorites.toggleFavorite(kind, id)} className={className} />
+    );
+
   const renderComparableClass = (lesson: ClassItem) => {
     return (
-      <div key={lesson.id} className="flex flex-col gap-2">
+      <div key={lesson.id} className="relative flex flex-col gap-2">
         {renderClassCard(lesson)}
+        {renderFavorite('classes', lesson.id, lesson.title, 'absolute right-2 top-2 z-10')}
         {renderCompareButton(lesson.id)}
       </div>
     );
@@ -610,7 +622,7 @@ function AppContent() {
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredSchools.map(([key, { school, storeIds }]) => (
-                <li key={key} className="flex flex-col gap-2">
+                <li key={key} className="relative flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => handleSelectSchool(key)}
@@ -631,6 +643,7 @@ function AppContent() {
                       </span>
                     </span>
                   </button>
+                  {renderFavorite('schools', key, school.name, 'absolute right-2 top-2 z-10')}
                 </li>
               ))}
             </ul>
@@ -669,7 +682,10 @@ function AppContent() {
         {layout === 'list' && selectedSchool && (
           <section className="mb-8 grid gap-5 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-2">
             <div>
-              <h2 className="text-lg font-bold text-stone-900">{selectedSchool.school.name}</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-stone-900">{selectedSchool.school.name}</h2>
+                {filterSchool && renderFavorite('schools', filterSchool, selectedSchool.school.name)}
+              </div>
               <p className="mt-2 flex items-start gap-1.5 text-sm text-stone-600">
                 <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
                 {[tArea(selectedSchool.school.area), selectedSchool.school.address].filter(Boolean).join(' · ')}
@@ -708,7 +724,7 @@ function AppContent() {
             <summary className="cursor-pointer text-sm font-semibold text-stone-700">
               {t('detail.studioSchedule')}
             </summary>
-            <div className="mt-4"><ScheduleTable rows={approvedScheduleRows} /></div>
+            <div className="mt-4"><ScheduleTable rows={approvedScheduleRows} onSelectLesson={handleSelectClass} /></div>
           </details>
         )}
 
@@ -776,6 +792,7 @@ function AppContent() {
         )}
       </section>}
 
+      {memberFavorites.favoritesFailed && <p role="alert" className="mx-auto max-w-7xl px-4 text-sm text-rose-700">{t('student.favoriteError')}</p>}
       <LessonComparison lessons={comparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
       <HowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
     </>
@@ -784,7 +801,7 @@ function AppContent() {
   const renderStudentAccount = () => user && (
     <StudentAccount
       key={user.id}
-      memberId={user.id}
+      memberFavorites={memberFavorites}
       initialSection={accountSection?.memberId === user.id ? accountSection.section : undefined}
       name={typeof user.user_metadata.full_name === 'string' ? user.user_metadata.full_name : undefined}
       email={user.email}
@@ -810,6 +827,7 @@ function AppContent() {
         return selectedClass && (
           <ClassDetail
             cls={selectedClass}
+            favorite={renderFavorite('classes', selectedClass.id, selectedClass.title, 'absolute right-3 top-3')}
             schoolCover={classSchoolCovers.get(selectedClass.store_id)}
             onBack={() => goTo('browse')}
             onTrial={(c) => handleStartRequest(c, 'trial')}

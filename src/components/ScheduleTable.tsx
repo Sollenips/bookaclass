@@ -1,12 +1,15 @@
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
-import type { MonthlyPackages } from '@/lib/monthlyPackages';
+import type { ClassItem } from '@/lib/supabase';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedAvailability } from '@/lib/availability';
 import { Calendar } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import type { ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 
-export function ScheduleTable({ rows }: { rows: (ScheduleDisplayRow & { monthlyPackages?: MonthlyPackages })[] }) {
+export function ScheduleTable({ rows, onSelectLesson }: {
+  rows: (ScheduleDisplayRow & { lessonDetails: ClassItem })[];
+  onSelectLesson: (lesson: ClassItem) => void;
+}) {
   const { t } = useI18n();
   const dayLabel = (day: string) => {
     const key = `lf.${day.toLowerCase()}`;
@@ -32,18 +35,23 @@ export function ScheduleTable({ rows }: { rows: (ScheduleDisplayRow & { monthlyP
             <tbody>
               {rows.map((r, i) => (
                 <tr key={i} className="border-t border-stone-200 text-sm text-stone-800">
-                  <td className="px-2.5 py-2 font-medium">{r.lesson || '—'}</td>
+                  <td className="px-2.5 py-2">
+                    <button type="button" onClick={() => onSelectLesson(r.lessonDetails)}
+                      className="rounded text-left font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+                      {r.lesson}
+                    </button>
+                  </td>
                   <td className="px-2.5 py-2">{r.day ? dayLabel(r.day) : '—'}</td>
                   <td className="px-2.5 py-2">{r.time || '—'}</td>
                   <td className="px-2.5 py-2">{r.ages || '—'}</td>
                   <td className="px-2.5 py-2 align-top">
-                    {r.monthlyPackages && Object.keys(r.monthlyPackages).length ? (
+                    {r.lessonDetails.monthly_packages && Object.keys(r.lessonDetails.monthly_packages).length ? (
                       <details>
                         <summary className="w-fit cursor-pointer rounded-lg border border-teal-200 px-2 py-1 font-semibold text-teal-800 hover:bg-teal-50">
                           {t('package.viewPrices')}
                         </summary>
                         <div className="min-w-[14rem] sm:min-w-[17rem]">
-                          <MonthlyPackagePrices packages={r.monthlyPackages} />
+                          <MonthlyPackagePrices packages={r.lessonDetails.monthly_packages} />
                         </div>
                       </details>
                     ) : r.cost ? localizeLessonCost(r.cost, t) : '—'}

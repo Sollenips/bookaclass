@@ -1,3 +1,5 @@
+import { FavoriteButton } from '@/components/FavoriteButton';
+import type { useMemberFavorites } from '@/lib/memberFavorites';
 import { CalendarCheck, Gift, Heart, Layers, School, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
@@ -38,7 +40,7 @@ type MemberRequest = {
 };
 
 type Props = {
-  memberId: string;
+  memberFavorites: ReturnType<typeof useMemberFavorites>;
   initialSection?: AccountSection;
   name?: string;
   email?: string;
@@ -50,21 +52,6 @@ type Props = {
   onSignOut: () => void;
 };
 
-type FavoriteKind = 'classes' | 'schools';
-type Favorites = Record<FavoriteKind, string[]>;
-
-function readFavorites(key: string): Favorites {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(key) ?? '{}');
-    return {
-      classes: Array.isArray(saved?.classes) ? saved.classes.filter((id: unknown) => typeof id === 'string') : [],
-      schools: Array.isArray(saved?.schools) ? saved.schools.filter((id: unknown) => typeof id === 'string') : [],
-    };
-  } catch {
-    return { classes: [], schools: [] };
-  }
-}
-
 function FavoriteCard({ title, subtitle, saved, onOpen, onToggle }: {
   title: string;
   subtitle: string;
@@ -72,18 +59,13 @@ function FavoriteCard({ title, subtitle, saved, onOpen, onToggle }: {
   onOpen: () => void;
   onToggle: () => void;
 }) {
-  const { t } = useI18n();
   return (
     <li className="flex items-start rounded-xl border border-stone-200 hover:border-teal-400">
       <button type="button" onClick={onOpen} className="min-w-0 flex-1 break-words p-4 text-left">
         <span className="block font-bold">{title}</span>
         <span className="text-sm text-stone-600">{subtitle}</span>
       </button>
-      <button type="button" onClick={onToggle} aria-pressed={saved}
-        aria-label={`${t('student.favoriteToggle')} · ${title}`}
-        className="m-2 rounded-lg p-2 text-rose-700 hover:bg-rose-50">
-        <Heart aria-hidden="true" className={saved ? 'h-5 w-5 fill-current' : 'h-5 w-5'} />
-      </button>
+      <FavoriteButton title={title} saved={saved} onToggle={onToggle} className="m-2" />
     </li>
   );
 }
@@ -212,7 +194,7 @@ function AccountDetails({ name, email }: Pick<Props, 'name' | 'email'>) {
   );
 }
 
-export function StudentAccount({ memberId, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onBack, onSignOut }: Props) {
+export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onBack, onSignOut }: Props) {
   const { t, tArea, tCat, lang } = useI18n();
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -220,21 +202,7 @@ export function StudentAccount({ memberId, initialSection = 'requests', name, em
   const [selectedCategory, setSelectedCategory] = useState('');
   const [activeSection, setActiveSection] = useState<AccountSection>(initialSection);
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
-  const storageKey = `bookaclass:favorites:${memberId}`;
-  const [favorites, setFavorites] = useState(() => readFavorites(storageKey));
-  const [favoritesFailed, setFavoritesFailed] = useState(false);
-
-  const toggleFavorite = (kind: FavoriteKind, id: string) => {
-    const current = favorites[kind];
-    const next = { ...favorites, [kind]: current.includes(id) ? current.filter((item) => item !== id) : [...current, id] };
-    setFavorites(next);
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-      setFavoritesFailed(false);
-    } catch {
-      setFavoritesFailed(true);
-    }
-  };
+  const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
 
   useEffect(() => {
     let active = true;

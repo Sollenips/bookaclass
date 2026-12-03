@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
@@ -11,6 +12,7 @@ import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 
 type Props = {
   cls: ClassItem;
+  favorite?: ReactNode;
   schoolCover?: string;
   onBack: () => void;
   onTrial: (cls: ClassItem) => void;
@@ -18,7 +20,7 @@ type Props = {
   onWaitlist: (cls: ClassItem) => void;
 };
 
-export function ClassDetail({ cls, schoolCover, onBack, onTrial, onEnroll, onWaitlist }: Props) {
+export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
   const cover = cls.image_url || schoolCover;
@@ -40,6 +42,7 @@ export function ClassDetail({ cls, schoolCover, onBack, onTrial, onEnroll, onWai
 
       {/* Hero image */}
       <div className="relative h-56 sm:h-72 rounded-2xl overflow-hidden bg-stone-100 mb-6">
+        {favorite}
         {cover ? (
           <img
             src={cover}
