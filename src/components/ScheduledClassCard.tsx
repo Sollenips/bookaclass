@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
-import { localizeScheduleDays } from '@/lib/scheduleDisplay';
+import { WeeklySchedule } from '@/components/WeeklySchedule';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
@@ -28,10 +28,9 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
     }
   };
   const categoryColor = CATEGORY_COLORS[school.category] ?? 'bg-stone-100 text-stone-700';
-  const schedule = localizeScheduleDays(lesson.weekly_schedule, t);
   const hasMonthlyPackages = Object.keys(monthlyPackages ?? {}).length > 0;
   const details = [
-    { label: t('detail.schedule'), value: schedule || '\u2014' },
+    { label: t('detail.schedule'), value: <WeeklySchedule schedule={lesson.weekly_schedule} /> },
     { label: t('sched.ages'), value: lesson.submitted.ages || '\u2014' },
     { label: t('sched.cost'), value: hasMonthlyPackages ? '' : localizeLessonCost(lesson.submitted.cost, t) },
     { label: t('sched.availability'), value: isUnlimitedCapacity(lesson.capacity) ? t('sched.unlimited') : lesson.submitted.availability || lesson.capacity.toString() },

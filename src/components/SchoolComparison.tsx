@@ -5,7 +5,7 @@ import { isClassFull } from '@/lib/availability';
 import { useI18n } from '@/lib/i18n';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
-import { localizeScheduleDays } from '@/lib/scheduleDisplay';
+import { WeeklySchedule } from '@/components/WeeklySchedule';
 import type { ClassItem } from '@/lib/supabase';
 
 export const LESSON_COMPARISON_LIMIT = 3;
@@ -60,7 +60,6 @@ export function LessonComparison({ lessons, onRemove, onSelectClass }: {
           </header>
           <div className="flex snap-x gap-2 overflow-x-auto p-2 sm:gap-4 sm:p-5" tabIndex={0} aria-label={t('compare.title')}>
             {lessons.map(lesson => {
-              const schedule = localizeScheduleDays(lesson.weekly_schedule, t);
               const price = monthlyPackageSummary(lesson.monthly_packages, lang, t)
                 ?? (lesson.schedule_cost ? localizeLessonCost(lesson.schedule_cost, t)
                   : lesson.price_eur > 0 ? `${lesson.price_eur} € ${t('card.perSession')}` : '—');
@@ -70,7 +69,7 @@ export function LessonComparison({ lessons, onRemove, onSelectClass }: {
                   {lesson.store && <p className="mt-1 text-sm text-stone-600">{lesson.store.name} · {tArea(lesson.store.area)}</p>}
                   <dl className="mt-2 space-y-2 text-sm">
                     <div><dt className="text-xs text-stone-600">{t('sched.cost')}</dt><dd>{price}</dd></div>
-                    <div><dt className="text-xs text-stone-600">{t('detail.schedule')}</dt><dd>{schedule || '—'}</dd></div>
+                    <div><dt className="text-xs text-stone-600">{t('detail.schedule')}</dt><dd>{<WeeklySchedule schedule={lesson.weekly_schedule} />}</dd></div>
                     <div><dt className="text-xs text-stone-600">{t('sched.ages')}</dt><dd>{lesson.schedule_ages || (
                       lesson.age_max == null ? `${lesson.age_min}${t('card.yrsPlus')}` : `${lesson.age_min}–${lesson.age_max} ${t('card.yrs')}`
                     )}</dd></div>

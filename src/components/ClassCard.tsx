@@ -2,7 +2,7 @@ import { MonthlyPackageDisclosure } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { MapPin, Clock, Calendar, ChevronRight } from 'lucide-react';
-import { localizeScheduleDays } from '@/lib/scheduleDisplay';
+import { WeeklySchedule } from '@/components/WeeklySchedule';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
@@ -82,7 +82,7 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
         <dl className="space-y-1 border-t border-stone-100 pt-3 text-sm">
           <div className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-stone-500">{t('detail.schedule')}</dt>
-            <dd className="font-medium text-stone-800">{localizeScheduleDays(cls.weekly_schedule, t) || '\u2014'}</dd>
+            <dd className="font-medium text-stone-800">{<WeeklySchedule schedule={cls.weekly_schedule} />}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-stone-500">{t('sched.ages')}</dt>
