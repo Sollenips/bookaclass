@@ -83,7 +83,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
 
           <MonthlyPackagePrices packages={cls.monthly_packages} />
           {/* Studio info */}
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 mb-6">
+          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5 mb-6">
             <h3 className="text-lg font-bold text-stone-900 mb-3">{t('detail.aboutStudio')}</h3>
             <p className="text-stone-600 text-sm leading-relaxed mb-4">{store?.description}</p>
             <div className="space-y-2 text-sm">
@@ -113,7 +113,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           <TeamSection storeId={cls.store_id} />
 
           {/* Studio details: manager, accessibility, rates, schedule */}
-          <div className="bg-white rounded-2xl border border-stone-200 p-5">
+          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5">
             <h3 className="text-lg font-bold text-stone-900 mb-4">{t('detail.studioDetails')}</h3>
             <div className="space-y-3">
               {store?.school_manager && (
@@ -137,7 +137,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
 
         {/* Booking sidebar */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 lg:sticky lg:top-24">
+          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 shadow-sm p-6 lg:sticky lg:top-24">
             <div className="mb-4">
               <div className="flex items-baseline gap-1 mb-1">
                 <span className="text-3xl font-bold text-stone-900">
@@ -209,7 +209,7 @@ function InfoCard({
   value: ReactNode;
 }) {
   return (
-    <div className="bg-stone-50 rounded-xl p-3.5 border border-stone-100">
+    <div className="bg-white/75 rounded-xl p-3.5 border border-teal-100">
       <div className="flex items-center gap-1.5 text-stone-400 text-xs font-medium uppercase tracking-wide mb-1">
         <Icon className="w-3.5 h-3.5" />
         {label}

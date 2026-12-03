@@ -10,7 +10,7 @@ import { WeeklySchedule } from '@/components/WeeklySchedule';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onAction, onTrial }: { school: Store; cover?: string; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void }) {
+export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onAction, onTrial, onSelect }: { school: Store; cover?: string; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -48,7 +48,12 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
       </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="text-xs font-medium text-stone-500">{school.name}</p>
-        <h3 className="mt-1 font-bold text-stone-900">{lesson.title}</h3>
+        <h3 className="mt-1 font-bold text-stone-900">
+          <button type="button" onClick={onSelect}
+            className="rounded text-left underline decoration-teal-300 underline-offset-2 hover:text-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
+            {lesson.title}
+          </button>
+        </h3>
         <p className="mt-2 flex items-center gap-1 text-xs text-stone-500">
           <MapPin aria-hidden="true" className="h-3.5 w-3.5" />{tArea(school.area)}
         </p>

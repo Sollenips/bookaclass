@@ -30,6 +30,8 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { signupReturn, supabase, STORE_DISPLAY_FIELDS, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
 
+const detailBackground = 'bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]';
+
 type BrowseMode = 'home' | 'classes' | 'schools' | 'categories';
 
 type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | 'detail' | 'request' | 'waitlist' | 'success' | 'auth' | 'dashboard';
@@ -242,7 +244,7 @@ function AppContent() {
       if (!matchesInterest(filterCategory, cls.category, cls.title)) return false;
       if (!matchesAge(cls, filterAge)) return false;
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
-      return includesSearch(q, cls.title, cls.instructor, cls.category, cls.store?.name,
+      return includesSearch(q, cls.title, cls.instructor, cls.category, cls.store?.name, cls.store?.address,
         tCat(cls.category, 'el'), tCat(cls.category, 'en'), cls.store?.area,
         cls.store ? tArea(cls.store.area) : undefined);
     });
@@ -431,6 +433,7 @@ function AppContent() {
         school={school}
         cover={classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
+        onSelect={() => handleSelectClass(cls)}
         monthlyPackages={cls.monthly_packages}
         onTrial={() => handleStartRequest(cls, 'trial')}
         onAction={async () => {
@@ -499,18 +502,13 @@ function AppContent() {
   const renderHome = () => (
     <>
       {browseMode !== 'categories' && <Hero
-        schoolsOnly={browseMode === 'schools'}
         schoolAreas={schools.map(({ area }) => area).filter((area) => area && area !== 'Other')}
         onSearch={setSearch}
         onSearchSubmit={() => {
-          if (!todayOnly && !normalizeSearch(search)) {
-            const hasFilters = filterAge !== 'all' || filterArea !== 'all' || filterCategory !== 'all';
-            if (!hasFilters) return;
-            browseResults(browseMode === 'schools' ? 'schools' : 'classes');
-            return;
-          }
-          const target = !todayOnly && (browseMode === 'schools' || (showSearchResults && filteredSchools.length > 0)) ? 'schools' : 'classes';
-          document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const hasFilters = todayOnly || filterAge !== 'all' || filterArea !== 'all' || filterCategory !== 'all';
+          if (!hasFilters && !normalizeSearch(search)) return;
+          setFilterSchool(null);
+          browseResults('classes');
         }}
         searchValue={search}
         filterArea={filterArea}
@@ -518,9 +516,9 @@ function AppContent() {
         filterCategory={filterCategory}
         setFilterCategory={(category) => {
           setFilterCategory(category);
-          if (category !== 'all' && !todayOnly) {
+          if (category !== 'all') {
             setFilterSchool(null);
-            browseResults('schools');
+            browseResults('classes');
           }
         }}
         filterAge={filterAge}
@@ -590,7 +588,7 @@ function AppContent() {
         </section>
       )}
 
-      {!todayOnly && (browseMode === 'schools' || showSearchResults) && (
+      {!todayOnly && browseMode === 'schools' && (
         <section id="schools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-2xl font-bold text-stone-900">{t('nav.schools')}</h1>
@@ -652,146 +650,150 @@ function AppContent() {
         </section>
       )}
 
-      {browseMode !== 'categories' && <section hidden={browseMode !== 'classes' && !showSearchResults} id="classes" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
-        {todayOnly && <h2 className="mb-4 text-2xl font-bold">{t('filter.today')}</h2>}
-        {selectedSchool && (
-          <button type="button" onClick={handleBackToSchools}
-            className="mb-5 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t(returningToAccount ? 'student.account' : 'browse.backToSchools')}
-          </button>
-        )}
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm font-medium text-stone-500">
-              {availableClassCount}{' '}
-              {availableClassCount === 1 ? t('browse.classAvailable') : t('browse.classesAvailable')}
-            </p>
-            {filterSchool && (
-              <button
-                onClick={handleBackToSchools}
-                className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-100 transition-colors"
-              >
-                {selectedSchool?.school.name}
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
+      {browseMode !== 'categories' && (
+        <div className={selectedSchool ? detailBackground : undefined}>
+          <section hidden={browseMode !== 'classes' && !showSearchResults} id="classes" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
+            {todayOnly && <h2 className="mb-4 text-2xl font-bold">{t('filter.today')}</h2>}
+            {selectedSchool && (
+              <button type="button" onClick={handleBackToSchools}
+                className="mb-5 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                {t(returningToAccount ? 'student.account' : 'browse.backToSchools')}
               </button>
             )}
-          </div>
-          {renderLayoutSwitch(layout, setLayout)}
-        </div>
-
-        {layout === 'list' && selectedSchool && (
-          <section className="mb-8 grid gap-5 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-2">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-stone-900">{selectedSchool.school.name}</h2>
-                {filterSchool && renderFavorite('schools', filterSchool, selectedSchool.school.name)}
-              </div>
-              <p className="mt-2 flex items-start gap-1.5 text-sm text-stone-600">
-                <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                {[tArea(selectedSchool.school.area), selectedSchool.school.address].filter(Boolean).join(' · ')}
-              </p>
-              <details key={selectedSchool.school.id} className="group mt-4">
-                <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
-                  <Info aria-hidden="true" className="h-4 w-4" />
-                  {t('browse.schoolInfo')}
-                  <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-stone-600">
-                  {schoolDescription || t('browse.noSchoolDescription')}
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm font-medium text-stone-500">
+                  {availableClassCount}{' '}
+                  {availableClassCount === 1 ? t('browse.classAvailable') : t('browse.classesAvailable')}
                 </p>
-              </details>
-            </div>
-            {selectedLocation ? <SchoolLocationMap school={selectedLocation} /> : (
-              <p className="self-center text-sm text-stone-500">{t('map.schoolLocationPending')}</p>
-            )}
-          </section>
-        )}
-
-        {layout === 'list' && selectedPhotos.length > 0 && (
-          <section aria-label={t('detail.studioPhotos')} className="mb-8">
-            <h2 className="mb-3 text-sm font-semibold text-stone-700">{t('detail.studioPhotos')}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {selectedPhotos.map((url) => (
-                <img key={url} src={url} alt={selectedSchool?.school.name ?? ''} loading="lazy"
-                  className="h-44 w-full rounded-2xl border border-stone-200 object-cover" />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {!loading && !loadError && approvedScheduleRows.length > 0 && (
-          <details className="mb-8 min-w-0 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
-            <summary className="cursor-pointer text-sm font-semibold text-stone-700">
-              {t('detail.studioSchedule')}
-            </summary>
-            <div className="mt-4"><ScheduleTable rows={approvedScheduleRows} onSelectLesson={handleSelectClass} /></div>
-          </details>
-        )}
-
-        {loading ? (
-          <div className="flex items-center justify-center gap-3 py-24 text-stone-500">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span className="text-sm font-medium">{t('browse.loading')}</span>
-          </div>
-        ) : loadError ? (
-          <div className="flex items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-red-700">
-            <AlertCircle className="w-5 h-5" />
-            <span className="text-sm font-medium">{t('browse.loadError')}</span>
-          </div>
-        ) : layout === 'map' ? (
-          <div className="space-y-3">
-            <p className="text-sm text-stone-500">{t('browse.mapHint')}</p>
-            <MapView schools={mapSchools} onSelectClass={handleSelectClass} onSelectSchool={handleSelectSchool} />
-          </div>
-        ) : visibleClassCount === 0 && selectedSchoolWithoutClasses ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
-              <div className="p-5 flex flex-col gap-2">
-                <span
-                  className={`self-start px-2 py-0.5 rounded-full text-xs font-semibold ${
-                    CATEGORY_COLORS[selectedSchoolWithoutClasses.category] ?? 'bg-stone-100 text-stone-700'
-                  }`}
-                >
-                  {tCat(selectedSchoolWithoutClasses.category)}
-                </span>
-                <p className="text-xs text-stone-400">{t('map.noClasses')}</p>
+                {filterSchool && (
+                  <button
+                    onClick={handleBackToSchools}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-100 transition-colors"
+                  >
+                    {selectedSchool?.school.name}
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
+              {renderLayoutSwitch(layout, setLayout)}
             </div>
-          </div>
-        ) : visibleClassCount === 0 ? (
-          <div className="text-center py-24">
-            <p className="text-lg font-semibold text-stone-800">
-              {t(todayOnly ? 'browse.noTodayResults' : classes.length === 0 ? 'browse.noPublishedClasses' : 'browse.noResults')}
-            </p>
-            {classes.length === 0 && isAdmin && (
-              <button type="button" onClick={handleAccountClick}
-                className="mt-6 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700">
-                {t('browse.goToClassApproval')}
-              </button>
+
+            {layout === 'list' && selectedSchool && (
+              <section className="mb-8 grid gap-5 rounded-2xl border border-teal-100 bg-[#f7fcf9] p-5 sm:grid-cols-2">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-bold text-stone-900">{selectedSchool.school.name}</h2>
+                    {filterSchool && renderFavorite('schools', filterSchool, selectedSchool.school.name)}
+                  </div>
+                  <p className="mt-2 flex items-start gap-1.5 text-sm text-stone-600">
+                    <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    {[tArea(selectedSchool.school.area), selectedSchool.school.address].filter(Boolean).join(' · ')}
+                  </p>
+                  <details key={selectedSchool.school.id} className="group mt-4">
+                    <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+                      <Info aria-hidden="true" className="h-4 w-4" />
+                      {t('browse.schoolInfo')}
+                      <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
+                    </summary>
+                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-stone-600">
+                      {schoolDescription || t('browse.noSchoolDescription')}
+                    </p>
+                  </details>
+                </div>
+                {selectedLocation ? <SchoolLocationMap school={selectedLocation} /> : (
+                  <p className="self-center text-sm text-stone-500">{t('map.schoolLocationPending')}</p>
+                )}
+              </section>
             )}
-            {classes.length > 0 && activeFilterCount > 0 && (
-              <p className="mt-2 text-sm text-stone-500">{t('browse.tryAdjusting')}</p>
+
+            {layout === 'list' && selectedPhotos.length > 0 && (
+              <section aria-label={t('detail.studioPhotos')} className="mb-8">
+                <h2 className="mb-3 text-sm font-semibold text-stone-700">{t('detail.studioPhotos')}</h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {selectedPhotos.map((url) => (
+                    <img key={url} src={url} alt={selectedSchool?.school.name ?? ''} loading="lazy"
+                      className="h-44 w-full rounded-2xl border border-stone-200 object-cover" />
+                  ))}
+                </div>
+              </section>
             )}
-            {classes.length > 0 && activeFilterCount > 0 && (
-              <button
-                onClick={clearFilters}
-                className="mt-6 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 transition-colors"
-              >
-                {t('browse.clearAll')}
-              </button>
+
+            {!loading && !loadError && approvedScheduleRows.length > 0 && (
+              <details className="mb-8 min-w-0 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
+                <summary className="cursor-pointer text-sm font-semibold text-stone-700">
+                  {t('detail.studioSchedule')}
+                </summary>
+                <div className="mt-4"><ScheduleTable rows={approvedScheduleRows} onSelectLesson={handleSelectClass} /></div>
+              </details>
             )}
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredClasses.map(renderComparableClass)}
-          </div>
-        )}
-        {layout === 'list' && selectedSchool && (
-          <SchoolReviews reviews={reviews.filter((review) => selectedSchool.storeIds.has(review.store_id) && (isAdmin || !review.hidden))}
-            failed={reviewsFailed} admin={isAdmin} onModerate={moderateReview} />
-        )}
-      </section>}
+
+            {loading ? (
+              <div className="flex items-center justify-center gap-3 py-24 text-stone-500">
+                <Loader2 className="w-6 h-6 animate-spin" />
+                <span className="text-sm font-medium">{t('browse.loading')}</span>
+              </div>
+            ) : loadError ? (
+              <div className="flex items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-red-700">
+                <AlertCircle className="w-5 h-5" />
+                <span className="text-sm font-medium">{t('browse.loadError')}</span>
+              </div>
+            ) : layout === 'map' ? (
+              <div className="space-y-3">
+                <p className="text-sm text-stone-500">{t('browse.mapHint')}</p>
+                <MapView schools={mapSchools.filter(school => school.classes.length > 0)} onSelectClass={handleSelectClass} />
+              </div>
+            ) : visibleClassCount === 0 && selectedSchoolWithoutClasses ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
+                  <div className="p-5 flex flex-col gap-2">
+                    <span
+                      className={`self-start px-2 py-0.5 rounded-full text-xs font-semibold ${
+                        CATEGORY_COLORS[selectedSchoolWithoutClasses.category] ?? 'bg-stone-100 text-stone-700'
+                      }`}
+                    >
+                      {tCat(selectedSchoolWithoutClasses.category)}
+                    </span>
+                    <p className="text-xs text-stone-400">{t('map.noClasses')}</p>
+                  </div>
+                </div>
+              </div>
+            ) : visibleClassCount === 0 ? (
+              <div className="text-center py-24">
+                <p className="text-lg font-semibold text-stone-800">
+                  {t(todayOnly ? 'browse.noTodayResults' : classes.length === 0 ? 'browse.noPublishedClasses' : 'browse.noResults')}
+                </p>
+                {classes.length === 0 && isAdmin && (
+                  <button type="button" onClick={handleAccountClick}
+                    className="mt-6 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700">
+                    {t('browse.goToClassApproval')}
+                  </button>
+                )}
+                {classes.length > 0 && activeFilterCount > 0 && (
+                  <p className="mt-2 text-sm text-stone-500">{t('browse.tryAdjusting')}</p>
+                )}
+                {classes.length > 0 && activeFilterCount > 0 && (
+                  <button
+                    onClick={clearFilters}
+                    className="mt-6 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 transition-colors"
+                  >
+                    {t('browse.clearAll')}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredClasses.map(renderComparableClass)}
+              </div>
+            )}
+            {layout === 'list' && selectedSchool && (
+              <SchoolReviews reviews={reviews.filter((review) => selectedSchool.storeIds.has(review.store_id) && (isAdmin || !review.hidden))}
+                failed={reviewsFailed} admin={isAdmin} onModerate={moderateReview} />
+            )}
+          </section>
+        </div>
+      )}
 
       {memberFavorites.favoritesFailed && <p role="alert" className="mx-auto max-w-7xl px-4 text-sm text-rose-700">{t('student.favoriteError')}</p>}
       <LessonComparison lessons={comparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
@@ -934,7 +936,7 @@ function AppContent() {
         }}
         onListSchool={openListing}
       />
-      <main className="flex-1">{reviewCode ? <SchoolReviewForm code={reviewCode} /> : renderView()}</main>
+      <main className={`flex-1 ${!reviewCode && view === 'detail' ? detailBackground : ''}`}>{reviewCode ? <SchoolReviewForm code={reviewCode} /> : renderView()}</main>
       <Footer />
       <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
     </div>

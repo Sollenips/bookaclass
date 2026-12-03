@@ -7,7 +7,6 @@ import './HeroCollage.css';
 import './HolidayTree.css';
 
 type Props = {
-  schoolsOnly: boolean;
   schoolAreas: string[];
   onSearch: (value: string) => void;
   onSearchSubmit: () => void;
@@ -25,7 +24,6 @@ type Props = {
 };
 
 export function Hero({
-  schoolsOnly,
   schoolAreas,
   onSearch,
   onSearchSubmit,
@@ -129,7 +127,7 @@ export function Hero({
                   value={searchValue}
                   onChange={(event) => onSearch(event.target.value)}
                   aria-label={t('hero.searchAction')}
-                  placeholder={t(schoolsOnly ? 'hero.schoolSearchPlaceholder' : 'hero.searchPlaceholder')}
+                  placeholder={t('hero.searchPlaceholder')}
                   className="w-full rounded-2xl border border-stone-200 bg-white py-3.5 pl-10 pr-2 text-base text-stone-800 outline-none placeholder:text-stone-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:pr-4"
                 />
               </div>

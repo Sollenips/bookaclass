@@ -22,7 +22,7 @@ type Props = {
   compact?: boolean;
   schools: (SchoolPin & { located: boolean })[];
   onSelectClass: (cls: ClassItem) => void;
-  onSelectSchool: (schoolKey: string) => void;
+  onSelectSchool?: (schoolKey: string) => void;
 };
 
 type PlacedPin = {
@@ -162,8 +162,8 @@ function Pins({ pins, onSelectClass, onSelectSchool }: Omit<Props, 'schools'> & 
                   <div className="flex items-center gap-1 text-xs text-stone-500 mt-1">
                     <MapPin className="w-3 h-3 flex-shrink-0" /> {tArea(store.area)}
                   </div>
-                  {store.address && <p className="text-xs text-stone-400 mt-0.5">{store.address}</p>}
-                  {store.accessibility_info && (
+                  {onSelectSchool && store.address && <p className="text-xs text-stone-400 mt-0.5">{store.address}</p>}
+                  {onSelectSchool && store.accessibility_info && (
                     <p className="text-xs text-stone-400 mt-1">{store.accessibility_info}</p>
                   )}
 
@@ -190,13 +190,15 @@ function Pins({ pins, onSelectClass, onSelectSchool }: Omit<Props, 'schools'> & 
                       </div>
                     </>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={() => onSelectSchool(pin.key)}
-                    className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors"
-                  >
-                    {t('map.viewProfile')} <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                  {onSelectSchool && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectSchool(pin.key)}
+                      className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors"
+                    >
+                      {t('map.viewProfile')} <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </Popup>
             </Marker>
