@@ -1,5 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo';
-import { LayoutDashboard, LogIn, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
+import { LayoutDashboard, ChevronDown, LogIn, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { profileAvatar, useAuth } from '@/lib/auth';
@@ -15,14 +15,55 @@ type Props = {
 };
 
 const navAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 font-semibold text-white shadow-sm transition-colors hover:bg-teal-700';
-const partnerAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-teal-200 px-2.5 py-1.5 font-semibold text-teal-800 transition-colors hover:bg-teal-50';
 const desktopAction = navAction + ' px-3.5 py-1.5';
 const mobileAction = navAction + ' px-2.5 py-2';
 
+function SchoolOptions({ onListSchool, actionClass }: { onListSchool: () => void; actionClass: string }) {
+  const { t } = useI18n();
+  const options = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !options.current?.contains(event.target)) {
+        options.current?.removeAttribute('open');
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
+
+  const optionClass = 'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-stone-800 hover:bg-teal-50';
+  return (
+    <details ref={options} className="lg:relative" onKeyDown={(event) => {
+      if (event.key === 'Escape' && options.current?.open) {
+        options.current.open = false;
+        options.current.querySelector('summary')?.focus();
+      }
+    }}>
+      <summary className={actionClass + ' cursor-pointer list-none [&::-webkit-details-marker]:hidden'}>
+        <StoreIcon className="h-4 w-4" aria-hidden="true" />
+        {t('nav.yourSchool')}
+        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+      </summary>
+      <div className="absolute left-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg lg:left-auto lg:right-0">
+        <button type="button" className={optionClass} onClick={() => {
+          options.current?.removeAttribute('open');
+          onListSchool();
+        }}>
+          <StoreIcon className="h-4 w-4 text-teal-700" aria-hidden="true" />
+          {t('nav.listSchool')}
+        </button>
+        <a href="https://schools.bookaclass.gr/" className={optionClass}>
+          <LogIn className="h-4 w-4 text-teal-700" aria-hidden="true" />
+          {t('nav.partnerSignIn')}
+        </a>
+      </div>
+    </details>
+  );
+}
+
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang } = useI18n();
-  const partnerLabel = lang === 'el' ? 'Συνεργάτες' : 'Partners';
-  const partnerUrl = 'https://schools.bookaclass.gr/';
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
   const nameParts = typeof fullName === 'string' ? fullName.trim().split(/\s+/).filter(Boolean) : [];
@@ -76,14 +117,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
                   {t('student.join')}
                 </button>
               )}
-              <button type="button" onClick={onListSchool} className={desktopAction}>
-                <StoreIcon className="h-4 w-4" aria-hidden="true" />
-                {t('nav.listSchool')}
-              </button>
-              <a href={partnerUrl} className={partnerAction}>
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                {partnerLabel}
-              </a>
+              <SchoolOptions onListSchool={onListSchool} actionClass={desktopAction} />
             </nav>
 
             {/* Colorblind accessibility toggle */}
@@ -148,7 +182,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             )}
           </div>
         </div>
-        <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
+        <nav className="relative flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
           <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={mobileAction}>
             <ListChecks className="h-4 w-4" aria-hidden="true" />
             {t('nav.howItWorks')}
@@ -159,14 +193,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
               {t('student.join')}
             </button>
           )}
-          <button type="button" onClick={onListSchool} className={mobileAction}>
-            <StoreIcon className="h-4 w-4" aria-hidden="true" />
-            {t('nav.listSchool')}
-          </button>
-          <a href={partnerUrl} className={partnerAction}>
-            <LogIn className="h-4 w-4" aria-hidden="true" />
-            {partnerLabel}
-          </a>
+          <SchoolOptions onListSchool={onListSchool} actionClass={mobileAction} />
         </nav>
       </div>
     </header>
