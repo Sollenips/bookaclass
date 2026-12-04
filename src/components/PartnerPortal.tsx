@@ -49,7 +49,8 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
   ))}</ul>;
 }
 
-const goHome = () => window.location.assign('https://bookaclass.gr/');
+const homeUrl = 'https://bookaclass.gr/';
+const goHome = () => window.location.assign(homeUrl);
 
 export function PartnerPortal() {
   const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
@@ -76,7 +77,10 @@ export function PartnerPortal() {
       <header className="border-b border-teal-100 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-2 sm:gap-3">
-            <BrandLogo />
+            <a href={homeUrl} aria-label={el ? 'Αρχική σελίδα Book@Class' : 'Book@Class home'}
+              className="inline-flex rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+              <BrandLogo />
+            </a>
             <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Συνεργάτες' : 'Partners'}</span>
           </div>
           <div className="flex gap-4 text-sm">

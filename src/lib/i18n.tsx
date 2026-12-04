@@ -14,7 +14,7 @@ const dict: Dict = {
   'nav.yourClass': { en: '@Class', el: '@Class' },
   'nav.accessibility': { en: 'Accessibility', el: 'Προσβασιμότητα' },
   'nav.colorblindMode': { en: 'Colorblind mode', el: 'ΛΕΙΤΟΥΡΓΙΑ ΧΡΩΜΑΤΙΣΜΟΥ' },
-  'nav.partnerSignIn': { en: 'Partner sign-in', el: 'Σύνδεση συνεργάτη' },
+  'nav.partnerSignIn': { en: 'School sign-in', el: 'Σύνδεση σχολής' },
   'nav.yourSchool': { en: 'Your school', el: 'Η Σχολή σου' },
   'nav.listSchool': { en: 'List your school', el: 'Δήλωσε τη σχολή σου' },
 
