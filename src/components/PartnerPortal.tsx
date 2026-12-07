@@ -81,7 +81,7 @@ export function PartnerPortal() {
               className="inline-flex rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
               <BrandLogo />
             </a>
-            <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Συνεργάτες' : 'Partners'}</span>
+            <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Σχολές' : 'Schools'}</span>
           </div>
           <div className="flex gap-4 text-sm">
             <button type="button"

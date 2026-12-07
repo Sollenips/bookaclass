@@ -6,13 +6,13 @@ export const MEMBER_LEGAL_VERSION = '2026-12-02';
 const memberTerms = {
   el: [
     ['Ο λογαριασμός σου', 'Χρησιμοποίησε ακριβή στοιχεία και κράτα τον κωδικό σου ασφαλή. Αν ο συμμετέχων είναι ανήλικος, τον λογαριασμό δημιουργεί ο γονέας ή ο νόμιμος κηδεμόνας με τα δικά του στοιχεία.'],
-    ['Αιτήματα μαθημάτων', 'Το Book@Class βοηθά να βρίσκεις σχολές και να στέλνεις αιτήματα για μαθήματα. Η σχολή παρέχει το μάθημα. Η υποβολή αιτήματος δεν εξασφαλίζει θέση. Η θέση οριστικοποιείται όταν η σχολή επιβεβαιώσει το αίτημα.'],
+    ['Αιτήματα μαθημάτων', 'Το Book@Class βοηθά να βρίσκεις σχολές και να στέλνεις αιτήματα για μαθήματα. Η σχολή παρέχει το μάθημα. Η υποβολή αιτήματος δεν εξασφαλίζει θέση. Η θέση οριστικοποιείται εφόσον υπάρχει διαθεσιμότητα στο μάθημα.'],
     ['Χρήση της υπηρεσίας', 'Μη χρησιμοποιείς τον λογαριασμό για να υποβάλεις ψευδή στοιχεία, να παρενοχλείς άλλους ή να αποκτάς πρόσβαση σε λογαριασμούς τρίτων.'],
     ['Διαχείριση λογαριασμού', 'Μπορείς να ζητήσεις κλείσιμο του λογαριασμού σου ή να αναφέρεις πρόβλημα στο email επικοινωνίας παρακάτω.'],
   ],
   en: [
     ['Your account', 'Provide accurate information and keep your password secure. If the participant is a minor, their parent or legal guardian creates the account using their own details.'],
-    ['Class requests', 'Book@Class helps you find schools and submit class requests. The school provides the class. Submitting a request does not reserve a place. Your place is confirmed when the school approves the request.'],
+    ['Class requests', 'Book@Class helps you find schools and submit class requests. The school provides the class. Submitting a request does not reserve a place. Your place is confirmed if a spot is available in the class.'],
     ['Use of the service', 'Do not use the account to submit false information, harass others or access other people’s accounts.'],
     ['Managing your account', 'You can request account closure or report a problem using the contact email below.'],
   ],
