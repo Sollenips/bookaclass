@@ -69,7 +69,6 @@ export function AdminSchoolAgreement({ request, onPublishEligibility, archived =
     }
   };
 
-  if (archived && !summary?.acceptance && !error) return null;
   const invitation = summary?.invitation;
   const acceptance = summary?.acceptance;
   const expired = invitation && (invitation.revoked_at || Date.parse(invitation.expires_at) <= Date.now());
@@ -88,7 +87,7 @@ export function AdminSchoolAgreement({ request, onPublishEligibility, archived =
       </div>
       {error && <p role="alert" className="text-rose-700">{error}</p>}
       {invitation && <p>{invitation.email} · Πρόσκληση {formatDate(invitation.issued_at)} · Λήξη {formatDate(invitation.expires_at)}</p>}
-      {summary && !acceptance && !archived && (summary.ready ? (
+      {summary && !acceptance && (summary.ready ? (
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-1 accent-teal-700" checked={verified} onChange={(e) => setVerified(e.target.checked)} />

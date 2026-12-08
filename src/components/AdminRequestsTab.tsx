@@ -1,6 +1,6 @@
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedAvailability, isUnlimitedCapacity } from '@/lib/availability';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   Loader2,
@@ -64,23 +64,11 @@ function Detail({ icon: Icon, label, children }: { icon?: React.ComponentType<{ 
   );
 }
 
-function PendingAgreement({ request, onEligibility }: {
-  request: PreRegistration;
-  onEligibility: (id: string, eligible: boolean) => void;
-}) {
-  const update = useCallback((eligible: boolean) => onEligibility(request.id, eligible), [request.id, onEligibility]);
-  return <AdminSchoolAgreement request={request} onPublishEligibility={update} />;
-}
-
 export function AdminRequestsTab({ requests, rejected = [], approved = [], onChanged, onFlash }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingReq, setEditingReq] = useState<PreRegistration | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [eligibility, setEligibility] = useState<Record<string, boolean>>({});
-  const updateEligibility = useCallback((id: string, eligible: boolean) => {
-    setEligibility((current) => ({ ...current, [id]: eligible }));
-  }, []);
   const label = (key: string) => t(key).replace(/\s*\*$/, '');
 
   const approvingRef = useRef(false);
@@ -150,7 +138,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
   };
 
   const handleApprove = async (req: PreRegistration, inviteOwner = false) => {
-    if (approvingRef.current || !eligibility[req.id]) return;
+    if (approvingRef.current) return;
     const email = inviteOwner ? prompt(t('admin.ownerInviteRecipient'), req.email ?? '')?.trim() : undefined;
     if (inviteOwner && email === undefined) return;
     if (inviteOwner && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
@@ -327,7 +315,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
               )}
             </div>
 
-            <PendingAgreement key={JSON.stringify([req.email, req.name, req.address])} request={req} onEligibility={updateEligibility} />
+            <AdminSchoolAgreement key={JSON.stringify([req.email, req.name, req.address])} request={req} />
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 {email === 'sent' && (
@@ -369,7 +357,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
                 </button>
                 <button
                   onClick={() => handleApprove(req)}
-                  disabled={busy || !eligibility[req.id]}
+                  disabled={busy}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
@@ -378,7 +366,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
                 <button
                   type="button"
                   onClick={() => handleApprove(req, true)}
-                  disabled={busyId !== null || !eligibility[req.id]}
+                  disabled={busyId !== null}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-60"
                 >
                   <Mail className="w-4 h-4" />
@@ -393,7 +381,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
                 </button>
               </div>
             </div>
-            <p className="mt-2 text-right text-xs text-stone-500">{eligibility[req.id] ? t('admin.req.approveHint') : t('admin.req.agreementRequired')}</p>
+            <p className="mt-2 text-right text-xs text-stone-500">{t('admin.req.approveHint')}</p>
           </div>
         );
       })}
