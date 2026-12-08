@@ -64,6 +64,9 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
   const [legacyText, setLegacyText] = useState(loaded.text);
   const [ownerEmail, setOwnerEmail] = useState('');
   const [invitationSaved, setInvitationSaved] = useState(false);
+  const [creatingOwnerAccess, setCreatingOwnerAccess] = useState(false);
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [ownerAccessCreated, setOwnerAccessCreated] = useState(false);
   const [owners, setOwners] = useState<{ email: string; confirmed: boolean }[] | null>(null);
   const [ownerStatusError, setOwnerStatusError] = useState(false);
   const storeId = store?.id;
@@ -82,7 +85,7 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       setOwners(valid ? data.owners : null);
     });
     return () => { active = false; };
-  }, [showOwnerInvite, isAdmin, storeId, accessToken, invitationSaved]);
+  }, [showOwnerInvite, isAdmin, storeId, accessToken, invitationSaved, ownerAccessCreated]);
   const [mapCoordinates, setMapCoordinates] = useState('');
   const [uploadCount, setUploadCount] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -162,6 +165,40 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
     const message = lang === 'el' ? 'Δεν στάλθηκε η πρόσκληση.' : 'The invitation was not sent.';
     setError(detail?.message ? `${message} (${detail.message})` : message);
     return false;
+  };
+
+  const createOwnerAccess = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (saving || !store?.published_at || !isAdmin || !accessToken) return;
+    const input = event.currentTarget.form?.querySelector<HTMLInputElement>('[name="owner-invite-email"]');
+    if (!input?.reportValidity() || !ownerEmail.trim() || ownerPassword.length < 12
+      || new TextEncoder().encode(ownerPassword).length > 72) return;
+    setSaving(true);
+    setError(null);
+    setOwnerAccessCreated(false);
+    setInvitationSaved(false);
+    const failure = el ? 'Δεν επιβεβαιώθηκε η δημιουργία πρόσβασης. Έλεγξε την κατάσταση του λογαριασμού.' : 'Access creation could not be confirmed. Check the account status.';
+    try {
+      const { data, error: createError } = await supabase.functions.invoke('invite-school-owner', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: { action: 'create-access', storeId: store.id, email: ownerEmail.trim(), password: ownerPassword },
+      });
+      if (data?.created === true && !createError) {
+        setOwnerPassword('');
+        setOwnerEmail('');
+        setCreatingOwnerAccess(false);
+        setOwnerAccessCreated(true);
+      } else {
+        const response = createError?.context;
+        const detail = response instanceof Response ? await response.json().catch(() => null) : null;
+        setError(detail?.message === 'Email already registered'
+          ? (el ? 'Υπάρχει ήδη λογαριασμός με αυτό το email.' : 'An account already exists for this email.')
+          : failure);
+      }
+    } catch {
+      setError(failure);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -388,6 +425,43 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
               >
                 {lang === 'el' ? 'Αποστολή πρόσκλησης ιδιοκτήτη' : 'Send owner invitation'}
               </button>
+              {store.published_at && isAdmin && (
+                <div className="mt-3">
+                  {creatingOwnerAccess ? (
+                    <>
+                      <label className={studioLabelCls} htmlFor="school-owner-password">
+                        {el ? 'Αρχικός κωδικός ιδιοκτήτη' : 'Initial owner password'}
+                      </label>
+                      <input id="school-owner-password" type="password" autoComplete="new-password"
+                        value={ownerPassword} onChange={(event) => setOwnerPassword(event.target.value)}
+                        onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
+                        disabled={saving} className={studioInputCls} />
+                      <p className="mt-1 text-xs text-stone-500">
+                        {el ? 'Χρησιμοποίησε 12–72 λατινικούς χαρακτήρες ή σύμβολα και βεβαιώσου ότι το email ανήκει στον ιδιοκτήτη.' : 'Use 12–72 Latin characters or symbols and verify that the email belongs to the owner.'}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" onClick={createOwnerAccess}
+                          disabled={saving || !ownerEmail.trim() || ownerPassword.length < 12 || new TextEncoder().encode(ownerPassword).length > 72}
+                          className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                          {el ? 'Δημιουργία λογαριασμού' : 'Create account'}
+                        </button>
+                        <button type="button" disabled={saving} onClick={() => { setOwnerPassword(''); setCreatingOwnerAccess(false); }}
+                          className="rounded-lg border border-stone-200 px-3 py-2 text-sm">
+                          {el ? 'Ακύρωση' : 'Cancel'}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <button type="button" disabled={saving} onClick={() => { setOwnerAccessCreated(false); setCreatingOwnerAccess(true); }}
+                      className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">
+                      {el ? 'Δημιουργία πρόσβασης ιδιοκτήτη' : 'Create owner access'}
+                    </button>
+                  )}
+                </div>
+              )}
+              {ownerAccessCreated && <p role="status" className="mt-2 text-sm text-teal-800">
+                {el ? 'Η πρόσβαση δημιουργήθηκε. Δώσε στον ιδιοκτήτη το email και τον αρχικό κωδικό με ασφαλή τρόπο.' : 'Access created. Share the email and initial password with the owner securely.'}
+              </p>}
               {invitationSaved && <p role="status" className="mt-2 text-sm text-teal-800">
                 {lang === 'el' ? 'Στάλθηκε email ενεργοποίησης στον ιδιοκτήτη.' : 'The activation email was sent to the owner.'}
               </p>}

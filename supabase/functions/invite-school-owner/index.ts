@@ -33,7 +33,7 @@ Deno.serve(async (request) => {
     return reply(400, "Invalid school");
   }
 
-  const school = await service.from("stores").select("id").eq("id", storeId).maybeSingle();
+  const school = await service.from("stores").select("id, published_at").eq("id", storeId).maybeSingle();
   if (school.error) return reply(500, "Could not verify the school");
   if (!school.data) return reply(404, "School not found");
 
@@ -56,24 +56,48 @@ Deno.serve(async (request) => {
     return reply(400, "Invalid email");
   }
 
+  const creatingAccess = body?.action === "create-access";
+  const password = typeof body?.password === "string" ? body.password : "";
+  if (creatingAccess && !school.data.published_at) return reply(409, "School is not published");
+  if (creatingAccess && (password.length < 12 || new TextEncoder().encode(password).length > 72)) {
+    return reply(400, "Invalid password");
+  }
+
   // Reserve the email for this school without moving an existing invitation.
   const reservation = await service.from("studio_owner_invites")
-    .upsert({ email, store_id: storeId }, { onConflict: "email", ignoreDuplicates: true });
+    .upsert({ email, store_id: storeId }, { onConflict: "email", ignoreDuplicates: true }).select("email");
   if (reservation.error) return reply(500, "Could not reserve the owner invitation");
   const pending = await service.from("studio_owner_invites").select("store_id").eq("email", email).maybeSingle();
   if (pending.error) return reply(500, "Could not verify the owner invitation");
   if (pending.data?.store_id !== storeId) return reply(409, "This email already has another school invitation");
 
-  const { data, error } = await service.auth.admin.inviteUserByEmail(email, { redirectTo });
-  if (error || !data.user) return reply(error?.status === 429 ? 429 : 409, error?.message ?? "Could not send invitation");
+  const { data, error } = creatingAccess
+    ? await service.auth.admin.createUser({ email, password, email_confirm: true })
+    : await service.auth.admin.inviteUserByEmail(email, { redirectTo });
+  if (error || !data.user) {
+    if (!creatingAccess) return reply(error?.status === 429 ? 429 : 409, error?.message ?? "Could not send invitation");
+    if (reservation.data?.length) {
+      await service.from("studio_owner_invites").delete().eq("email", email).eq("store_id", storeId);
+    }
+    const duplicate = error?.code === "email_exists" || error?.code === "user_already_exists";
+    return reply(duplicate ? 409 : 400, duplicate ? "Email already registered" : "Could not create owner account");
+  }
 
   // Some databases already attach the owner during auth user creation.
   const owner = await service.from("store_owners")
     .upsert({ user_id: data.user.id, store_id: storeId }, { onConflict: "user_id,store_id", ignoreDuplicates: true });
   if (owner.error) {
     console.error("Could not link invited owner", owner.error.code);
+    if (creatingAccess) {
+      const rollback = await service.auth.admin.deleteUser(data.user.id);
+      if (rollback.error) console.error("Could not roll back new owner account", rollback.error.code);
+      if (reservation.data?.length) {
+        await service.from("studio_owner_invites").delete().eq("email", email).eq("store_id", storeId);
+      }
+      return reply(500, "Could not link owner account");
+    }
     return reply(500, "Email sent, but the school could not be linked. Contact the administrator.");
   }
   await service.from("studio_owner_invites").delete().eq("email", email).eq("store_id", storeId);
-  return reply(200);
+  return creatingAccess ? Response.json({ created: true }, { headers: cors }) : reply(200);
 });
