@@ -4,7 +4,7 @@ import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, Schedu
 import { ANY_DAY, expandScheduleDays, scheduleDays } from '@/lib/listingForm';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, AlertCircle, X, Accessibility, MapPin, Check } from 'lucide-react';
-import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
+import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES, CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -129,7 +129,14 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     showFlash(t('admin.deleted'));
   };
 
-  const handleApproveStore = async (group: SchoolGroup) => {
+  const handleApproveStore = async (group: SchoolGroup, inviteOwner = false) => {
+    if (approvingStoreId !== null) return;
+    const email = inviteOwner ? prompt(t('admin.ownerInviteRecipient'), group.school.email ?? '')?.trim() : undefined;
+    if (inviteOwner && email === undefined) return;
+    if (inviteOwner && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      alert(t('admin.ownerInviteInvalidEmail'));
+      return;
+    }
     setApprovingStoreId(group.school.id);
     try {
       const { data, error } = await supabase
@@ -148,7 +155,14 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         setStores((current) => current.map((item) => published.has(item.id)
           ? { ...item, published_at: published.get(item.id) }
           : item));
-        showFlash(t('admin.studioPublished'));
+        const message = t('admin.studioPublished');
+        if (email) {
+          const sent = await sendSchoolOwnerInvitation(group.school.id, email);
+          if (!sent) alert(t('admin.ownerInviteFailedAfterPublish'));
+          showFlash(sent ? `${message} ${t('admin.ownerInviteSentAfterPublish')}` : message);
+        } else {
+          showFlash(message);
+        }
       } else {
         await fetchData();
         alert(t('admin.errorSave'));
@@ -500,7 +514,7 @@ function StudiosTab({
   onAddDraft: () => void;
   onEdit: (group: SchoolGroup) => void;
   onDelete: (group: SchoolGroup) => void;
-  onApprove: (group: SchoolGroup) => void;
+  onApprove: (group: SchoolGroup, inviteOwner?: boolean) => void;
   approvingStoreId: string | null;
   onLocateAll: () => void;
   locating: { done: number; total: number } | null;
@@ -589,7 +603,15 @@ function StudiosTab({
                       {approvingStoreId === store.id
                         ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         : <Check className="w-3.5 h-3.5" />}
-                      {t('admin.approveStudio')}
+                      {t('admin.publishOnly')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onApprove(group, true)}
+                      disabled={approvingStoreId !== null}
+                      className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-60"
+                    >
+                      {t('admin.publishAndInvite')}
                     </button>
                     <button
                       onClick={() => onEdit(group)}

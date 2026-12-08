@@ -16,7 +16,7 @@ import {
   Calendar,
   Pencil,
 } from 'lucide-react';
-import { supabase, type PreRegistration } from '@/lib/supabase';
+import { supabase, sendSchoolOwnerInvitation, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { geocodeAddress } from '@/lib/geocode';
@@ -85,7 +85,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
 
   const approvingRef = useRef(false);
 
-  const approveRequest = async (req: PreRegistration) => {
+  const approveRequest = async (req: PreRegistration, ownerEmail?: string) => {
     setBusyId(req.id);
 
     const name = (req.name ?? '').trim();
@@ -134,18 +134,32 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
         alert(`${t('admin.errorSave')} (${error.message})`);
         return;
       }
-      onFlash(t(data?.location_known ? 'admin.requestApproved' : 'admin.requestApprovedNoLocation', { count: planned.length }));
+      const message = t(data?.location_known ? 'admin.requestApproved' : 'admin.requestApprovedNoLocation', { count: planned.length });
+      if (ownerEmail) {
+        const { data: application } = await supabase.from('pre_registrations').select('store_id').eq('id', req.id).single();
+        const sent = application?.store_id && await sendSchoolOwnerInvitation(application.store_id, ownerEmail);
+        if (!sent) alert(t('admin.ownerInviteFailedAfterPublish'));
+        onFlash(sent ? `${message} ${t('admin.ownerInviteSentAfterPublish')}` : message);
+      } else {
+        onFlash(message);
+      }
     } finally {
       setBusyId(null);
     }
     onChanged();
   };
 
-  const handleApprove = async (req: PreRegistration) => {
+  const handleApprove = async (req: PreRegistration, inviteOwner = false) => {
     if (approvingRef.current || !eligibility[req.id]) return;
+    const email = inviteOwner ? prompt(t('admin.ownerInviteRecipient'), req.email ?? '')?.trim() : undefined;
+    if (inviteOwner && email === undefined) return;
+    if (inviteOwner && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      alert(t('admin.ownerInviteInvalidEmail'));
+      return;
+    }
     approvingRef.current = true;
     try {
-      await approveRequest(req);
+      await approveRequest(req, email);
     } finally {
       approvingRef.current = false;
     }
@@ -345,7 +359,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setEditingReq(req)}
                   disabled={busy}
@@ -359,7 +373,16 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                  {t('admin.approve')}
+                  {t('admin.publishOnly')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleApprove(req, true)}
+                  disabled={busyId !== null || !eligibility[req.id]}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-60"
+                >
+                  <Mail className="w-4 h-4" />
+                  {t('admin.publishAndInvite')}
                 </button>
                 <button
                   onClick={() => handleReject(req)}

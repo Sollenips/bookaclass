@@ -85,6 +85,20 @@ export type SubmittedScheduleRow = {
   availability: string;
 };
 
+export async function sendSchoolOwnerInvitation(storeId: string, email: string): Promise<boolean> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return false;
+    const { error } = await supabase.functions.invoke('invite-school-owner', {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+      body: { email, storeId },
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export type PreRegistration = {
   id: string;
   email: string;
