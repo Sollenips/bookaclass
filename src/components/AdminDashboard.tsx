@@ -320,7 +320,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             tCat={tCat}
           />
         ) : tab === 'requests' ? (
-          <AdminRequestsTab requests={requests} rejected={rejectedRequests} approved={approvedRequests} onChanged={() => {
+          <AdminRequestsTab requests={requests} rejected={rejectedRequests} approved={approvedRequests} schools={schoolGroups} onChanged={() => {
             void fetchData();
             onPublicationChanged();
           }} onFlash={showFlash} />

@@ -1,6 +1,6 @@
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedAvailability, isUnlimitedCapacity } from '@/lib/availability';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Loader2,
@@ -25,10 +25,13 @@ import { planClasses, scheduledClassFields, requestScheduleRows, type PlannedCla
 import { StudioRequestEditModal } from '@/components/StudioRequestEditModal';
 import { AdminSchoolAgreement } from '@/components/AdminSchoolAgreement';
 
+import type { SchoolGroup } from '@/lib/schoolGroups';
+
 type Props = {
   requests: PreRegistration[];
   rejected?: PreRegistration[];
   approved?: PreRegistration[];
+  schools: SchoolGroup[];
   onChanged: () => void;
   onFlash: (message: string) => void;
 };
@@ -64,11 +67,52 @@ function Detail({ icon: Icon, label, children }: { icon?: React.ComponentType<{ 
   );
 }
 
-export function AdminRequestsTab({ requests, rejected = [], approved = [], onChanged, onFlash }: Props) {
+export function AdminRequestsTab({ requests, rejected = [], approved = [], schools, onChanged, onFlash }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingReq, setEditingReq] = useState<PreRegistration | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [agreementReady, setAgreementReady] = useState(false);
+  const [sendingAgreement, setSendingAgreement] = useState<string | null>(null);
+  useEffect(() => {
+    if (!historyOpen) return;
+    let active = true;
+    void supabase.rpc('admin_prepare_school_agreement').then(({ data }) => {
+      if (active) setAgreementReady(data?.ready === true);
+    });
+    return () => { active = false; };
+  }, [historyOpen]);
+
+  const sendSchoolAgreement = async (group: SchoolGroup) => {
+    const { school } = group;
+    const email = school.email?.trim();
+    if (!email || sendingAgreement || !agreementReady) return;
+    if (!confirm(lang === 'el' ? `Επιβεβαιώνεις ότι το ${email} ανήκει στη σχολή και θέλεις να σταλεί το συμφωνητικό;`
+      : `Confirm that ${email} belongs to the school and send the agreement?`)) return;
+    setSendingAgreement(school.id);
+    let linked = false;
+    try {
+      const prepared = await supabase.rpc('admin_prepare_school_agreement', { p_store: school.id, p_email: email });
+      const applicationId = prepared.data?.application_id;
+      if (prepared.error || !applicationId) throw new Error('Agreement unavailable');
+      linked = true;
+      const { data, error } = await supabase.functions.invoke('school-partner-agreement', {
+        body: { action: 'invite', applicationId, email, verified: true },
+      });
+      if (error || data?.delivery !== 'sent') throw new Error('Delivery unavailable');
+      onFlash(lang === 'el' ? 'Το συμφωνητικό στάλθηκε.' : 'Agreement sent.');
+    } catch {
+      alert(lang === 'el' ? 'Η αποστολή δεν επιβεβαιώθηκε. Έλεγξε την κατάσταση του συμφωνητικού.'
+        : 'Sending could not be confirmed. Check the agreement status.');
+    } finally {
+      if (linked) onChanged();
+      setSendingAgreement(null);
+    }
+  };
+  const linkedSchoolIds = new Set(approved.map((request) => request.store_id));
+  const schoolsWithoutApplication = schools.filter((group) =>
+    !group.stores.some((store) => linkedSchoolIds.has(store.id))
+  );
   const label = (key: string) => t(key).replace(/\s*\*$/, '');
 
   const approvingRef = useRef(false);
@@ -387,10 +431,39 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], onCha
       })}
     </div>
     {rejectedList}
-    {approved.length > 0 && (
+    {(approved.length > 0 || schoolsWithoutApplication.length > 0) && (
       <details className="mt-6" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
-        <summary className="cursor-pointer font-semibold">Ιστορικό αποδεκτών συμφωνητικών</summary>
-        {historyOpen && approved.map((request) => <AdminSchoolAgreement key={request.id} request={request} archived />)}
+        <summary className="cursor-pointer font-semibold">
+          {lang === 'el' ? 'Ιστορικό συμφωνητικών σχολών' : 'School agreement history'}
+        </summary>
+        {historyOpen && (
+          <>
+            {approved.map((request) => <AdminSchoolAgreement key={request.id} request={request} archived />)}
+            {schoolsWithoutApplication.map((group) => {
+              const { school } = group;
+              return (
+              <section key={school.id} className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800">
+                <h3 className="font-bold">{school.name}</h3>
+                <p className="mt-1 text-stone-600">
+                  {lang === 'el' ? 'Δεν υπάρχει συνδεδεμένη αίτηση ή καταγεγραμμένο συμφωνητικό.' : 'No linked application or agreement on record.'}
+                </p>
+                {agreementReady && (
+                  <button type="button" disabled={!school.email?.trim() || sendingAgreement !== null}
+                    onClick={() => void sendSchoolAgreement(group)}
+                    className="mt-2 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-50">
+                    {lang === 'el' ? 'Αποστολή συμφωνητικού' : 'Send agreement'}
+                  </button>
+                )}
+                {agreementReady && !school.email?.trim() && (
+                  <p className="mt-1 text-xs text-stone-600">
+                    {lang === 'el' ? 'Συμπλήρωσε το email στην επεξεργασία της σχολής.' : 'Add an email in the school editor.'}
+                  </p>
+                )}
+              </section>
+              );
+            })}
+          </>
+        )}
       </details>
     )}
     </>
