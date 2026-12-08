@@ -48,6 +48,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [showClassForm, setShowClassForm] = useState(false);
   const [showStudioForm, setShowStudioForm] = useState(false);
   const [showDraftForm, setShowDraftForm] = useState(false);
+  const [branchParent, setBranchParent] = useState<Store | null>(null);
   const [approvingStoreId, setApprovingStoreId] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -348,6 +349,18 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         />
       )}
 
+      {branchParent && (
+        <StudioFormModal
+          store={null}
+          branchOf={branchParent}
+          onClose={() => setBranchParent(null)}
+          onSaved={() => {
+            setBranchParent(null);
+            handleSaveStore();
+          }}
+        />
+      )}
+
       {showDraftForm && (
         <StudioFormModal
           store={null}
@@ -375,6 +388,11 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         <StudioFormModal
           store={editingStore.school}
           schoolGroup={editingStore}
+          onAddBranch={editingStore.school.published_at ? () => {
+            setBranchParent(editingStore.school);
+            setEditingStore(null);
+            setShowStudioForm(false);
+          } : undefined}
           schoolClasses={classes.filter((cls) => editingStore.storeIds.has(cls.store_id))}
           onClassPublished={() => {
             void fetchData();

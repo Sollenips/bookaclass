@@ -129,6 +129,24 @@ Deno.serve(async (req) => {
     return respond("Invalid weekly schedule", 400, origin);
   }
 
+  const branchText = value("branch_details");
+  let branchDetails: { area: string; address: string; schedule: string } | null = null;
+  if (branchText) {
+    try {
+      if (branchText.length > 6000) throw new Error("Branch is too long");
+      const branch = JSON.parse(branchText);
+      const area = typeof branch?.area === "string" ? branch.area.trim() : "";
+      const address = typeof branch?.address === "string" ? branch.address.trim() : "";
+      const schedule = typeof branch?.schedule === "string" ? branch.schedule.trim() : "";
+      if (!area || area.length > 100 || !address || address.length > 250 || schedule.length > 4000) {
+        throw new Error("Invalid branch");
+      }
+      branchDetails = { area, address, schedule };
+    } catch {
+      return respond("Invalid branch details", 400, origin);
+    }
+  }
+
   const imageFields = [
     { names: ["cover_image", "image"], column: "image_url" },
     { names: ["studio_photo_1", "photo_1"], column: "photo_url_1" },
@@ -180,6 +198,7 @@ Deno.serve(async (req) => {
       accessibility_info: accessibility,
       disability_access: value("wheelchair_access") === "yes",
       weekly_schedule: JSON.stringify(schedule),
+      ...(branchDetails ? { branch_details: branchDetails } : {}),
       privacy_acknowledged_at: new Date().toISOString(),
       email_status: "pending",
       ...photos,

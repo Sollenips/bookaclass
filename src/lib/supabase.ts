@@ -99,7 +99,10 @@ export async function sendSchoolOwnerInvitation(storeId: string, email: string):
   }
 }
 
+export type SchoolBranchDetails = { area: string; address: string; schedule: string };
+
 export type PreRegistration = {
+  branch_details?: SchoolBranchDetails | null;
   id: string;
   email: string;
   role: string;

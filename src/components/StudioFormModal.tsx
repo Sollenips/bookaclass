@@ -15,6 +15,8 @@ import { StudioScheduleEditor, type StudioScheduleRow } from '@/components/Studi
 
 type Props = {
   store: Store | null;
+  branchOf?: Store;
+  onAddBranch?: () => void;
   schoolGroup?: SchoolGroup;
   schoolClasses?: ClassItem[];
   showOwnerInvite?: boolean;
@@ -45,11 +47,13 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
   schedule: [],
 });
 
-export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, onClose, onSaved }: Props) {
+export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, onClose, onSaved }: Props) {
   const { t, lang } = useI18n();
   const el = lang === 'el';
   const { session, isAdmin } = useAuth();
-  const [form, setForm] = useState<ListingFormValues>(() => toFormValues(store));
+  const [form, setForm] = useState<ListingFormValues>(() => branchOf
+    ? { ...toFormValues(branchOf), area: '', address: '' }
+    : toFormValues(store));
   const [rateInfo, setRateInfo] = useState(store?.rate_info ?? '');
   // The schedule starts as an editable table (read from schedule_rows or from the saved
   // weekly_schedule); text that cannot be turned into rows is kept, never dropped.
@@ -280,7 +284,7 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       }
       res = result;
     } else {
-      res = await supabase.from('stores').insert([payload]);
+      res = await supabase.from('stores').insert([{ ...payload, ...(branchOf ? { parent_store_id: branchOf.id } : {}) }]);
     }
 
     if (res.error) {
@@ -301,7 +305,7 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 sticky top-0 bg-white z-10">
           <h2 className="text-lg font-bold text-stone-900">
-            {store ? t('admin.editStudio') : t('admin.addStudio')}
+            {branchOf ? (el ? 'Προσθήκη παραρτήματος' : 'Add branch') : store ? t('admin.editStudio') : t('admin.addStudio')}
           </h2>
           <button onClick={onClose} className="text-stone-400 hover:text-stone-600 transition-colors">
             <X className="w-5 h-5" />
@@ -380,6 +384,13 @@ export function StudioFormModal({ store, schoolGroup, schoolClasses, onClassPubl
               </ul>
               {approvalError && <p role="alert" className="mt-2 text-sm text-rose-700">{approvalError}</p>}
             </div>
+          )}
+
+          {onAddBranch && (
+            <button type="button" className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800"
+              disabled={saving} onClick={onAddBranch}>
+              {el ? '+ Προσθήκη παραρτήματος' : '+ Add branch'}
+            </button>
           )}
 
           {showOwnerInvite && store && (

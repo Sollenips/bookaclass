@@ -359,6 +359,13 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
               )}
             </div>
 
+            {req.branch_details && (
+              <section className="mt-4 rounded-xl border border-teal-200 p-3 text-sm">
+                <h4 className="font-semibold">{lang === 'el' ? 'Παράρτημα προς καταχώριση' : 'Branch to add'}</h4>
+                <p>{req.branch_details.area} · {req.branch_details.address}</p>
+                {req.branch_details.schedule && <p className="whitespace-pre-wrap">{req.branch_details.schedule}</p>}
+              </section>
+            )}
             <AdminSchoolAgreement key={JSON.stringify([req.email, req.name, req.address])} request={req} />
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <div className="flex flex-wrap items-center gap-3 text-xs">

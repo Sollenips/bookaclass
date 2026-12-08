@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Check, Store, Loader2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
+import type { SchoolBranchDetails } from '@/lib/supabase';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 import { emptyListingValues, expandScheduleDays, type ListingFormValues } from '@/lib/listingForm';
 
@@ -48,7 +49,7 @@ const APPLICATION_CATEGORIES: Record<string, string> = {
   Theater: 'theatre',
 };
 
-async function submitSchoolApplication(form: ListingFormValues, token: string) {
+async function submitSchoolApplication(form: ListingFormValues, token: string, branch: SchoolBranchDetails | null) {
   const data = new FormData();
   const fields = {
     'cf-turnstile-response': token,
@@ -64,6 +65,7 @@ async function submitSchoolApplication(form: ListingFormValues, token: string) {
     school_manager: form.school_manager.trim(),
     accessibility: form.accessibility_info.trim(),
     privacy_acknowledged: 'yes',
+    branch_details: branch ? JSON.stringify(branch) : '',
     weekly_schedule: JSON.stringify(expandScheduleDays(form.schedule)
       .filter((row) => row.lesson.trim())
       .map(({ lesson, day, time, ages, cost, availability }) => ({
@@ -99,7 +101,9 @@ type Props = {
 };
 
 export function StudioListingModal({ open, onClose }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const el = lang === 'el';
+  const [branch, setBranch] = useState<SchoolBranchDetails | null>(null);
   const [form, setForm] = useState<ListingFormValues>(emptyListingValues);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -160,7 +164,7 @@ export function StudioListingModal({ open, onClose }: Props) {
     setErrorMsg('');
 
     try {
-      const response = await submitSchoolApplication(form, token);
+      const response = await submitSchoolApplication(form, token, branch);
       if (response.ok) {
         setStatus('success');
         return;
@@ -179,6 +183,7 @@ export function StudioListingModal({ open, onClose }: Props) {
     if (status === 'submitting') return;
     setStatus('idle');
     setForm(emptyListingValues());
+    setBranch(null);
     setPrivacyOpen(false);
     setErrorMsg('');
     onClose();
@@ -228,6 +233,31 @@ export function StudioListingModal({ open, onClose }: Props) {
         ) : (
           <form onSubmit={handleSubmit} className="px-6 py-6 space-y-4">
             <SchoolListingFields values={form} onChange={setForm} onImageUploadingChange={setUploading} onOpenPrivacy={() => setPrivacyOpen(true)} />
+            {branch ? (
+              <fieldset className="space-y-2 rounded-xl border border-teal-200 p-3">
+                <legend className="font-semibold">{el ? 'Δεύτερο παράρτημα' : 'Second branch'}</legend>
+                <label className="block text-sm">{el ? 'Περιοχή' : 'Area'}
+                  <input required maxLength={100} className="block w-full rounded-lg border p-2" value={branch.area}
+                    onChange={(event) => setBranch({ ...branch, area: event.target.value })} />
+                </label>
+                <label className="block text-sm">{el ? 'Διεύθυνση' : 'Address'}
+                  <input required maxLength={250} className="block w-full rounded-lg border p-2" value={branch.address}
+                    onChange={(event) => setBranch({ ...branch, address: event.target.value })} />
+                </label>
+                <label className="block text-sm">{el ? 'Μαθήματα και ώρες' : 'Classes and times'}
+                  <textarea maxLength={4000} className="block w-full rounded-lg border p-2" value={branch.schedule}
+                    onChange={(event) => setBranch({ ...branch, schedule: event.target.value })} />
+                </label>
+                <button type="button" className="text-sm text-teal-800 underline" onClick={() => setBranch(null)}>
+                  {el ? 'Αφαίρεση παραρτήματος' : 'Remove branch'}
+                </button>
+              </fieldset>
+            ) : (
+              <button type="button" className="rounded-lg border border-teal-200 px-3 py-2 text-sm text-teal-800"
+                onClick={() => setBranch({ area: '', address: '', schedule: '' })}>
+                {el ? '+ Προσθήκη παραρτήματος' : '+ Add branch'}
+              </button>
+            )}
 
             <div ref={widgetHost} />
             {verification === 'loading' && <p role="status" className="text-sm text-stone-600">{t('listing.securityLoading')}</p>}
