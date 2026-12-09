@@ -13,6 +13,8 @@ export const LISTING_CATEGORIES = [
   { value: 'Robotics', key: 'robotics' },
   { value: 'Sports', key: 'sports' },
   { value: 'Theater', key: 'theatre' },
+  { value: 'Seminars', key: 'seminars' },
+  { value: 'Artistic Activities', key: 'artisticActivities' },
   { value: 'Other', key: 'other' },
 ] as const;
 
