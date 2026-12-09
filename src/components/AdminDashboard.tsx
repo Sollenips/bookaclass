@@ -2,7 +2,7 @@ import { isUnlimitedCapacity } from '@/lib/availability';
 import { parseCapacity, parsePrice } from '@/lib/schoolPublish';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { ANY_DAY, expandScheduleDays, scheduleDays } from '@/lib/listingForm';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, AlertCircle, X, Accessibility, MapPin, Check } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES, CATEGORY_COLORS } from '@/lib/constants';
@@ -193,30 +193,57 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   };
 
   // Look up exact map locations for schools that don't have one yet
-  const handleLocateAll = async () => {
-    const targets = schoolGroups.filter((group) => group.stores.some((store) => !store.geocoded_at));
-    if (targets.length === 0) return;
-    let found = 0;
-    setLocating({ done: 0, total: targets.length });
-    for (let i = 0; i < targets.length; i++) {
-      const { school, stores: entries } = targets[i];
-      const verified = entries.find((store) => store.geocoded_at && store.latitude != null && store.longitude != null);
-      const point = verified ?? await geocodeAddress(school.address ?? '', school.area);
-      if (point) {
-        const { data } = await supabase
-          .from('stores')
-          .update({ latitude: point.latitude, longitude: point.longitude, geocoded_at: new Date().toISOString() })
-          .in('id', entries.filter((store) => !store.geocoded_at).map((store) => store.id))
-          .select('id');
-        if (data?.length) found++;
+  const locatingSchools = useRef(false);
+  const automaticLocationAttempts = useRef(new Set<string>());
+  const handleLocateAll = async (automatic = false) => {
+    const targets = schoolGroups.filter(({ school, stores: entries }) => {
+      if (!school.address?.trim()) return false;
+      const missing = entries.filter((entry) => !entry.geocoded_at);
+      return missing.some((entry) => !automatic || !automaticLocationAttempts.current.has(
+        JSON.stringify([entry.id, entry.address, entry.area]),
+      ));
+    });
+    if (locatingSchools.current || targets.length === 0) return;
+    locatingSchools.current = true;
+    try {
+      let found = 0;
+      setLocating({ done: 0, total: targets.length });
+      for (let i = 0; i < targets.length; i++) {
+        const { school, stores: entries } = targets[i];
+        const missing = entries.filter((entry) => !entry.geocoded_at);
+        for (const entry of missing) {
+          automaticLocationAttempts.current.add(JSON.stringify([entry.id, entry.address, entry.area]));
+        }
+        const verified = entries.find((store) => store.geocoded_at && store.latitude != null && store.longitude != null);
+        const point = verified ?? await geocodeAddress(school.address ?? '', school.area);
+        if (point) {
+          const { data } = await supabase
+            .from('stores')
+            .update({ latitude: point.latitude, longitude: point.longitude, geocoded_at: new Date().toISOString() })
+            .in('id', missing.map((entry) => entry.id))
+            .is('geocoded_at', null)
+            .eq('address', school.address)
+            .eq('area', school.area)
+            .select('id');
+          if (data?.length) found++;
+        }
+        setLocating({ done: i + 1, total: targets.length });
       }
-      setLocating({ done: i + 1, total: targets.length });
+      if (found > 0) {
+        await fetchData();
+        onPublicationChanged();
+      }
+      if (!automatic) showFlash(t('admin.locateDone', { found, total: targets.length }));
+    } finally {
+      locatingSchools.current = false;
+      setLocating(null);
     }
-    setLocating(null);
-    await fetchData();
-    onPublicationChanged();
-    showFlash(t('admin.locateDone', { found, total: targets.length }));
   };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void handleLocateAll(true), 5000);
+    return () => window.clearTimeout(timer);
+  });
 
   const handleSaveClass = () => {
     setShowClassForm(false);
@@ -316,7 +343,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             onDelete={handleDeleteStore}
             onApprove={handleApproveStore}
             approvingStoreId={approvingStoreId}
-            onLocateAll={handleLocateAll}
+            onLocateAll={() => void handleLocateAll()}
             locating={locating}
             tCat={tCat}
           />

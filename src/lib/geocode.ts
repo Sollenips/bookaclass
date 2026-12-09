@@ -4,6 +4,7 @@
 export type GeoPoint = { latitude: number; longitude: number };
 
 const ENDPOINT = 'https://nominatim.openstreetmap.org/search';
+const FALLBACK_ENDPOINT = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates';
 const MIN_GAP_MS = 1100;
 
 let lastCall = 0;
@@ -29,7 +30,7 @@ async function lookup(query: string, houseNumber?: string): Promise<GeoPoint | n
     countrycodes: 'gr',
     'accept-language': 'en',
   });
-  const res = await fetch(`${ENDPOINT}?${params.toString()}`);
+  const res = await fetch(`${ENDPOINT}?${params}`, { signal: AbortSignal.timeout(4500) });
   if (!res.ok) return null;
   const data = (await res.json()) as Array<{ lat?: string; lon?: string; address?: { house_number?: string } }>;
   const first = Array.isArray(data) ? data.find((result) =>
@@ -41,6 +42,29 @@ async function lookup(query: string, houseNumber?: string): Promise<GeoPoint | n
   const longitude = parseFloat(first.lon ?? '');
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
   return { latitude, longitude };
+}
+
+async function lookupFallback(query: string, houseNumber: string): Promise<GeoPoint | null> {
+  const params = new URLSearchParams({
+    SingleLine: query,
+    countryCode: 'GRC',
+    maxLocations: '3',
+    outFields: 'Addr_type,AddNum',
+    f: 'json',
+  });
+  const response = await fetch(`${FALLBACK_ENDPOINT}?${params}`, { signal: AbortSignal.timeout(4500) });
+  if (!response.ok) return null;
+  const { candidates } = await response.json() as {
+    candidates?: Array<{
+      score: number;
+      location: { x: number; y: number };
+      attributes: { Addr_type: string; AddNum: string };
+    }>;
+  };
+  const match = candidates?.find(({ score, attributes, location }) =>
+    score >= 95 && attributes.Addr_type === 'PointAddress' && attributes.AddNum === houseNumber
+    && Number.isFinite(location.x) && Number.isFinite(location.y));
+  return match ? { latitude: match.location.y, longitude: match.location.x } : null;
 }
 
 /** Returns coordinates for an address, or null if it cannot be found. Never throws. */
@@ -60,8 +84,9 @@ export async function geocodeAddress(address: string, area?: string): Promise<Ge
       const hasLocality = locality && variant.toLowerCase().includes(locality.toLowerCase());
       const query = locality && !hasLocality ? `${variant}, ${locality}, Attica` : `${variant}, Attica`;
       try {
-        const houseNumber = variant.match(/\b(\d{1,4})(?=\s*[,;]?\s*$)/)?.[1];
-        const point = await throttled(() => lookup(query, houseNumber));
+        const houseNumber = variant.replace(/\s+\b\d{3}\s?\d{2}\s*$/, '').match(/\b(\d{1,4})\b(?!.*\b\d{1,4}\b)/)?.[1];
+        const point = await throttled(() => lookup(query, houseNumber)).catch(() => null)
+          ?? (houseNumber ? await lookupFallback([variant, ...addressParts, hasLocality ? undefined : locality, 'Αθήνα'].filter(Boolean).join(', '), houseNumber) : null);
         if (point) return point;
       } catch {
         // The next address variant may still resolve.

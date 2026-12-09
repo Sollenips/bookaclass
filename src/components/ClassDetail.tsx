@@ -23,6 +23,8 @@ type Props = {
 export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
+  const classDescription = cls.description?.trim().replace(/\s+/g, ' ');
+  const studioDescription = store?.description?.trim().replace(/\s+/g, ' ');
   const cover = cls.image_url || schoolCover;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
   const ageLabel = cls.age_max
@@ -69,7 +71,9 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           <p className="text-sm text-stone-500 font-medium mb-1">{store?.name}</p>
           <h1 className="text-3xl font-bold text-stone-900 mb-4">{cls.title}</h1>
 
-          <p className="text-stone-600 leading-relaxed mb-6">{cls.description}</p>
+          {classDescription && classDescription !== studioDescription && (
+            <p className="text-stone-600 leading-relaxed mb-6">{cls.description}</p>
+          )}
 
           {/* Key info grid */}
           <div className="grid grid-cols-2 gap-4 mb-8">
@@ -85,7 +89,9 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           {/* Studio info */}
           <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5 mb-6">
             <h3 className="text-lg font-bold text-stone-900 mb-3">{t('detail.aboutStudio')}</h3>
-            <p className="text-stone-600 text-sm leading-relaxed mb-4">{store?.description}</p>
+            {studioDescription && (
+              <p className="text-stone-600 text-sm leading-relaxed mb-4">{store?.description}</p>
+            )}
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-stone-600">
                 <MapPin className="w-4 h-4 text-stone-400" /> {store?.address}
