@@ -25,7 +25,7 @@ CREATE OR REPLACE TRIGGER restrict_school_owner_profile_update
 BEFORE UPDATE ON public.stores
 FOR EACH ROW EXECUTE FUNCTION public.restrict_school_owner_profile_update();
 
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
@@ -36,6 +36,6 @@ BEGIN
       WITH CHECK (public.is_store_owner(id));
   END IF;
 END;
-$;
+$$;
 
 COMMIT;
