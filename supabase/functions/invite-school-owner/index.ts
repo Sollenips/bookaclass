@@ -59,7 +59,10 @@ Deno.serve(async (request) => {
   const creatingAccess = body?.action === "create-access";
   const password = typeof body?.password === "string" ? body.password : "";
   if (creatingAccess && !school.data.published_at) return reply(409, "School is not published");
-  if (creatingAccess && (password.length < 12 || new TextEncoder().encode(password).length > 72)) {
+  const validPassword = [...password].length >= 8
+    && /\d/.test(password) && /[\p{P}\p{S}]/u.test(password)
+    && new TextEncoder().encode(password).length <= 72;
+  if (creatingAccess && !validPassword) {
     return reply(400, "Invalid password");
   }
 

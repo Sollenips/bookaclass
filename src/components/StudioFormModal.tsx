@@ -1,6 +1,6 @@
 import { MonthlyPackageEditor } from '@/components/MonthlyPackageEditor';
 import { useEffect, useState } from 'react';
-import { Loader2, AlertCircle, X } from 'lucide-react';
+import { Loader2, AlertCircle, Eye, EyeOff, X } from 'lucide-react';
 import { supabase, type ClassItem, type Store } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -71,6 +71,10 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
   const [invitationSaved, setInvitationSaved] = useState(false);
   const [creatingOwnerAccess, setCreatingOwnerAccess] = useState(false);
   const [ownerPassword, setOwnerPassword] = useState('');
+  const [showOwnerPassword, setShowOwnerPassword] = useState(false);
+  const validOwnerPassword = [...ownerPassword].length >= 8
+    && /\d/.test(ownerPassword) && /[\p{P}\p{S}]/u.test(ownerPassword)
+    && new TextEncoder().encode(ownerPassword).length <= 72;
   const [ownerAccessCreated, setOwnerAccessCreated] = useState(false);
   const [owners, setOwners] = useState<{ email: string; confirmed: boolean }[] | null>(null);
   const [ownerStatusError, setOwnerStatusError] = useState(false);
@@ -175,8 +179,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
   const createOwnerAccess = async (event: React.MouseEvent<HTMLButtonElement>) => {
     if (saving || !store?.published_at || !isAdmin || !accessToken) return;
     const input = event.currentTarget.form?.querySelector<HTMLInputElement>('[name="owner-invite-email"]');
-    if (!input?.reportValidity() || !ownerEmail.trim() || ownerPassword.length < 12
-      || new TextEncoder().encode(ownerPassword).length > 72) return;
+    if (!input?.reportValidity() || !ownerEmail.trim() || !validOwnerPassword) return;
     setSaving(true);
     setError(null);
     setOwnerAccessCreated(false);
@@ -189,6 +192,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       });
       if (data?.created === true && !createError) {
         setOwnerPassword('');
+        setShowOwnerPassword(false);
         setOwnerEmail('');
         setCreatingOwnerAccess(false);
         setOwnerAccessCreated(true);
@@ -447,20 +451,29 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
                       <label className={studioLabelCls} htmlFor="school-owner-password">
                         {el ? 'Αρχικός κωδικός ιδιοκτήτη' : 'Initial owner password'}
                       </label>
-                      <input id="school-owner-password" type="password" autoComplete="new-password"
-                        value={ownerPassword} onChange={(event) => setOwnerPassword(event.target.value)}
-                        onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
-                        disabled={saving} className={studioInputCls} />
-                      <p className="mt-1 text-xs text-stone-500">
-                        {el ? 'Χρησιμοποίησε 12–72 λατινικούς χαρακτήρες ή σύμβολα και βεβαιώσου ότι το email ανήκει στον ιδιοκτήτη.' : 'Use 12–72 Latin characters or symbols and verify that the email belongs to the owner.'}
+                      <div className="relative max-w-xs">
+                        <input id="school-owner-password" type={showOwnerPassword ? 'text' : 'password'}
+                          autoComplete="new-password" minLength={8} aria-describedby="school-owner-password-hint"
+                          value={ownerPassword} onChange={(event) => setOwnerPassword(event.target.value)}
+                          onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
+                          disabled={saving} className={`${studioInputCls} pr-12`} />
+                        <button type="button" onClick={() => setShowOwnerPassword((visible) => !visible)}
+                          aria-label={showOwnerPassword ? (el ? 'Απόκρυψη κωδικού' : 'Hide password') : (el ? 'Εμφάνιση κωδικού' : 'Show password')}
+                          aria-controls="school-owner-password"
+                          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-stone-600 hover:text-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
+                          {showOwnerPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                        </button>
+                      </div>
+                      <p id="school-owner-password-hint" className="mt-1 text-xs text-stone-500">
+                        {el ? 'Τουλάχιστον 8 χαρακτήρες, με έναν αριθμό και ένα σύμβολο.' : 'At least 8 characters, including a number and a symbol.'}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button type="button" onClick={createOwnerAccess}
-                          disabled={saving || !ownerEmail.trim() || ownerPassword.length < 12 || new TextEncoder().encode(ownerPassword).length > 72}
+                          disabled={saving || !ownerEmail.trim() || !validOwnerPassword}
                           className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
                           {el ? 'Δημιουργία λογαριασμού' : 'Create account'}
                         </button>
-                        <button type="button" disabled={saving} onClick={() => { setOwnerPassword(''); setCreatingOwnerAccess(false); }}
+                        <button type="button" disabled={saving} onClick={() => { setOwnerPassword(''); setShowOwnerPassword(false); setCreatingOwnerAccess(false); }}
                           className="rounded-lg border border-stone-200 px-3 py-2 text-sm">
                           {el ? 'Ακύρωση' : 'Cancel'}
                         </button>
