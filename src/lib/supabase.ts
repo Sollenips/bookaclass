@@ -18,16 +18,32 @@ export const signupReturn = {
 export const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { storageKey: authStorageKey } });
 
-export async function signInAsAdmin(email: string, password: string, allowOwner = false) {
-  const verificationClient = createClient(supabaseUrl, supabaseAnonKey, {
+function createVerificationClient() {
+  return createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
-      storageKey: `bookaclass-admin-check-${crypto.randomUUID()}`,
+      storageKey: `bookaclass-auth-check-${crypto.randomUUID()}`,
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
   });
+}
 
+export async function verifyAccountPassword(email: string, password: string, userId: string) {
+  const { data, error } = await createVerificationClient().auth.signInWithPassword({ email, password });
+  if (error || data.user?.id !== userId) return false;
+  const { data: current, error: sessionError } = await supabase.auth.getSession();
+  return !sessionError && current.session?.user.id === userId;
+}
+
+export function ownerPasswordLink(accessToken: string | undefined) {
+  if (!accessToken || signupFragment.get('access_token') !== accessToken) return null;
+  const type = signupFragment.get('type');
+  return type === 'invite' || type === 'recovery' ? type : null;
+}
+
+export async function signInAsAdmin(email: string, password: string, allowOwner = false) {
+  const verificationClient = createVerificationClient();
   const { data, error } = await verificationClient.auth.signInWithPassword({ email, password });
   if (error) throw error;
   if (!data.session || !data.user) throw new Error('Invalid login');

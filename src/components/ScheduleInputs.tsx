@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { isUnlimitedAvailability, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { useI18n } from '@/lib/i18n';
-import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, WEEKDAYS, type ScheduleTiming } from '@/lib/listingForm';
+import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
 
 type InputProps = { value: string; onChange: (value: string) => void; className: string };
 
@@ -89,7 +89,7 @@ export function ScheduleTimeRangeInput({ value, onChange, className, required = 
 
 export function ScheduleDayTimesInput({ timing, onChange, className, required }: {
   timing: ScheduleTiming;
-  onChange: (dayTimes: Record<string, string>) => void;
+  onChange: (dayTimes: ScheduleDayTimes) => void;
   className: string;
   required?: boolean;
 }) {
@@ -103,12 +103,28 @@ export function ScheduleDayTimesInput({ timing, onChange, className, required }:
       {days.map((day) => {
         const key = `lf.${day}`;
         const label = t(key);
+        const times = scheduleTimesForDay(timing, day);
+        const setTimes = (next: string[]) => onChange({ ...timing.dayTimes, [day]: next });
         return (
           <fieldset key={day} className="rounded-lg border border-stone-200 p-2">
             <legend className="px-1 text-xs font-semibold text-stone-700">{label === key ? day : label}</legend>
-            <ScheduleTimeRangeInput value={timing.dayTimes?.[day] ?? timing.time}
-              onChange={(time) => onChange({ ...timing.dayTimes, [day]: time })}
-              className={className} required={required} />
+            {times.map((time, index) => (
+              <div key={index} className="mb-2">
+                <ScheduleTimeRangeInput value={time}
+                  onChange={(value) => setTimes(times.map((previous, i) => i === index ? value : previous))}
+                  className={className} required={required || times.length > 1} />
+                {index > 0 && (
+                  <button type="button" className="text-xs text-stone-600 underline"
+                    onClick={() => setTimes(times.filter((_, i) => i !== index))}>
+                    {t('sched.removeTime')}
+                  </button>
+                )}
+              </div>
+            ))}
+            <button type="button" className="text-xs font-semibold text-teal-700 hover:underline"
+              onClick={() => setTimes([...times, ''])}>
+              + {t('sched.addTime')}
+            </button>
           </fieldset>
         );
       })}

@@ -12,12 +12,13 @@ type Props = {
   adminOnly?: boolean;
   partnerOnly?: boolean;
   onAuthenticated?: () => void;
+  onForgotPassword?: (email: string) => void;
 };
 
 type Mode = 'signIn' | 'signUp';
 
 
-export function AuthPage({ onBack, student = false, adminOnly = false, partnerOnly = false, onAuthenticated }: Props) {
+export function AuthPage({ onBack, student = false, adminOnly = false, partnerOnly = false, onAuthenticated, onForgotPassword }: Props) {
   const { signIn, signUp } = useAuth();
   const { t, lang } = useI18n();
   const staffOnly = adminOnly || partnerOnly;
@@ -224,6 +225,12 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
           {legalDialog && <MemberLegalDialog privacy={legalDialog === 'privacy'} onClose={() => setLegalDialog(null)} />}
 
           <div className="px-6 pb-6 text-center space-y-3">
+            {onForgotPassword && (
+              <button type="button" onClick={() => onForgotPassword(email)} disabled={submitting}
+                className="text-sm font-semibold text-teal-700 hover:underline">
+                {lang === 'el' ? 'Ξέχασα τον κωδικό μου' : 'Forgot my password'}
+              </button>
+            )}
             {!staffOnly && (
               <button
                 onClick={() => {

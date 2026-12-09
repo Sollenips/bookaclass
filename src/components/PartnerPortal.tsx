@@ -8,9 +8,9 @@ import { AuthPage } from '@/components/AuthPage';
 import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
-import { signupReturn, supabase } from '@/lib/supabase';
+import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
-import { OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
+import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 
 type BookingRow = { id: string; class_title: string; status: string; preferred_date: string | null; preferred_time: string | null };
 
@@ -53,12 +53,15 @@ const homeUrl = 'https://bookaclass.gr/';
 const goHome = () => window.location.assign(homeUrl);
 
 export function PartnerPortal() {
-  const { loading, roleLoading, user, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
+  const { loading, roleLoading, user, session, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
-  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance'>('schedule');
+  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account'>('schedule');
   const [adminLogin, setAdminLogin] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null);
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [setupOwner, setSetupOwner] = useState(() => new URLSearchParams(location.search).get('setup') === 'owner');
+  const passwordLink = ownerPasswordLink(session?.access_token);
   const finishSetup = () => {
     const url = new URL(location.href);
     url.searchParams.delete('setup');
@@ -71,6 +74,7 @@ export function PartnerPortal() {
     bookings: el ? 'Κρατήσεις' : 'Bookings',
     stats: el ? 'Στατιστικά' : 'Statistics',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
+    account: el ? 'Ο λογαριασμός μου' : 'My account',
   };
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
@@ -103,10 +107,11 @@ export function PartnerPortal() {
       <main className={showOwnerDashboard ? 'member-account-background flex-1' : 'flex-1'}>
         {loading || roleLoading ? <p role="status" className="p-8 text-center">{el ? 'Φόρτωση…' : 'Loading…'}</p>
           : setupOwner ? (
-            user && ownedStoreId && !isAdmin && !signupReturn.failed
-              ? <OwnerPasswordSetup el={el} onDone={finishSetup} />
+            user && ownedStoreId && !isAdmin && passwordLink && !signupReturn.failed
+              ? <OwnerPasswordSetup el={el} recovery={passwordLink === 'recovery'}
+                  onDone={() => { setPasswordUpdated(true); finishSetup(); }} />
               : <section className="mx-auto my-12 max-w-md rounded-2xl border bg-white p-6">
-                <p role="alert">{el ? 'Η πρόσκληση δεν είναι διαθέσιμη. Ζήτησε νέα πρόσκληση από τον διαχειριστή.' : 'The invitation is unavailable. Ask the administrator for a new invitation.'}</p>
+                <p role="alert">{el ? 'Ο σύνδεσμος δεν είναι διαθέσιμος. Ζήτησε νέο σύνδεσμο επαναφοράς από τη σελίδα σύνδεσης ή νέα πρόσκληση από τον διαχειριστή.' : 'This link is unavailable. Request a new reset link from the sign-in page or ask the administrator for a new invitation.'}</p>
                 <button type="button" onClick={finishSetup} className="mt-4 font-semibold text-teal-800">
                   {el ? 'Πίσω στη σύνδεση' : 'Back to sign-in'}
                 </button>
@@ -116,7 +121,9 @@ export function PartnerPortal() {
             <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
           </div>
           : adminLogin ? <AuthPage key="admin" adminOnly onBack={() => setAdminLogin(false)} onAuthenticated={() => setAdminLogin(false)} />
-          : !user ? <AuthPage key="partner" partnerOnly onBack={goHome} />
+          : !user ? recoveryEmail !== null
+            ? <OwnerPasswordRecovery el={el} email={recoveryEmail} onBack={() => setRecoveryEmail(null)} />
+            : <AuthPage key="partner" partnerOnly onBack={goHome} onForgotPassword={setRecoveryEmail} />
           : ownedStoreId ? <>
             <nav aria-label={el ? 'Ενότητες συνεργατών' : 'Partner sections'} className="mx-auto flex max-w-5xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
               {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (
@@ -126,7 +133,17 @@ export function PartnerPortal() {
                 </button>
               ))}
             </nav>
-            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} embedded /> : (
+            {passwordUpdated && (
+              <p role="status" className="mx-auto mt-4 max-w-5xl px-6 text-sm text-teal-800">
+                {el ? 'Ο κωδικός ενημερώθηκε.' : 'Your password was updated.'}
+              </p>
+            )}
+            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} embedded />
+              : section === 'account' && user.email ? (
+                <div className="px-4">
+                  <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />
+                </div>
+              ) : (
               <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
                 <div className="rounded-2xl border border-teal-100 bg-white p-6">
                   <h1 className="mb-3 text-xl font-bold">{sections[section]}</h1>

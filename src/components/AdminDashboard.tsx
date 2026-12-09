@@ -1,7 +1,7 @@
 import { isUnlimitedCapacity } from '@/lib/availability';
 import { parseCapacity, parsePrice } from '@/lib/schoolPublish';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
-import { ANY_DAY, expandScheduleDays, scheduleDays } from '@/lib/listingForm';
+import { ANY_DAY, expandScheduleDays, scheduleDays, type ScheduleDayTimes } from '@/lib/listingForm';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, AlertCircle, X, Accessibility, MapPin, Check } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
@@ -723,7 +723,7 @@ function ClassFormModal({
 }) {
   const { t, tCat, lang } = useI18n();
   const [scheduleDay, setScheduleDay] = useState('');
-  const [scheduleTimes, setScheduleTimes] = useState<Record<string, string>>({});
+  const [scheduleTimes, setScheduleTimes] = useState<ScheduleDayTimes>({});
   const timing = { day: scheduleDay, time: '', dayTimes: scheduleTimes };
   const sessions = expandScheduleDays([timing]);
   const canAddSession = scheduleDays(scheduleDay).length > 0 && sessions.every(({ day, time }) => day === ANY_DAY ||

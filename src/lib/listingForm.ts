@@ -12,6 +12,7 @@ export const LISTING_CATEGORIES = [
   { value: 'Chess', key: 'chess' },
   { value: 'Robotics', key: 'robotics' },
   { value: 'Sports', key: 'sports' },
+  { value: 'Yoga', key: 'yoga' },
   { value: 'Theater', key: 'theatre' },
   { value: 'Seminars', key: 'seminars' },
   { value: 'Artistic Activities', key: 'artisticActivities' },
@@ -110,20 +111,26 @@ export function localizeLessonCost(value: string, t: (key: string) => string) {
   return cost.unit === 'legacy' ? value : `${cost.amount} € ${t(`sched.cost.${cost.unit}`)}`;
 }
 
+export type ScheduleDayTimes = Record<string, string | string[]>;
+
 export type ScheduleTiming = {
   day: string;
   time: string;
-  dayTimes?: Record<string, string>;
+  dayTimes?: ScheduleDayTimes;
 };
+
+export function scheduleTimesForDay(timing: ScheduleTiming, day: string) {
+  const value = timing.dayTimes?.[day] ?? timing.time;
+  return Array.isArray(value) ? value : [value];
+}
 
 export function expandScheduleDays<Row extends ScheduleTiming>(rows: Row[]) {
   return rows.flatMap(({ dayTimes, ...row }) => {
     const days = scheduleDays(row.day);
-    return (days.length ? days : ['']).map((day) => ({
-      ...row,
-      day,
-      time: day === ANY_DAY ? '' : formatScheduleTime(dayTimes?.[day] ?? row.time),
-    }));
+    return (days.length ? days : ['']).flatMap((day) => {
+      const times = day === ANY_DAY ? [''] : scheduleTimesForDay({ ...row, dayTimes }, day);
+      return times.map((time) => ({ ...row, day, time: formatScheduleTime(time) }));
+    });
   });
 }
 
@@ -133,10 +140,12 @@ export function combineScheduleDays<Row extends ScheduleTiming>(rows: Row[]) {
   for (const { day, time, ...fields } of expandScheduleDays(rows)) {
     const key = JSON.stringify(fields);
     const group = combined.get(key) ?? [];
-    const matching = day && day !== ANY_DAY && group.find((entry) => entry.day && entry.day !== ANY_DAY && entry.dayTimes?.[day] === undefined);
+    const matching = day && day !== ANY_DAY && group.find((entry) => entry.day && entry.day !== ANY_DAY);
     if (matching) {
-      matching.day += `,${day}`;
-      matching.dayTimes = { ...matching.dayTimes, [day]: time };
+      const existing = matching.dayTimes?.[day];
+      if (existing === undefined) matching.day = [matching.day, day].join(',');
+      const times = existing === undefined ? [time] : [...scheduleTimesForDay(matching, day), time];
+      matching.dayTimes = { ...matching.dayTimes, [day]: times };
     } else {
       group.push({ ...fields, day, time: day ? '' : time, dayTimes: day ? { [day]: time } : undefined } as Row & ScheduleTiming);
     }
