@@ -65,6 +65,7 @@ async function submitSchoolApplication(form: ListingFormValues, token: string, b
     school_manager: form.school_manager.trim(),
     accessibility: form.accessibility_info.trim(),
     privacy_acknowledged: 'yes',
+    offers_free_trial: form.offers_free_trial ? 'yes' : 'no',
     branch_details: branch ? JSON.stringify(branch) : '',
     weekly_schedule: JSON.stringify(expandScheduleDays(form.schedule)
       .filter((row) => row.lesson.trim())

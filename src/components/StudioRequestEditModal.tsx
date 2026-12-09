@@ -32,6 +32,7 @@ export function StudioRequestEditModal({ request, onClose, onSaved }: Props) {
     photo_url_1: schoolApplicationPhotoUrl(request.photo_url_1) ?? '',
     photo_url_2: schoolApplicationPhotoUrl(request.photo_url_2) ?? '',
     school_manager: request.school_manager ?? '',
+    offers_free_trial: request.offers_free_trial ?? true,
     disability_access: request.disability_access ?? false,
     accessibility_info: request.accessibility_info ?? '',
     schedule: combineScheduleDays(requestScheduleRows(request)).map((r) => ({
@@ -75,6 +76,7 @@ export function StudioRequestEditModal({ request, onClose, onSaved }: Props) {
         photo_url_1: form.photo_url_1 || null,
         photo_url_2: form.photo_url_2 || null,
         school_manager: form.school_manager.trim() || null,
+        offers_free_trial: form.offers_free_trial,
         disability_access: form.disability_access,
         accessibility_info: form.accessibility_info.trim() || null,
         weekly_schedule:

@@ -61,6 +61,7 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
           photo_url_1: safeHttps(form.photo_url_1),
           photo_url_2: safeHttps(form.photo_url_2),
           school_manager: form.school_manager.trim() || null,
+          offers_free_trial: form.offers_free_trial,
           disability_access: form.disability_access,
           accessibility_info: form.accessibility_info.trim() || null,
           weekly_schedule:

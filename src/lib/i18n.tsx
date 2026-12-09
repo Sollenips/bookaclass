@@ -361,6 +361,7 @@ const dict: Dict = {
   'adminWaitlist.emailSent': { en: 'Sent', el: 'Στάλθηκαν' },
   'adminWaitlist.emailPending': { en: 'Sending…', el: 'Αποστολή…' },
   'adminWaitlist.emailFailed': { en: 'Failed', el: 'Απέτυχαν' },
+  'lf.offersFreeTrial': { en: 'Do you offer a free trial class?', el: 'Προσφέρετε δωρεάν δοκιμαστικό μάθημα;' },
   'req.trialBtn': { en: 'Book a free trial', el: 'Κλείσε δωρεάν δοκιμαστικό' },
   'req.enrollBtn': { en: 'Enroll', el: 'Κάνε εγγραφή' },
   'req.kind': { en: 'Request type', el: 'Τύπος αιτήματος' },

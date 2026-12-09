@@ -40,6 +40,7 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
         photo_url_1: store.photo_url_1 ?? '',
         photo_url_2: store.photo_url_2 ?? '',
         school_manager: store.school_manager ?? '',
+        offers_free_trial: store.offers_free_trial ?? true,
         disability_access: store.disability_access ?? false,
         accessibility_info: store.accessibility_info ?? '',
       }
@@ -268,6 +269,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       photo_url_1: form.photo_url_1 || null,
       photo_url_2: form.photo_url_2 || null,
       school_manager: form.school_manager.trim() || null,
+      offers_free_trial: form.offers_free_trial,
       disability_access: form.disability_access,
       accessibility_info: form.accessibility_info.trim() || null,
       rate_info: rateInfo.trim() || null,

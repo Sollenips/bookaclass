@@ -73,7 +73,7 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
           >
             {t(full ? 'card.waitlistAction' : 'card.bookAction')}
           </button>
-          {!full && (
+          {!full && school.offers_free_trial !== false && (
             <button type="button" onClick={onTrial} disabled={busy}
               className="w-full rounded-xl border border-teal-600 px-4 py-2.5 text-sm font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-60">
               {t('req.trialBtn')}

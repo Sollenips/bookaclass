@@ -168,6 +168,7 @@ export type ListingFormValues = {
   photo_url_1: string;
   photo_url_2: string;
   school_manager: string;
+  offers_free_trial: boolean;
   disability_access: boolean;
   accessibility_info: string;
   schedule: ScheduleRow[];
@@ -193,6 +194,7 @@ export function emptyListingValues(): ListingFormValues {
     photo_url_1: '',
     photo_url_2: '',
     school_manager: '',
+    offers_free_trial: true,
     disability_access: false,
     accessibility_info: '',
     schedule: [emptyScheduleRow()],

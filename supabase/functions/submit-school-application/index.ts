@@ -197,6 +197,7 @@ Deno.serve(async (req) => {
       description,
       accessibility_info: accessibility,
       disability_access: value("wheelchair_access") === "yes",
+      ...(value("offers_free_trial") === "no" ? { offers_free_trial: false } : {}),
       weekly_schedule: JSON.stringify(schedule),
       ...(branchDetails ? { branch_details: branchDetails } : {}),
       privacy_acknowledged_at: new Date().toISOString(),

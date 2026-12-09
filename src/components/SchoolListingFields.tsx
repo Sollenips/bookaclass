@@ -127,6 +127,15 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         />
       </div>
 
+      <label className="block">
+        <span className={studioLabelCls}>{t('lf.offersFreeTrial')}</span>
+        <select className={studioInputCls} value={values.offers_free_trial ? 'yes' : 'no'}
+          onChange={(event) => onChange({ ...values, offers_free_trial: event.target.value === 'yes' })}>
+          <option value="yes">{t('admin.req.yes')}</option>
+          <option value="no">{t('admin.req.no')}</option>
+        </select>
+      </label>
+
       {showContact && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>

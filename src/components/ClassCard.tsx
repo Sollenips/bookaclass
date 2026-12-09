@@ -116,13 +116,15 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={() => onTrial(cls)}
-                className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 active:scale-[0.98] transition-all"
-              >
-                {t('req.trialBtn')}
-              </button>
+              {cls.store?.offers_free_trial !== false && (
+                <button
+                  type="button"
+                  onClick={() => onTrial(cls)}
+                  className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 active:scale-[0.98] transition-all"
+                >
+                  {t('req.trialBtn')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onEnroll(cls)}

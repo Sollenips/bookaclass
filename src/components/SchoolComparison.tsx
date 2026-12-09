@@ -75,7 +75,7 @@ export function LessonComparison({ lessons, onRemove, onSelectClass }: {
                     )}</dd></div>
                   </dl>
                   <MonthlyPackageDisclosure packages={lesson.monthly_packages} />
-                  <p className="my-2 text-xs font-medium text-teal-800">{t(isClassFull(lesson) ? 'compare.trialUnavailable' : 'req.trialBtn')}</p>
+                  <p className="my-2 text-xs font-medium text-teal-800">{t(lesson.store?.offers_free_trial === false || isClassFull(lesson) ? 'compare.trialUnavailable' : 'req.trialBtn')}</p>
                   <button type="button" onClick={() => { dialog.current?.close(); onSelectClass(lesson); }}
                     className="text-sm font-semibold text-teal-800 underline underline-offset-2">{t('compare.viewClass')}</button>
                 </section>

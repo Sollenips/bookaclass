@@ -174,12 +174,14 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
                 </button>
               ) : (
                 <>
-                  <button
-                    onClick={() => onTrial(cls)}
-                    className="w-full py-3.5 rounded-xl bg-teal-600 text-white font-semibold text-base hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm"
-                  >
-                    {t('req.trialBtn')}
-                  </button>
+                  {cls.store?.offers_free_trial !== false && (
+                    <button
+                      onClick={() => onTrial(cls)}
+                      className="w-full py-3.5 rounded-xl bg-teal-600 text-white font-semibold text-base hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm"
+                    >
+                      {t('req.trialBtn')}
+                    </button>
+                  )}
                   <button
                     onClick={() => onEnroll(cls)}
                     className="w-full py-3.5 rounded-xl border-2 border-teal-600 text-teal-700 font-semibold text-base hover:bg-teal-50 active:scale-[0.98] transition-all"

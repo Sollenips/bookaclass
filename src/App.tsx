@@ -375,6 +375,7 @@ function AppContent() {
   };
 
   const handleStartRequest = (cls: ClassItem, kind: RequestKind) => {
+    if (kind === 'trial' && cls.store?.offers_free_trial === false) return;
     setSelectedClass(cls);
     setRequestKind(kind);
     goTo('request');
