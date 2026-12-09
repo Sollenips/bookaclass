@@ -224,6 +224,8 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
         return;
       }
       geo = { latitude, longitude, geocoded_at: new Date().toISOString() };
+    } else if (form.latitude != null && form.longitude != null) {
+      geo = { latitude: form.latitude, longitude: form.longitude, geocoded_at: new Date().toISOString() };
     } else if (addressChanged || !store?.geocoded_at) {
       const point = await geocodeAddress(address, form.area);
       if (point) {

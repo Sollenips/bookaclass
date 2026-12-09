@@ -53,6 +53,8 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
           category,
           area: form.area,
           address,
+          latitude: form.latitude,
+          longitude: form.longitude,
           phone: form.phone.trim(),
           email: form.email.trim().toLowerCase(),
           image_url: cover,

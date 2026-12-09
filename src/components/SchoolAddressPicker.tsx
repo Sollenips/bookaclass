@@ -93,9 +93,9 @@ export function SchoolAddressPicker({
       try {
         const params = new URLSearchParams({
           q: query,
-          countrycode: 'GR',
+          bbox: '23.35,37.70,24.10,38.25',
           limit: '6',
-          lang: lang === 'el' ? 'default' : 'en',
+          lang: lang,
           lat: String(center[0]),
           lon: String(center[1]),
           zoom: '13',
