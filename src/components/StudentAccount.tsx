@@ -132,20 +132,26 @@ function AccountDetails({ name, email }: Pick<Props, 'name' | 'email'>) {
           <dd className="break-words font-semibold">{email || '—'}</dd>
         </div>
       </dl>
-      <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4" disabled={savingAvatar}>
-        <legend className="px-1 text-sm font-semibold">{t('student.avatar')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {PROFILE_AVATARS.map(({ id, label, Icon }) => (
-            <button key={id} type="button" aria-label={t(label)} title={t(label)}
-              aria-pressed={currentAvatar.id === id} onClick={() => void saveAvatar(id)}
-              className={`grid h-11 w-11 place-items-center rounded-full border ${currentAvatar.id === id ? 'border-teal-700 bg-teal-700 text-white' : 'border-stone-200 bg-white text-teal-800 hover:bg-teal-50'}`}>
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        {avatarFeedback === 'saved' && <p role="status" className="text-sm text-teal-800">{t('student.avatarSaved')}</p>}
-        {avatarFeedback === 'error' && <p role="alert" className="text-sm text-rose-700">{t('student.avatarError')}</p>}
-      </fieldset>
+      <details className="group rounded-xl border border-teal-100 bg-teal-50/40">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
+          <currentAvatar.Icon className="h-4 w-4" aria-hidden="true" />
+          {t('student.avatar')}
+          <ChevronDown className="ml-auto h-4 w-4 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <fieldset aria-label={t('student.avatar')} className="space-y-3 px-4 pb-4 pt-1" disabled={savingAvatar}>
+          <div className="flex flex-wrap gap-2">
+            {PROFILE_AVATARS.map(({ id, label, Icon }) => (
+              <button key={id} type="button" aria-label={t(label)} title={t(label)}
+                aria-pressed={currentAvatar.id === id} onClick={() => void saveAvatar(id)}
+                className={`grid h-11 w-11 place-items-center rounded-full border ${currentAvatar.id === id ? 'border-teal-700 bg-teal-700 text-white' : 'border-stone-200 bg-white text-teal-800 hover:bg-teal-50'}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {avatarFeedback === 'saved' && <p role="status" className="text-sm text-teal-800">{t('student.avatarSaved')}</p>}
+          {avatarFeedback === 'error' && <p role="alert" className="text-sm text-rose-700">{t('student.avatarError')}</p>}
+        </fieldset>
+      </details>
       <details className="group rounded-xl border border-teal-100 bg-teal-50/40">
         <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
           <LockKeyhole className="h-4 w-4" aria-hidden="true" />
