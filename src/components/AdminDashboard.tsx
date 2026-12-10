@@ -1,3 +1,4 @@
+import './MemberAuthBackground.css';
 import { isUnlimitedCapacity } from '@/lib/availability';
 import { parseCapacity, parsePrice } from '@/lib/schoolPublish';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
@@ -261,7 +262,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-stone-50">
+    <div className="member-account-background min-h-[calc(100vh-4rem)]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header row */}
         <div className="flex items-center justify-between mb-2">
