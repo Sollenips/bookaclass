@@ -2,7 +2,7 @@ import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
-import { CalendarCheck, Gift, Heart, Search, UserRound } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Gift, Heart, LockKeyhole, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
@@ -146,41 +146,47 @@ function AccountDetails({ name, email }: Pick<Props, 'name' | 'email'>) {
         {avatarFeedback === 'saved' && <p role="status" className="text-sm text-teal-800">{t('student.avatarSaved')}</p>}
         {avatarFeedback === 'error' && <p role="alert" className="text-sm text-rose-700">{t('student.avatarError')}</p>}
       </fieldset>
-      <form onSubmit={savePassword} className="space-y-4 border-t border-stone-200 pt-4">
-        <h3 className="font-bold">{t('student.changePassword')}</h3>
-        <label className="block text-sm font-medium">
-          {t('student.newPassword')}
-          <input className={inputClass} type="password" autoComplete="new-password"
-            value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy}
-            aria-describedby="member-password-rules member-password-strength" minLength={MIN_PASSWORD_LENGTH} required />
-        </label>
-        <p id="member-password-rules" className="text-xs text-stone-600">{t('auth.password.rules')}</p>
-        <p id="member-password-strength" role="status" className={strong ? 'text-xs text-teal-700' : 'text-xs text-rose-700'}>
-          {password && t(strong ? 'auth.password.strong' : 'auth.password.weak')}
-        </p>
-        <label className="block text-sm font-medium">
-          {t('student.confirmPassword')}
-          <input className={inputClass} type="password" autoComplete="new-password"
-            value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} disabled={busy}
-            minLength={MIN_PASSWORD_LENGTH} aria-invalid={mismatch} required />
-        </label>
-        {mismatch && <p role="status" className="text-sm text-rose-700">{t('auth.errorMismatch')}</p>}
-        {needsNonce && (
-          <>
-            <p role="status" className="text-sm text-teal-800">{t('student.securityCodeSent')}</p>
-            <label className="block text-sm font-medium">
-              {t('student.securityCode')}
-              <input className={inputClass} autoComplete="one-time-code" inputMode="numeric"
-                value={nonce} onChange={(event) => setNonce(event.target.value)} disabled={busy} required />
-            </label>
-          </>
-        )}
-        {feedback === 'error' && <p role="alert" className="text-sm text-rose-700">{t('student.passwordError')}</p>}
-        {feedback === 'saved' && <p role="status" className="text-sm text-teal-800">{t('student.passwordSaved')}</p>}
-        <button type="submit" disabled={!canSave || busy} className="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">
-          {t('student.savePassword')}
-        </button>
-      </form>
+      <details className="group rounded-xl border border-teal-100 bg-teal-50/40">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
+          <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+          {t('student.changePassword')}
+          <ChevronDown className="ml-auto h-4 w-4 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <form onSubmit={savePassword} className="max-w-md space-y-3 px-4 pb-4 pt-1">
+          <label className="block text-sm font-medium">
+            {t('student.newPassword')}
+            <input className={inputClass} type="password" autoComplete="new-password"
+              value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy}
+              aria-describedby="member-password-rules member-password-strength" minLength={MIN_PASSWORD_LENGTH} required />
+          </label>
+          <p id="member-password-rules" className="text-xs text-stone-600">{t('auth.password.rules')}</p>
+          <p id="member-password-strength" role="status" className={strong ? 'text-xs text-teal-700' : 'text-xs text-rose-700'}>
+            {password && t(strong ? 'auth.password.strong' : 'auth.password.weak')}
+          </p>
+          <label className="block text-sm font-medium">
+            {t('student.confirmPassword')}
+            <input className={inputClass} type="password" autoComplete="new-password"
+              value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} disabled={busy}
+              minLength={MIN_PASSWORD_LENGTH} aria-invalid={mismatch} required />
+          </label>
+          {mismatch && <p role="status" className="text-sm text-rose-700">{t('auth.errorMismatch')}</p>}
+          {needsNonce && (
+            <>
+              <p role="status" className="text-sm text-teal-800">{t('student.securityCodeSent')}</p>
+              <label className="block text-sm font-medium">
+                {t('student.securityCode')}
+                <input className={inputClass} autoComplete="one-time-code" inputMode="numeric"
+                  value={nonce} onChange={(event) => setNonce(event.target.value)} disabled={busy} required />
+              </label>
+            </>
+          )}
+          {feedback === 'error' && <p role="alert" className="text-sm text-rose-700">{t('student.passwordError')}</p>}
+          {feedback === 'saved' && <p role="status" className="text-sm text-teal-800">{t('student.passwordSaved')}</p>}
+          <button type="submit" disabled={!canSave || busy} className="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">
+            {t('student.savePassword')}
+          </button>
+        </form>
+      </details>
     </>
   );
 }

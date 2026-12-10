@@ -75,7 +75,7 @@ export function Hero({
   ];
 
   const selectClass =
-    'w-full appearance-none px-2.5 sm:px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium text-stone-800 outline-none transition-all hover:border-teal-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 cursor-pointer';
+    'w-full appearance-none px-2.5 sm:px-4 py-3 rounded-xl bg-stone-50 border border-teal-200 text-sm font-medium text-stone-800 outline-none transition-all hover:border-teal-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 cursor-pointer';
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-500">
@@ -128,10 +128,10 @@ export function Hero({
                   onChange={(event) => onSearch(event.target.value)}
                   aria-label={t('hero.searchAction')}
                   placeholder={t('hero.searchPlaceholder')}
-                  className="w-full rounded-2xl border border-stone-200 bg-white py-3.5 pl-10 pr-2 text-base text-stone-800 outline-none placeholder:text-stone-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:pr-4"
+                  className="w-full rounded-2xl border border-teal-200 bg-white py-3.5 pl-10 pr-2 text-base text-stone-800 outline-none placeholder:text-stone-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:pr-4"
                 />
               </div>
-              <button type="submit" className="shrink-0 rounded-xl bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:px-4">
+              <button type="submit" className="shrink-0 rounded-xl border border-teal-200 bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:px-4">
                 {t('hero.searchAction')}
               </button>
             </form>
