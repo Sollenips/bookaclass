@@ -16,7 +16,7 @@ import { AdminWaitlistTab } from '@/components/AdminWaitlistTab';
 import { AdminRequestsTab } from '@/components/AdminRequestsTab';
 import { AdminBookingRequestsTab } from '@/components/AdminBookingRequestsTab';
 import { groupSchools, combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
-import { studioClassIds } from '@/lib/studioClassApproval';
+import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
 
 type Props = {
@@ -37,6 +37,17 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const manualPendingClasses = classes.filter((cls) => !cls.published_at && !studioIds.has(cls.id));
   const pendingSchoolGroups = schoolGroups.filter((group) => group.stores.some((store) => !store.published_at));
   const publishedSchoolGroups = schoolGroups.filter((group) => group.stores.some((store) => store.published_at));
+  const pendingStudioLessons = publishedSchoolGroups.flatMap((group) => {
+    const saved = classes.filter((cls) => !cls.published_at && studioIds.has(cls.id)
+      && group.stores.some((store) => store.id === cls.store_id && store.published_at));
+    const drafts = studioScheduleDrafts(group, classes).filter((draft) => draft.store.published_at);
+    const lessons = [...saved, ...drafts];
+    return lessons.length ? [{ group, lessons }] : [];
+  });
+  const pendingStudioCount = new Set([
+    ...pendingSchoolGroups.map((group) => group.school.id),
+    ...pendingStudioLessons.map(({ group }) => group.school.id),
+  ]).size;
   const publishedStoreIds = new Set(stores.filter((store) => store.published_at).map((store) => store.id));
   const [approvingClassId, setApprovingClassId] = useState<string | null>(null);
   const [requests, setRequests] = useState<PreRegistration[]>([]);
@@ -129,6 +140,21 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     }
     setClasses((prev) => prev.filter((c) => c.id !== cls.id));
     showFlash(t('admin.deleted'));
+  };
+
+  const approveStudioLesson = async (item: Parameters<typeof publishStudioClass>[0]) => {
+    if (approvingClassId) return;
+    setApprovingClassId('id' in item ? item.id : item.key);
+    try {
+      const { data, error } = await publishStudioClass(item);
+      if (error || !data?.length) throw error ?? new Error(t('admin.errorSave'));
+      await fetchData();
+      onPublicationChanged();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : t('admin.errorSave'));
+    } finally {
+      setApprovingClassId(null);
+    }
   };
 
   const handleApproveStore = async (group: SchoolGroup, inviteOwner = false) => {
@@ -290,7 +316,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         <div className="mb-6 flex flex-wrap gap-2">
           {([
             ['classes', t('admin.classes'), manualPendingClasses.length],
-            ['studios', t('admin.studios'), pendingSchoolGroups.length],
+            ['studios', t('admin.studios'), pendingStudioCount],
             ['requests', t('admin.requests'), requests.length],
             ['teachers', t('admin.teachers')],
             ['trials', t('admin.trials'), bookings.filter(b => b.kind === 'trial' && b.status === 'pending').length],
@@ -337,6 +363,9 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         ) : tab === 'studios' ? (
           <StudiosTab
             groups={pendingSchoolGroups}
+            pendingLessons={pendingStudioLessons}
+            approvingLessonKey={approvingClassId}
+            onApproveLesson={approveStudioLesson}
             publishedGroups={publishedSchoolGroups}
             canLocate={stores.some((store) => !store.geocoded_at)}
             classes={classes}
@@ -546,6 +575,9 @@ function ClassApproval({ schoolPublished, busy, disabled, onApprove }: {
 function StudiosTab({
   groups,
   publishedGroups,
+  pendingLessons,
+  approvingLessonKey,
+  onApproveLesson,
   canLocate,
   classes,
   onAdd,
@@ -560,6 +592,9 @@ function StudiosTab({
 }: {
   groups: SchoolGroup[];
   publishedGroups: SchoolGroup[];
+  pendingLessons: { group: SchoolGroup; lessons: Parameters<typeof publishStudioClass>[0][] }[];
+  approvingLessonKey: string | null;
+  onApproveLesson: (lesson: Parameters<typeof publishStudioClass>[0]) => void;
   canLocate: boolean;
   classes: ClassItem[];
   onAdd: () => void;
@@ -609,7 +644,7 @@ function StudiosTab({
       </div>
 
       <h2 className="mb-3 text-base font-semibold text-stone-900">{t('admin.studiosAwaitingApproval')}</h2>
-      {groups.length === 0 ? (
+      {groups.length === 0 && pendingLessons.length === 0 ? (
         <div className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-500">
           <p className="text-sm">{t('admin.noPendingStudios')}</p>
         </div>
@@ -692,6 +727,39 @@ function StudiosTab({
             );
           })}
         </div>
+      )}
+      {pendingLessons.length > 0 && (
+        <ul className="mt-3 space-y-3">
+          {pendingLessons.map(({ group, lessons }) => (
+            <li key={group.school.id} className="rounded-xl border border-teal-100 bg-white p-4">
+              <h3 className="text-sm font-bold">{group.school.name}</h3>
+              <p className="mt-1 text-xs text-stone-600">
+                {lang === 'el' ? 'Μαθήματα προς έγκριση' : 'Classes awaiting approval'}
+              </p>
+              <ul className="mt-2 divide-y divide-stone-100">
+                {lessons.map((lesson) => {
+                  const key = 'id' in lesson ? lesson.id : lesson.key;
+                  const details = 'id' in lesson ? lesson : lesson.lesson;
+                  return (
+                    <li key={key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                      <div>
+                        <p className="font-medium">{details.title}</p>
+                        <p className="text-xs text-stone-600">{details.weekly_schedule}</p>
+                      </div>
+                      <button type="button" disabled={approvingLessonKey !== null}
+                        onClick={() => onApproveLesson(lesson)}
+                        aria-label={t('admin.approveStudio') + ' ' + details.title}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-60">
+                        {approvingLessonKey === key ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                        {t('admin.approveStudio')}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
       )}
       <section className="mt-8">
         <h2 className="mb-3 text-base font-semibold text-stone-900">
