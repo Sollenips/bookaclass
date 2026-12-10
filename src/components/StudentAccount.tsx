@@ -2,7 +2,7 @@ import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
-import { CalendarCheck, ChevronDown, Gift, Heart, LockKeyhole, Search, UserRound } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Heart, LockKeyhole, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
@@ -247,7 +247,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
             <div className="flex flex-wrap items-start gap-3 sm:ml-auto sm:justify-end">
               <div className="inline-flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-100/60 py-2 pl-2 pr-3 text-teal-900">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-100 text-teal-700">
-                  <Gift className="h-4 w-4" aria-hidden="true" />
+                  <span className="member-perk-gift inline-block text-lg leading-none" aria-hidden="true">🎁</span>
                 </span>
                 <div>
                   <p className="text-sm font-semibold">{t('student.memberPerk')}</p>

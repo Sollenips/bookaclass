@@ -37,3 +37,16 @@
     radial-gradient(circle clamp(6rem, 16vw, 16rem) at 95% 100%, transparent 98.7%, rgb(255 255 255 / 70%) 99.3%, transparent 100%),
     linear-gradient(130deg, #edf9f3, #daefe7);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .member-perk-gift {
+    animation: member-perk-wiggle 650ms ease-in-out 250ms 2;
+    transform-origin: center bottom;
+  }
+
+  @keyframes member-perk-wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: translateY(-2px) rotate(-12deg); }
+    75% { transform: translateY(-2px) rotate(12deg); }
+  }
+}

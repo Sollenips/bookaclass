@@ -27,7 +27,7 @@ type Props = {
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
-  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members'>('classes');
+  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners'>('classes');
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
@@ -297,6 +297,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             ['enrollments', t('admin.enrollments'), bookings.filter(b => b.kind === 'enrollment' && b.status === 'pending').length],
             ['waitlist', t('admin.waitlist')],
             ['members', lang === 'el' ? 'Μέλη' : 'Members'],
+            ['owners', lang === 'el' ? 'Ιδιοκτήτες σχολών' : 'School owners'],
           ] as const).map(([key, label, count]) => (
             <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}
               className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
@@ -356,6 +357,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           }} onFlash={showFlash} />
         ) : tab === 'teachers' ? (
           <AdminTeachersTab />
+        ) : tab === 'owners' ? (
+          <AdminSchoolOwnersTab schools={publishedSchoolGroups} storesError={storesError} onRetry={fetchData} />
         ) : tab === 'members' ? (
           <AdminMembersTab />
         ) : tab === 'waitlist' ? (
@@ -730,6 +733,98 @@ function StudiosTab({
         )}
       </section>
     </div>
+  );
+}
+
+type SchoolOwnerAccess = {
+  store_id: string;
+  email: string | null;
+  status: 'linked' | 'pending' | 'unconfirmed' | 'reserved';
+};
+
+function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
+  schools: SchoolGroup[];
+  storesError: boolean;
+  onRetry: () => void;
+}) {
+  const { lang, tArea } = useI18n();
+  const el = lang === 'el';
+  const [rows, setRows] = useState<SchoolOwnerAccess[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const { data, error } = await supabase.rpc('admin_list_school_owner_access');
+        if (error || !Array.isArray(data)) throw error ?? new Error('Invalid owner access list');
+        if (active) setRows(data);
+      } catch {
+        if (active) setFailed(true);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [attempt]);
+
+  const labels = {
+    linked: el ? 'Λογαριασμός συνδεδεμένος' : 'Account linked',
+    pending: el ? 'Πρόσκληση σε εκκρεμότητα' : 'Invitation pending',
+    unconfirmed: el ? 'Εκκρεμεί επιβεβαίωση email' : 'Email confirmation pending',
+    reserved: el ? 'Καταχωρισμένο email' : 'Email registered',
+  };
+  const ordered = [...schools].sort((a, b) => a.school.name.localeCompare(b.school.name, lang));
+  return (
+    <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
+      <h2 className="mb-3 text-base font-semibold">{el ? 'Ιδιοκτήτες σχολών' : 'School owners'}</h2>
+      {failed || storesError ? (
+        <div role="alert" className="text-sm text-rose-700">
+          <p>{el ? 'Δεν φορτώθηκε η πρόσβαση των ιδιοκτητών.' : 'Could not load school owner access.'}</p>
+          <button type="button" className="mt-2 font-semibold underline" onClick={() => {
+            if (storesError) onRetry();
+            else { setFailed(false); setAttempt((previous) => previous + 1); }
+          }}>
+            {el ? 'Δοκίμασε ξανά' : 'Try again'}
+          </button>
+        </div>
+      ) : rows === null ? (
+        <p role="status" className="text-sm text-stone-600">{el ? 'Φόρτωση…' : 'Loading…'}</p>
+      ) : ordered.length === 0 ? (
+        <p className="text-sm text-stone-600">{el ? 'Δεν υπάρχουν δημοσιευμένες σχολές.' : 'There are no published schools.'}</p>
+      ) : (
+        <ul className="divide-y divide-stone-200">
+          {ordered.map((group) => {
+            const access = new Map<string, SchoolOwnerAccess>();
+            for (const row of rows) {
+              if (group.storeIds.has(row.store_id)) access.set(JSON.stringify([row.email, row.status]), row);
+            }
+            return (
+              <li key={group.school.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <div>
+                  <h3 className="font-semibold">{group.school.name}</h3>
+                  <p className="text-xs text-stone-600">{tArea(group.school.area)}</p>
+                </div>
+                {access.size ? (
+                  <ul className="min-w-0 space-y-2">
+                    {[...access].map(([key, row]) => (
+                      <li key={key} className="flex flex-wrap items-center gap-2">
+                        {row.email && <span className="break-all text-stone-700">{row.email}</span>}
+                        <span className={row.status === 'linked' ? 'rounded-full bg-teal-50 px-2 py-1 text-xs text-teal-800' : 'rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800'}>
+                          {labels[row.status]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <span className="self-start rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
+                  {el ? 'Χωρίς λογαριασμό' : 'No account'}
+                </span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
