@@ -146,7 +146,7 @@ function AppContent() {
   }, [todayOnly]);
   const [filterArea, setFilterArea] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
-  const [resultCategory, setResultCategory] = useState<{ area: string; category: string } | null>(null);
+  const [resultCategory, setResultCategory] = useState<{ searchKey: string; category: string } | null>(null);
   const [selectedClassGroup, setSelectedClassGroup] = useState<ClassGroup | null>(null);
   const [filterAge, setFilterAge] = useState('all');
   const [filterSchool, setFilterSchool] = useState<string | null>(null);
@@ -260,10 +260,11 @@ function AppContent() {
     });
   }, [classes, search, selectedSchool, selectedClassGroup, filterArea, filterCategory, filterAge, todayOnly, todayWeekday, tCat, tArea]);
 
-  const showAreaCategoryTabs = layout === 'list' && filterArea !== 'all'
-    && filterCategory === 'all' && !selectedSchool;
+  const resultSearchKey = JSON.stringify([normalizeSearch(search), filterArea, filterCategory, filterAge, todayOnly]);
+  const showResultCategoryCards = layout === 'list' && !selectedSchool
+    && (browseMode === 'classes' || showSearchResults);
   const classesByCategory = new Map<string, ClassItem[]>();
-  if (showAreaCategoryTabs) {
+  if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
       const category = /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
@@ -276,10 +277,10 @@ function AppContent() {
       classesByCategory.set(category, group);
     }
   }
-  const areaCategories = [...classesByCategory.keys()].sort((a, b) => tCat(a).localeCompare(tCat(b), lang));
-  const activeCategory = resultCategory?.area === filterArea && classesByCategory.has(resultCategory.category)
+  const resultCategories = [...classesByCategory.keys()].sort((a, b) => tCat(a).localeCompare(tCat(b), lang));
+  const activeCategory = resultCategory?.searchKey === resultSearchKey && classesByCategory.has(resultCategory.category)
     ? resultCategory.category : null;
-  const visibleListClasses = activeCategory ? classesByCategory.get(activeCategory) ?? [] : areaCategories.length ? [] : filteredClasses;
+  const visibleListClasses = activeCategory ? classesByCategory.get(activeCategory) ?? [] : resultCategories.length ? [] : filteredClasses;
 
   const filteredScheduledClasses = filteredClasses.flatMap((cls) => {
     if (!cls.schedule_key || !cls.store) return [];
@@ -820,14 +821,14 @@ function AppContent() {
               </div>
             ) : (
               <>
-                {areaCategories.length > 0 && (
+                {resultCategories.length > 0 && (
                   <nav aria-label={lang === 'el' ? 'Κατηγορίες μαθημάτων' : 'Class categories'}
                     className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-4">
-                    {areaCategories.map((category) => {
+                    {resultCategories.map((category) => {
                       const Icon = lessonCategoryIcons[category] ?? Shapes;
                       return (
                         <button key={category} type="button" aria-pressed={category === activeCategory}
-                          onClick={() => setResultCategory({ area: filterArea, category })}
+                          onClick={() => setResultCategory({ searchKey: resultSearchKey, category })}
                           className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-teal-100 bg-white p-3 text-center text-sm font-bold text-teal-950 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 sm:min-h-36 sm:p-5 sm:text-base">
                           <span className={'grid h-12 w-12 place-items-center rounded-xl sm:h-14 sm:w-14 ' + (CATEGORY_COLORS[category] ?? 'bg-teal-50 text-teal-800')}>
                             <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
