@@ -567,6 +567,15 @@ function StudiosTab({
   tCat: (cat: string) => string;
 }) {
   const { t, tArea, lang } = useI18n();
+  const areas = new Map<string, SchoolGroup[]>();
+  for (const group of publishedGroups) {
+    const area = tArea(group.school.area.trim()) || (lang === 'el' ? 'Χωρίς περιοχή' : 'No area');
+    const schools = areas.get(area) ?? [];
+    schools.push(group);
+    areas.set(area, schools);
+  }
+  const alphabetical = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+  const sortedAreas = [...areas].sort(([first], [second]) => alphabetical.compare(first, second));
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -687,24 +696,34 @@ function StudiosTab({
             {t('admin.noPublishedSchools')}
           </p>
         ) : (
-          <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-            {publishedGroups.map((group) => (
-              <li key={group.school.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <div>
-                  <p className="text-sm font-semibold text-stone-900">{group.school.name}</p>
-                  <p className="mt-0.5 text-xs text-stone-500">
-                    {[tArea(group.school.area), group.school.address].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                <button type="button" onClick={() => onEdit(group)}
-                  aria-label={`${t('admin.editSchool')}: ${group.school.name}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('admin.edit')}
-                </button>
-              </li>
+          <div className="space-y-2">
+            {sortedAreas.map(([area, schools]) => (
+              <details key={area} className="overflow-hidden rounded-xl border border-teal-100 bg-white">
+                <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-inset focus-visible:outline-teal-700">
+                  <span className="ml-1">{area}</span>
+                  <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs">{schools.length}</span>
+                </summary>
+                <ul className="divide-y divide-stone-200 border-t border-teal-100">
+                  {schools.sort((first, second) => alphabetical.compare(first.school.name, second.school.name)).map((group) => (
+                    <li key={group.school.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-stone-900">{group.school.name}</p>
+                        <p className="mt-0.5 text-xs text-stone-500">
+                          {group.school.address}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => onEdit(group)}
+                        aria-label={`${t('admin.editSchool')}: ${group.school.name}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('admin.edit')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ))}
-          </ul>
+          </div>
         )}
       </section>
     </div>
