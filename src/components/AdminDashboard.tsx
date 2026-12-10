@@ -828,44 +828,96 @@ function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   );
 }
 
+type AdminMember = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  created_at: string;
+  email_confirmed: boolean;
+  request_count: number;
+};
+
 function AdminMembersTab() {
   const { lang } = useI18n();
   const el = lang === 'el';
-  const [result, setResult] = useState<{ count: number | null; failed: boolean }>({ count: null, failed: false });
+  const [result, setResult] = useState<{ members: AdminMember[] | null; failed: boolean }>({ members: null, failed: false });
   const [attempt, setAttempt] = useState(0);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     let active = true;
     async function load() {
       try {
-        const { data, error } = await supabase.rpc('admin_member_count');
-        if (error || typeof data !== 'number') throw error ?? new Error('Invalid member count');
-        if (active) setResult({ count: data, failed: false });
+        const { data, error } = await supabase.rpc('admin_list_members');
+        if (error || !Array.isArray(data)) throw error ?? new Error('Invalid member list');
+        if (active) setResult({ members: data, failed: false });
       } catch {
-        if (active) setResult({ count: null, failed: true });
+        if (active) setResult({ members: null, failed: true });
       }
     }
     void load();
     return () => { active = false; };
   }, [attempt]);
 
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(lang);
+  const query = normalize(search.trim());
+  const members = result.members?.filter((member) => !query ||
+    [member.full_name, member.email].some((value) => value && normalize(value).includes(query)));
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'Europe/Athens' });
+
   return (
-    <section className="max-w-sm rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-teal-900">{el ? 'Εγγεγραμμένα μέλη' : 'Registered members'}</h2>
       {result.failed ? (
         <div role="alert" className="mt-2 text-sm text-rose-700">
-          <p>{el ? 'Δεν φορτώθηκε το σύνολο των μελών.' : 'Could not load the member count.'}</p>
+          <p>{el ? 'Δεν φορτώθηκε η λίστα μελών.' : 'Could not load the member list.'}</p>
           <button type="button" className="mt-2 font-semibold underline" onClick={() => {
-            setResult({ count: null, failed: false });
+            setResult({ members: null, failed: false });
             setAttempt((previous) => previous + 1);
           }}>
             {el ? 'Δοκίμασε ξανά' : 'Try again'}
           </button>
         </div>
-      ) : result.count === null ? (
+      ) : result.members === null ? (
         <p role="status" className="mt-2 text-sm text-stone-600">{el ? 'Φόρτωση…' : 'Loading…'}</p>
       ) : (
-        <p className="mt-2 text-3xl font-bold tabular-nums text-teal-800">{result.count.toLocaleString(lang)}</p>
+        <>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-teal-800">{result.members.length.toLocaleString(lang)}</p>
+            <label className="mt-4 block max-w-sm text-sm font-medium">
+              {el ? 'Αναζήτηση μελών' : 'Search members'}
+              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                placeholder={el ? 'Όνομα ή email' : 'Name or email'}
+                className="mt-1 w-full rounded-xl border border-teal-200 px-3 py-2 focus-visible:outline-teal-700" />
+            </label>
+            {members?.length ? (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-teal-50 text-teal-900">
+                    <tr>
+                      <th scope="col" className="p-3">{el ? 'Ονοματεπώνυμο' : 'Full name'}</th>
+                      <th scope="col" className="p-3">Email</th>
+                      <th scope="col" className="p-3">{el ? 'Εγγραφή' : 'Joined'}</th>
+                      <th scope="col" className="p-3">{el ? 'Κατάσταση email' : 'Email status'}</th>
+                      <th scope="col" className="p-3">{el ? 'Αιτήματα μαθημάτων' : 'Class requests'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-200">
+                    {members.map((member) => (
+                      <tr key={member.id}>
+                        <td className="p-3 font-medium">{member.full_name || '—'}</td>
+                        <td className="p-3">{member.email || '—'}</td>
+                        <td className="whitespace-nowrap p-3">{date.format(new Date(member.created_at))}</td>
+                        <td className="p-3">{member.email_confirmed
+                          ? (el ? 'Επιβεβαιωμένο' : 'Confirmed')
+                          : (el ? 'Σε εκκρεμότητα' : 'Pending')}</td>
+                        <td className="p-3 tabular-nums">{member.request_count.toLocaleString(lang)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="mt-4 text-sm text-stone-600">{el ? 'Δεν βρέθηκαν μέλη.' : 'No members found.'}</p>}
+          </>
       )}
     </section>
   );
