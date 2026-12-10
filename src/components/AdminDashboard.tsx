@@ -27,7 +27,7 @@ type Props = {
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
-  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist'>('classes');
+  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members'>('classes');
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
@@ -296,6 +296,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             ['trials', t('admin.trials'), bookings.filter(b => b.kind === 'trial' && b.status === 'pending').length],
             ['enrollments', t('admin.enrollments'), bookings.filter(b => b.kind === 'enrollment' && b.status === 'pending').length],
             ['waitlist', t('admin.waitlist')],
+            ['members', lang === 'el' ? 'Μέλη' : 'Members'],
           ] as const).map(([key, label, count]) => (
             <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}
               className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
@@ -355,6 +356,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           }} onFlash={showFlash} />
         ) : tab === 'teachers' ? (
           <AdminTeachersTab />
+        ) : tab === 'members' ? (
+          <AdminMembersTab />
         ) : tab === 'waitlist' ? (
           <AdminWaitlistTab />
         ) : (
@@ -727,6 +730,49 @@ function StudiosTab({
         )}
       </section>
     </div>
+  );
+}
+
+function AdminMembersTab() {
+  const { lang } = useI18n();
+  const el = lang === 'el';
+  const [result, setResult] = useState<{ count: number | null; failed: boolean }>({ count: null, failed: false });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const { data, error } = await supabase.rpc('admin_member_count');
+        if (error || typeof data !== 'number') throw error ?? new Error('Invalid member count');
+        if (active) setResult({ count: data, failed: false });
+      } catch {
+        if (active) setResult({ count: null, failed: true });
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [attempt]);
+
+  return (
+    <section className="max-w-sm rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
+      <h2 className="text-sm font-semibold text-teal-900">{el ? 'Εγγεγραμμένα μέλη' : 'Registered members'}</h2>
+      {result.failed ? (
+        <div role="alert" className="mt-2 text-sm text-rose-700">
+          <p>{el ? 'Δεν φορτώθηκε το σύνολο των μελών.' : 'Could not load the member count.'}</p>
+          <button type="button" className="mt-2 font-semibold underline" onClick={() => {
+            setResult({ count: null, failed: false });
+            setAttempt((previous) => previous + 1);
+          }}>
+            {el ? 'Δοκίμασε ξανά' : 'Try again'}
+          </button>
+        </div>
+      ) : result.count === null ? (
+        <p role="status" className="mt-2 text-sm text-stone-600">{el ? 'Φόρτωση…' : 'Loading…'}</p>
+      ) : (
+        <p className="mt-2 text-3xl font-bold tabular-nums text-teal-800">{result.count.toLocaleString(lang)}</p>
+      )}
+    </section>
   );
 }
 

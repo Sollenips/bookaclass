@@ -244,15 +244,21 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {name && <p className="mt-2 font-semibold">{name}</p>}
               <p className="text-sm text-teal-800">{email}</p>
             </div>
-            <button type="button" onClick={onSignOut} className="rounded-xl border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">
-              {t('student.signOut')}
-            </button>
+            <div className="flex flex-wrap items-start gap-3 sm:ml-auto sm:justify-end">
+              <div className="inline-flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-100/60 py-2 pl-2 pr-3 text-teal-900">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-100 text-teal-700">
+                  <Gift className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">{t('student.memberPerk')}</p>
+                  <p className="text-xs">{t('student.firstClassOffer')}</p>
+                </div>
+              </div>
+              <button type="button" onClick={onSignOut} className="rounded-xl border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">
+                {t('student.signOut')}
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div className="flex items-start gap-3 rounded-2xl border border-teal-200 bg-white px-4 py-3 text-teal-900">
-          <Gift className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
-          <p className="text-sm font-semibold">{t('student.firstClassOffer')}</p>
         </div>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)]">
