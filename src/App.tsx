@@ -4,7 +4,7 @@ import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
@@ -52,6 +52,14 @@ function matchesAge(cls: Pick<ClassItem, 'age_min' | 'age_max'>, ageKey: string)
   return cls.age_min <= hi && (cls.age_max ?? 99) >= lo;
 }
 
+const lessonCategoryIcons: Record<string, typeof Shapes> = {
+  Art: Palette, 'Artistic Activities': Palette, Theater: Drama, Languages,
+  Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': Swords, Music: Music2,
+  Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
+  Chess: Brain, Seminars: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
+  'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: Dumbbell,
+};
+
 function normalizeSearch(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ς/g, 'σ').trim();
 }
@@ -84,7 +92,7 @@ function classGroup(lesson: ClassItem): ClassGroup {
 }
 
 function AppContent() {
-  const { t, tCat, tArea } = useI18n();
+  const { t, tCat, tArea, lang } = useI18n();
   const { user, isAdmin, ownedStoreId, roleLoading, roleError, isMember, signOut, loading: authLoading } = useAuth();
   const memberId = isMember && typeof user?.user_metadata.full_name === 'string'
     && user.user_metadata.full_name.trim() ? user.id : undefined;
@@ -138,6 +146,7 @@ function AppContent() {
   }, [todayOnly]);
   const [filterArea, setFilterArea] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [resultCategory, setResultCategory] = useState<{ area: string; category: string } | null>(null);
   const [selectedClassGroup, setSelectedClassGroup] = useState<ClassGroup | null>(null);
   const [filterAge, setFilterAge] = useState('all');
   const [filterSchool, setFilterSchool] = useState<string | null>(null);
@@ -250,6 +259,27 @@ function AppContent() {
         cls.store ? tArea(cls.store.area) : undefined);
     });
   }, [classes, search, selectedSchool, selectedClassGroup, filterArea, filterCategory, filterAge, todayOnly, todayWeekday, tCat, tArea]);
+
+  const showAreaCategoryTabs = layout === 'list' && filterArea !== 'all'
+    && filterCategory === 'all' && !selectedSchool;
+  const classesByCategory = new Map<string, ClassItem[]>();
+  if (showAreaCategoryTabs) {
+    for (const lesson of filteredClasses) {
+      const title = normalizeSearch(lesson.title);
+      const category = /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
+        : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
+        : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
+        : matchesInterest('Yoga', lesson.category, lesson.title) ? 'Yoga'
+        : lesson.category?.trim() || 'Other';
+      const group = classesByCategory.get(category) ?? [];
+      group.push(lesson);
+      classesByCategory.set(category, group);
+    }
+  }
+  const areaCategories = [...classesByCategory.keys()].sort((a, b) => tCat(a).localeCompare(tCat(b), lang));
+  const activeCategory = resultCategory?.area === filterArea && classesByCategory.has(resultCategory.category)
+    ? resultCategory.category : null;
+  const visibleListClasses = activeCategory ? classesByCategory.get(activeCategory) ?? [] : areaCategories.length ? [] : filteredClasses;
 
   const filteredScheduledClasses = filteredClasses.flatMap((cls) => {
     if (!cls.schedule_key || !cls.store) return [];
@@ -509,12 +539,16 @@ function AppContent() {
         onSearchSubmit={() => {
           const hasFilters = todayOnly || filterAge !== 'all' || filterArea !== 'all' || filterCategory !== 'all';
           if (!hasFilters && !normalizeSearch(search)) return;
+          setResultCategory(null);
           setFilterSchool(null);
           browseResults('classes');
         }}
         searchValue={search}
         filterArea={filterArea}
-        setFilterArea={setFilterArea}
+        setFilterArea={(area) => {
+          setResultCategory(null);
+          setFilterArea(area);
+        }}
         filterCategory={filterCategory}
         setFilterCategory={(category) => {
           setFilterCategory(category);
@@ -785,9 +819,31 @@ function AppContent() {
                 )}
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredClasses.map(renderComparableClass)}
-              </div>
+              <>
+                {areaCategories.length > 0 && (
+                  <nav aria-label={lang === 'el' ? 'Κατηγορίες μαθημάτων' : 'Class categories'}
+                    className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-4">
+                    {areaCategories.map((category) => {
+                      const Icon = lessonCategoryIcons[category] ?? Shapes;
+                      return (
+                        <button key={category} type="button" aria-pressed={category === activeCategory}
+                          onClick={() => setResultCategory({ area: filterArea, category })}
+                          className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-teal-100 bg-white p-3 text-center text-sm font-bold text-teal-950 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 sm:min-h-36 sm:p-5 sm:text-base">
+                          <span className={'grid h-12 w-12 place-items-center rounded-xl sm:h-14 sm:w-14 ' + (CATEGORY_COLORS[category] ?? 'bg-teal-50 text-teal-800')}>
+                            <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+                          </span>
+                          {tCat(category)}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                )}
+                {visibleListClasses.length > 0 && (
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {visibleListClasses.map(renderComparableClass)}
+                  </div>
+                )}
+              </>
             )}
             {layout === 'list' && selectedSchool && (
               <SchoolReviews reviews={reviews.filter((review) => selectedSchool.storeIds.has(review.store_id) && (isAdmin || !review.hidden))}
