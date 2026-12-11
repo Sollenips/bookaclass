@@ -98,7 +98,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 2xl:max-w-none 2xl:pl-[max(2rem,calc((100%-80rem)/2+2rem))] 2xl:pr-[max(1rem,calc((100%-90rem)/2+2rem-clamp(14px,1.8vw,26px)-4.5rem))]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 2xl:max-w-none 2xl:pl-[max(2rem,calc((100%-80rem)/2+2rem))] 2xl:pr-[max(1rem,calc((100%-90rem)/2+2rem-clamp(14px,1.8vw,26px)-7rem))]">
         <div className="flex min-h-[4.25rem] items-center justify-between gap-2 py-2 sm:min-h-20">
           <button
             type="button"
@@ -195,6 +195,13 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
                   <path fill="#25f4ee" transform="translate(-.65 .55)" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
                   <path fill="#fe2c55" transform="translate(.65 -.4)" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
                   <path fill="currentColor" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
+                </svg>
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=61597058687977" target="_blank" rel="noopener noreferrer"
+                aria-label={lang === 'el' ? 'Book.A.Class στο Facebook' : 'Book.A.Class on Facebook'}
+                className={socialClass + ' bg-[#0866ff] text-white'}>
+                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+                  <path d="M14 22v-8h2.8l.5-3.3H14V8.6c0-1 .4-1.6 1.7-1.6h1.7V4a22 22 0 0 0-2.5-.2c-2.6 0-4.4 1.6-4.4 4.5v2.4H8V14h2.5v8z" />
                 </svg>
               </a>
             </div>
