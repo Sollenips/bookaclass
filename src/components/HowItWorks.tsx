@@ -1,13 +1,13 @@
 import './HowItWorks.css';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarCheck, Gift, Layers, Search, Store, X } from 'lucide-react';
+import { ArrowRight, Store, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
 const STEPS = [
-  { icon: Search, illustration: '🔎', en: 'CLICK', el: 'Βρες', title: 'how.s1.title', desc: 'how.s1.desc' },
-  { icon: Layers, illustration: '🗓️', en: 'BOOK', el: 'Κλείσε', title: 'how.s2.title', desc: 'how.s2.desc' },
-  { icon: CalendarCheck, illustration: '🎉', en: 'KICK', el: 'Πήγαινε', title: 'how.s3.title', desc: 'how.s3.desc' },
-  { icon: Gift, illustration: '⭐', en: 'Join', el: 'Γίνε μέλος', title: 'student.join', desc: 'student.benefits' },
+  { illustration: '🔎', en: 'CLICK', el: 'Βρες', title: 'how.s1.title', desc: 'how.s1.desc' },
+  { illustration: '🗓️', en: 'BOOK', el: 'Κλείσε', title: 'how.s2.title', desc: 'how.s2.desc' },
+  { illustration: '🎉', en: 'KICK', el: 'Πήγαινε', title: 'how.s3.title', desc: 'how.s3.desc' },
+  { illustration: '⭐', en: 'Join', el: 'Γίνε μέλος', title: 'student.join', desc: 'student.benefits' },
 ] as const;
 
 const fullPanel = 'polygon(0 0,100% 0,100% 33%,100% 66%,100% 100%,0 100%,0 66%,0 33%)';
@@ -75,7 +75,6 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
   };
 
   const step = selected === null ? null : STEPS[selected];
-  const StepIcon = step?.icon;
   const action = selected === 3 ? onJoin : selected === 0 || selected === 1 ? onOpenSearch : undefined;
 
   return (
@@ -87,7 +86,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
       <div className={`how-step-grid mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
         {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
           return (
-            <button type="button" key={item.title} aria-haspopup="dialog"
+            <button type="button" key={item.title} data-step={index} aria-haspopup="dialog"
               onClick={(event) => {
                 if (selected !== null) return;
                 trigger.current = event.currentTarget;
@@ -102,19 +101,19 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
           );
         })}
       </div>
-      <dialog ref={dialog} aria-labelledby="how-step-title" aria-describedby="how-step-description"
+      <dialog ref={dialog} data-step={selected ?? undefined} aria-labelledby="how-step-title" aria-describedby="how-step-description"
         onCancel={(event) => { event.preventDefault(); dismiss(); }}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
           const rect = event.currentTarget.getBoundingClientRect();
           if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
         }}
-        className="how-step-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-teal-100 bg-white p-6 text-stone-900 shadow-2xl sm:p-8">
-        {step && StepIcon && (
+        className="how-step-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border p-6 text-stone-900 shadow-2xl sm:p-8">
+        {step && (
           <>
             <div className="mb-4 flex items-start justify-between gap-4">
-              <span className="grid h-14 w-14 place-items-center rounded-xl bg-teal-50 text-teal-700">
-                <StepIcon className="h-7 w-7" aria-hidden="true" />
+              <span className="how-step-dialog-icon grid h-14 w-14 place-items-center rounded-xl text-3xl leading-none">
+                <span aria-hidden="true">{step.illustration}</span>
               </span>
               <button type="button" autoFocus aria-label={lang === 'el' ? 'Κλείσιμο' : 'Close'} onClick={() => dismiss()}
                 className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-teal-50 focus-visible:outline-teal-700">
@@ -129,7 +128,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
             </p>
             {action && (
               <button type="button" onClick={() => dismiss(action)}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+                className="mt-5 how-step-action inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                 {t(selected === 3 ? 'student.join' : 'hero.searchAction')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>

@@ -38,24 +38,52 @@
   }
 }
 
-.how-step-card {
-  background: #fae3d8;
-  border-color: #efc9b9;
+.how-step-card,
+.how-step-dialog {
+  background: var(--step-surface, white);
+  border-color: var(--step-border, #e7e5e4);
 }
 
-.how-step-card:nth-child(2) {
-  background: #e8e4fa;
-  border-color: #d7cdf2;
+[data-step="0"] {
+  --step-surface: #fae3d8;
+  --step-border: #efc9b9;
+  --step-accent: #8d3f28;
+  --step-hover: #6f3020;
 }
 
-.how-step-card:nth-child(3) {
-  background: #dcf4ea;
-  border-color: #bce7d4;
+[data-step="1"] {
+  --step-surface: #e8e4fa;
+  --step-border: #d7cdf2;
+  --step-accent: #5b4088;
+  --step-hover: #48306d;
 }
 
-.how-step-card:nth-child(4) {
-  background: #fff1c8;
-  border-color: #eedba3;
+[data-step="2"] {
+  --step-surface: #dcf4ea;
+  --step-border: #bce7d4;
+  --step-accent: #176450;
+  --step-hover: #124e3e;
+}
+
+[data-step="3"] {
+  --step-surface: #fff1c8;
+  --step-border: #eedba3;
+  --step-accent: #79500e;
+  --step-hover: #5c390a;
+}
+
+.how-step-dialog-icon {
+  background: rgb(255 255 255 / 65%);
+  color: var(--step-accent);
+}
+
+.how-step-action {
+  background: var(--step-accent);
+  outline-color: var(--step-accent);
+}
+
+.how-step-action:hover {
+  background: var(--step-hover);
 }
 
 .how-step-card:hover {
