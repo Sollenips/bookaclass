@@ -99,7 +99,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 2xl:max-w-none 2xl:pl-[max(2rem,calc((100%-80rem)/2+2rem))] 2xl:pr-[max(1rem,calc((100%-90rem)/2+2rem-clamp(14px,1.8vw,26px)-7rem))]">
-        <div className="flex min-h-[4.25rem] items-center justify-between gap-2 py-2 sm:min-h-20">
+        <div className="flex min-h-[4.25rem] items-center justify-between gap-2 py-2 max-[380px]:flex-wrap sm:min-h-20">
           <button
             type="button"
             onClick={onLogoClick}
@@ -109,7 +109,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             <BrandLogo />
           </button>
 
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-3">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-3">
             <nav className="hidden lg:flex items-center gap-2 xl:gap-4 text-sm font-medium text-stone-600">
               <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={desktopAction}>
                 <ListChecks className="h-4 w-4" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <LanguageFlags />
               <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={lang === 'el' ? 'Book@Class στο Instagram' : 'Book@Class on Instagram'}
-                className={socialClass + ' bg-[radial-gradient(circle_at_25%_105%,#ffdc80_0%,#fcaf45_22%,#f56040_39%,#e1306c_57%,#c13584_72%,#833ab4_88%,#405de6_100%)] text-white 2xl:ml-[calc(6.73rem+19.5px)]'}>
+                className={socialClass + ' bg-[radial-gradient(circle_at_25%_105%,#ffdc80_0%,#fcaf45_22%,#f56040_39%,#e1306c_57%,#c13584_72%,#833ab4_88%,#405de6_100%)] text-white ml-[clamp(0.75rem,2.4vw,2.5rem)] 2xl:ml-[calc(6.73rem+19.5px)]'}>
                 <Instagram className="h-[18px] w-[18px] drop-shadow-sm" strokeWidth={2.2} aria-hidden="true" />
               </a>
               <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label={lang === 'el' ? 'Book@Class στο TikTok' : 'Book@Class on TikTok'}
