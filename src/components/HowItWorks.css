@@ -37,3 +37,32 @@
     50% { transform: translateY(-3px) rotate(4deg); }
   }
 }
+
+.how-step-card {
+  background: #fae3d8;
+  border-color: #efc9b9;
+}
+
+.how-step-card:nth-child(2) {
+  background: #e8e4fa;
+  border-color: #d7cdf2;
+}
+
+.how-step-card:nth-child(3) {
+  background: #dcf4ea;
+  border-color: #bce7d4;
+}
+
+.how-step-card:nth-child(4) {
+  background: #fff1c8;
+  border-color: #eedba3;
+}
+
+.how-step-card:hover {
+  box-shadow: 0 8px 18px rgb(28 25 23 / 12%);
+}
+
+@media (min-width: 1024px) {
+  .how-step-card:nth-child(odd) { rotate: -2deg; }
+  .how-step-card:nth-child(even) { rotate: 2deg; }
+}

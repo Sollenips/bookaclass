@@ -4,10 +4,10 @@ import { ArrowRight, CalendarCheck, Gift, Layers, Search, Store, X } from 'lucid
 import { useI18n } from '@/lib/i18n';
 
 const STEPS = [
-  { icon: Search, en: 'CLICK', el: 'Βρες', title: 'how.s1.title', desc: 'how.s1.desc' },
-  { icon: Layers, en: 'BOOK', el: 'Κλείσε', title: 'how.s2.title', desc: 'how.s2.desc' },
-  { icon: CalendarCheck, en: 'KICK', el: 'Πήγαινε', title: 'how.s3.title', desc: 'how.s3.desc' },
-  { icon: Gift, en: 'Join', el: 'Γίνε μέλος', title: 'student.join', desc: 'student.benefits' },
+  { icon: Search, illustration: '🔎', en: 'CLICK', el: 'Βρες', title: 'how.s1.title', desc: 'how.s1.desc' },
+  { icon: Layers, illustration: '🗓️', en: 'BOOK', el: 'Κλείσε', title: 'how.s2.title', desc: 'how.s2.desc' },
+  { icon: CalendarCheck, illustration: '🎉', en: 'KICK', el: 'Πήγαινε', title: 'how.s3.title', desc: 'how.s3.desc' },
+  { icon: Gift, illustration: '⭐', en: 'Join', el: 'Γίνε μέλος', title: 'student.join', desc: 'student.benefits' },
 ] as const;
 
 const fullPanel = 'polygon(0 0,100% 0,100% 33%,100% 66%,100% 100%,0 100%,0 66%,0 33%)';
@@ -86,7 +86,6 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
       </div>
       <div className={`how-step-grid mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
         {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
-          const Icon = item.icon;
           return (
             <button type="button" key={item.title} aria-haspopup="dialog"
               onClick={(event) => {
@@ -94,11 +93,11 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
                 trigger.current = event.currentTarget;
                 setSelected(index);
               }}
-              className="how-step-card flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-teal-300 bg-white p-3 text-center text-base font-bold text-teal-900 shadow-sm hover:border-teal-500 hover:bg-teal-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:aspect-auto sm:min-h-48 sm:gap-5 sm:p-6 sm:text-xl">
-              <span className="how-step-icon grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-teal-700 sm:h-16 sm:w-16 sm:rounded-2xl">
-                <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden="true" />
+              className="how-step-card flex min-h-44 flex-col items-center justify-between gap-4 rounded-[1.4rem] border p-4 text-center text-base font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-56 sm:p-5 sm:text-lg">
+              <span>{item[lang]}</span>
+              <span className="how-step-icon mb-3 block text-5xl leading-none sm:mb-5 sm:text-7xl" aria-hidden="true">
+                {item.illustration}
               </span>
-              {item[lang]}
             </button>
           );
         })}
