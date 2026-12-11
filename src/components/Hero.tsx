@@ -197,6 +197,7 @@ export function Hero({
             )}
           </div>
 
+
           <ol className="order-2 mt-3 grid max-w-xl sm:order-none sm:mt-5 grid-cols-3 gap-2 min-[430px]:gap-4">
             {bookingSteps.map(({ label, Icon }, index) => (
               <li key={label} className="relative flex flex-col items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-1.5 py-2 text-center text-[11px] font-semibold text-white min-[430px]:flex-row min-[430px]:gap-2 min-[430px]:px-3 min-[430px]:py-2.5 min-[430px]:text-left min-[430px]:text-sm">

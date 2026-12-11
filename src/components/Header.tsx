@@ -1,5 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo';
-import { LayoutDashboard, ChevronDown, LogIn, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
+import { LayoutDashboard, ChevronDown, LogIn, Eye, Instagram, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { profileAvatar, useAuth } from '@/lib/auth';
@@ -62,6 +62,10 @@ function SchoolOptions({ onListSchool, actionClass }: { onListSchool: () => void
   );
 }
 
+const instagramUrl = 'https://www.instagram.com/book.a.class/';
+const tiktokUrl = 'https://www.tiktok.com/@bookaclass';
+const socialClass = 'grid h-7 w-7 shrink-0 sm:h-8 sm:w-8 place-items-center rounded-lg transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700';
+
 export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang } = useI18n();
   const { user, isAdmin, isMember } = useAuth();
@@ -94,8 +98,8 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 h-[4.25rem] sm:h-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 2xl:max-w-none 2xl:pl-[max(2rem,calc((100%-80rem)/2+2rem))] 2xl:pr-[max(1rem,calc((100%-90rem)/2+2rem-clamp(14px,1.8vw,26px)-4.5rem))]">
+        <div className="flex min-h-[4.25rem] items-center justify-between gap-2 py-2 sm:min-h-20">
           <button
             type="button"
             onClick={onLogoClick}
@@ -105,7 +109,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             <BrandLogo />
           </button>
 
-          <div className="flex items-center gap-1 sm:gap-4">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-3">
             <nav className="hidden lg:flex items-center gap-2 xl:gap-4 text-sm font-medium text-stone-600">
               <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={desktopAction}>
                 <ListChecks className="h-4 w-4" aria-hidden="true" />
@@ -170,16 +174,30 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
               </button>
             )}
 
-            <LanguageFlags />
             {isMember && (
               <button type="button" onClick={onMemberClick} aria-label={t('student.profile')} title={t('student.profile')}
-                className="relative ml-1.5 flex shrink-0 items-center gap-1 rounded-full text-teal-800 sm:ml-2 min-[1440px]:left-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 sm:gap-2">
+                className="relative ml-1.5 flex shrink-0 items-center gap-1 rounded-full text-teal-800 sm:ml-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 sm:gap-2">
                 <span className="grid h-8 w-8 place-items-center rounded-full border border-teal-200 bg-teal-50 hover:bg-teal-100 sm:h-9 sm:w-9">
                   <ProfileIcon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="text-xs font-bold sm:text-sm" aria-hidden="true">{initials.toLocaleUpperCase(lang)}</span>
               </button>
             )}
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <LanguageFlags />
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={lang === 'el' ? 'Book@Class στο Instagram' : 'Book@Class on Instagram'}
+                className={socialClass + ' bg-[radial-gradient(circle_at_25%_105%,#ffdc80_0%,#fcaf45_22%,#f56040_39%,#e1306c_57%,#c13584_72%,#833ab4_88%,#405de6_100%)] text-white 2xl:ml-[calc(6.73rem+19.5px)]'}>
+                <Instagram className="h-[18px] w-[18px] drop-shadow-sm" strokeWidth={2.2} aria-hidden="true" />
+              </a>
+              <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label={lang === 'el' ? 'Book@Class στο TikTok' : 'Book@Class on TikTok'}
+                className={socialClass + ' border border-stone-700 bg-black text-white'}>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                  <path fill="#25f4ee" transform="translate(-.65 .55)" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
+                  <path fill="#fe2c55" transform="translate(.65 -.4)" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
+                  <path fill="currentColor" d="M15.5 2h2.7c.3 2.3 1.6 3.7 3.8 4v2.8a7 7 0 0 1-3.8-1.3v7.6a5.8 5.8 0 1 1-5.8-5.8h.8v2.9a3 3 0 1 0 2.3 2.9Z" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
         <nav className="relative flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
