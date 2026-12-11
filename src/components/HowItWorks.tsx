@@ -84,7 +84,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
         <h2 className="text-3xl font-extrabold text-stone-900 mb-2">{t('how.title')}</h2>
         <p className="text-stone-500">{t('how.subtitle')}</p>
       </div>
-      <div className={`how-step-grid grid grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+      <div className={`how-step-grid mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
         {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
           const Icon = item.icon;
           return (
@@ -94,7 +94,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
                 trigger.current = event.currentTarget;
                 setSelected(index);
               }}
-              className="how-step-card flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-stone-200 bg-white p-3 text-center text-base font-bold text-teal-900 shadow-sm hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:aspect-auto sm:min-h-60 sm:gap-5 sm:p-6 sm:text-xl">
+              className="how-step-card flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-teal-300 bg-white p-3 text-center text-base font-bold text-teal-900 shadow-sm hover:border-teal-500 hover:bg-teal-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:aspect-auto sm:min-h-48 sm:gap-5 sm:p-6 sm:text-xl">
               <span className="how-step-icon grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-teal-700 sm:h-16 sm:w-16 sm:rounded-2xl">
                 <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden="true" />
               </span>
