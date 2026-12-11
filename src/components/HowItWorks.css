@@ -1,0 +1,39 @@
+.how-step-dialog::backdrop {
+  background: rgb(15 23 22 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .how-step-card {
+    animation: how-step-float 4.8s ease-in-out infinite;
+    transition: transform 280ms ease, background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .how-step-card:hover { transform: translateY(-4px) rotate(-1deg); }
+  .how-step-card:active { transform: scale(.96); }
+  .how-step-card:nth-child(2) { animation-delay: -1.2s; }
+  .how-step-card:nth-child(3) { animation-delay: -2.4s; }
+  .how-step-card:nth-child(4) { animation-delay: -3.6s; }
+
+  .how-step-icon {
+    animation: how-icon-sway 4.8s ease-in-out infinite;
+    animation-delay: inherit;
+  }
+
+  .how-step-grid:has(.how-step-card:focus-visible) .how-step-card,
+  .how-step-grid:has(.how-step-card:focus-visible) .how-step-icon,
+  .how-step-grid:has(+ .how-step-dialog[open]) .how-step-card,
+  .how-step-grid:has(+ .how-step-dialog[open]) .how-step-icon {
+    animation-play-state: paused;
+  }
+
+  @keyframes how-step-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -7px; }
+  }
+
+  @keyframes how-icon-sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: translateY(-3px) rotate(4deg); }
+  }
+}

@@ -1,14 +1,82 @@
-import { ArrowRight, CalendarCheck, Gift, Layers, Search, Store } from 'lucide-react';
+import './HowItWorks.css';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarCheck, Gift, Layers, Search, Store, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
 const STEPS = [
-  { icon: Search, word: 'CLICK', title: 'how.s1.title', desc: 'how.s1.desc' },
-  { icon: Layers, word: 'BOOK', title: 'how.s2.title', desc: 'how.s2.desc' },
-  { icon: CalendarCheck, word: 'KICK', title: 'how.s3.title', desc: 'how.s3.desc' },
+  { icon: Search, en: 'CLICK', el: 'Βρες', title: 'how.s1.title', desc: 'how.s1.desc' },
+  { icon: Layers, en: 'BOOK', el: 'Κλείσε', title: 'how.s2.title', desc: 'how.s2.desc' },
+  { icon: CalendarCheck, en: 'KICK', el: 'Πήγαινε', title: 'how.s3.title', desc: 'how.s3.desc' },
+  { icon: Gift, en: 'Join', el: 'Γίνε μέλος', title: 'student.join', desc: 'student.benefits' },
 ] as const;
 
+const fullPanel = 'polygon(0 0,100% 0,100% 33%,100% 66%,100% 100%,0 100%,0 66%,0 33%)';
+
+function genieFrames(card: HTMLElement, panel: HTMLElement): Keyframe[] {
+  const from = card.getBoundingClientRect();
+  const to = panel.getBoundingClientRect();
+  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const y = from.top + from.height / 2 - to.top - to.height / 2;
+  const neck = Math.max(12, Math.min(42, 31 - x / 24));
+  const funnel = y >= 0
+    ? `polygon(2% 0,98% 0,90% 33%,${neck + 34}% 67%,${neck + 26}% 100%,${neck}% 100%,${neck - 8}% 67%,10% 33%)`
+    : `polygon(${neck}% 0,${neck + 26}% 0,${neck + 34}% 33%,90% 67%,98% 100%,2% 100%,10% 67%,${neck - 8}% 33%)`;
+  return [
+    { transform: 'none', clipPath: fullPanel, opacity: 1 },
+    { transform: `translate(${x * .46}px, ${y * .46}px) scale(.79,.92)`, clipPath: funnel, opacity: .92 },
+    { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width * .64}, ${from.height / to.height * .64})`, clipPath: funnel, opacity: 0 },
+  ];
+}
+
+const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchool: () => void; onOpenSearch: () => void; onJoin?: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [selected, setSelected] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const motion = useRef<Animation | null>(null);
+  const closing = useRef(false);
+
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    const card = trigger.current;
+    if (selected === null || !panel || !card) return;
+    if (!panel.open) panel.showModal();
+    if (motionAllowed()) {
+      motion.current = panel.animate(genieFrames(card, panel).reverse(), {
+        duration: 520, easing: 'cubic-bezier(.18,.75,.22,1)',
+      });
+    }
+    return () => motion.current?.cancel();
+  }, [selected]);
+
+  const dismiss = (next?: () => void) => {
+    const panel = dialog.current;
+    const card = trigger.current;
+    if (!panel?.open || closing.current) return;
+    closing.current = true;
+    motion.current?.cancel();
+    const finish = () => {
+      panel.close();
+      closing.current = false;
+      setSelected(null);
+      if (next) next();
+      else card?.focus({ preventScroll: true });
+    };
+    if (!card || !motionAllowed()) {
+      finish();
+      return;
+    }
+    motion.current = panel.animate(genieFrames(card, panel), {
+      duration: 420, easing: 'cubic-bezier(.45,.04,.62,.94)',
+    });
+    motion.current.onfinish = finish;
+  };
+
+  const step = selected === null ? null : STEPS[selected];
+  const StepIcon = step?.icon;
+  const action = selected === 3 ? onJoin : selected === 0 || selected === 1 ? onOpenSearch : undefined;
 
   return (
     <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 scroll-mt-20">
@@ -16,51 +84,60 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
         <h2 className="text-3xl font-extrabold text-stone-900 mb-2">{t('how.title')}</h2>
         <p className="text-stone-500">{t('how.subtitle')}</p>
       </div>
-      <div className={`grid grid-cols-1 gap-6 ${onJoin ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
-        {STEPS.map((step, index) => {
-          const Icon = step.icon;
+      <div className={`how-step-grid grid grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+        {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
+          const Icon = item.icon;
           return (
-            <article
-              key={step.title}
-              className="relative bg-white rounded-2xl border border-stone-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-extrabold tracking-widest text-teal-700">{step.word}</span>
-              </div>
-              <h3 className="text-lg font-bold text-stone-900 mb-1.5">
-                {index === 0 ? (
-                  <a href="#class-search" className="after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:ring-2 focus-visible:after:ring-teal-600">
-                    {t(step.title)}
-                  </a>
-                ) : index === 1 ? (
-                  <button type="button" onClick={onOpenSearch}
-                    className="text-left after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:ring-2 focus-visible:after:ring-teal-600">
-                    {t(step.title)}
-                  </button>
-                ) : t(step.title)}
-              </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">{t(step.desc)}</p>
-            </article>
+            <button type="button" key={item.title} aria-haspopup="dialog"
+              onClick={(event) => {
+                if (selected !== null) return;
+                trigger.current = event.currentTarget;
+                setSelected(index);
+              }}
+              className="how-step-card flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-stone-200 bg-white p-3 text-center text-base font-bold text-teal-900 shadow-sm hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:aspect-auto sm:min-h-60 sm:gap-5 sm:p-6 sm:text-xl">
+              <span className="how-step-icon grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-teal-700 sm:h-16 sm:w-16 sm:rounded-2xl">
+                <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden="true" />
+              </span>
+              {item[lang]}
+            </button>
           );
         })}
-        {onJoin && (
-          <article className="relative rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-            <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-              <Gift className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h3 className="mb-1.5 text-lg font-bold text-stone-900">
-              <button type="button" onClick={onJoin}
-                className="text-left after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:ring-2 focus-visible:after:ring-teal-600">
-                {t('student.join')}
-              </button>
-            </h3>
-            <p className="text-sm leading-relaxed text-stone-600">{t('student.benefits')}</p>
-          </article>
-        )}
       </div>
+      <dialog ref={dialog} aria-labelledby="how-step-title" aria-describedby="how-step-description"
+        onCancel={(event) => { event.preventDefault(); dismiss(); }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+        }}
+        className="how-step-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-teal-100 bg-white p-6 text-stone-900 shadow-2xl sm:p-8">
+        {step && StepIcon && (
+          <>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <span className="grid h-14 w-14 place-items-center rounded-xl bg-teal-50 text-teal-700">
+                <StepIcon className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <button type="button" autoFocus aria-label={lang === 'el' ? 'Κλείσιμο' : 'Close'} onClick={() => dismiss()}
+                className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-teal-50 focus-visible:outline-teal-700">
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <h3 id="how-step-title" className="text-xl font-bold sm:text-2xl">{t(step.title)}</h3>
+            <p id="how-step-description" className="mt-2 text-sm leading-relaxed text-stone-600">
+              {selected === 2 ? (lang === 'el'
+                ? 'Για δωρεάν δοκιμαστικό, πήγαινε τη μέρα και ώρα που διάλεξες. Για αίτημα εγγραφής, η σχολή επιβεβαιώνει τη θέση σου.'
+                : 'For a free trial, go on the day and at the time you picked. For an enrollment request, the school confirms your spot.') : t(step.desc)}
+            </p>
+            {action && (
+              <button type="button" onClick={() => dismiss(action)}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+                {t(selected === 3 ? 'student.join' : 'hero.searchAction')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </>
+        )}
+      </dialog>
 
       <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-teal-100 bg-teal-50/70 px-6 py-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
