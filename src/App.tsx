@@ -56,7 +56,7 @@ const lessonCategoryIcons: Record<string, typeof Shapes> = {
   Art: Palette, 'Artistic Activities': Palette, Theater: Drama, Languages,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': Swords, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
-  Chess: Brain, Seminars: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
+  Chess: Brain, Seminars: GraduationCap, Workshops: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
   'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: Dumbbell,
 };
 
@@ -267,7 +267,8 @@ function AppContent() {
   if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
-      const category = /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
+      const category = lesson.category?.trim() === 'Workshops' ? 'Workshops'
+        : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
         : matchesInterest('Yoga', lesson.category, lesson.title) ? 'Yoga'

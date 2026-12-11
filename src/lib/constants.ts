@@ -23,6 +23,7 @@ export const CATEGORIES = [
   'Theater',
   'Football',
   'Seminars',
+  'Workshops',
   'Artistic Activities',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
