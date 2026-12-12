@@ -1,5 +1,5 @@
 import './HowItWorks.css';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Store, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
@@ -79,6 +79,32 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
     });
     motion.current.onfinish = finish;
   };
+
+  useEffect(() => {
+    if (selected === null) return;
+    let closeTimer: number | undefined;
+    const handlePointerMove = (event: PointerEvent) => {
+      const inside = (element: HTMLElement | null) => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right
+          && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      };
+
+      if (inside(trigger.current) || inside(dialog.current)) {
+        window.clearTimeout(closeTimer);
+        closeTimer = undefined;
+      } else if (closeTimer === undefined) {
+        closeTimer = window.setTimeout(() => dismiss(), 350);
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.clearTimeout(closeTimer);
+    };
+  }, [selected]);
 
   const step = selected === null ? null : STEPS[selected];
   const action = selected === 3 ? onJoin : selected === 0 || selected === 1 ? onOpenSearch : undefined;
