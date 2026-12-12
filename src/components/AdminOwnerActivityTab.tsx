@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { ChevronDown, Loader2, RefreshCw } from 'lucide-react';
 import { UNLIMITED_CAPACITY } from '@/lib/availability';
+import { parseScheduleRows, type ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 import { supabase } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 
@@ -33,12 +34,58 @@ function displayValue(field: string, value: string | null, el: boolean) {
   return value;
 }
 
+function WeeklyScheduleValue({ value, el, t }: { value: string | null; el: boolean; t: (key: string) => string }) {
+  const rows = parseScheduleRows(value);
+  if (!rows) return <p className="whitespace-pre-wrap break-words">{displayValue('weekly_schedule', value, el)}</p>;
+
+  const groups = new Map<string, ScheduleDisplayRow[]>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.lesson, row.ages, row.cost, row.availability, row.duration]);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+
+  const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const dayLabel = (day: string) => {
+    const normalized = day.trim().toLowerCase();
+    if (normalized === 'any-day' || normalized === 'any day') return el ? '\u039a\u03ac\u03b8\u03b5 \u03b7\u03bc\u03ad\u03c1\u03b1' : 'Any day';
+    const weekday = weekdays.find((name) => normalized === name || normalized === name.slice(0, 3));
+    return weekday ? t(`lf.${weekday}`) : day;
+  };
+
+  return <div className="space-y-3">
+    {[...groups.values()].map((group, groupIndex) => {
+      const byDay = new Map<string, string[]>();
+      for (const row of group) byDay.set(row.day, [...(byDay.get(row.day) ?? []), row.time].filter(Boolean));
+      const days = [...byDay].sort(([a], [b]) => weekdays.indexOf(a.toLowerCase()) - weekdays.indexOf(b.toLowerCase()));
+      const [first] = group;
+      const details = [
+        first.ages && `${el ? '\u0397\u03bb\u03b9\u03ba\u03af\u03b5\u03c2' : 'Ages'}: ${first.ages}`,
+        first.cost && `${el ? '\u039a\u03cc\u03c3\u03c4\u03bf\u03c2' : 'Cost'}: ${first.cost}`,
+        first.duration && `${el ? '\u0394\u03b9\u03ac\u03c1\u03ba\u03b5\u03b9\u03b1' : 'Duration'}: ${first.duration}`,
+        first.availability && `${el ? '\u0398\u03ad\u03c3\u03b5\u03b9\u03c2' : 'Places'}: ${first.availability.toLowerCase() === 'unlimited' ? (el ? '\u0391\u03c0\u03b5\u03c1\u03b9\u03cc\u03c1\u03b9\u03c3\u03c4\u03b5\u03c2' : 'Unlimited') : first.availability}`,
+      ].filter(Boolean);
+
+      return <section key={groupIndex} className="rounded-lg border border-stone-200/80 bg-white/80 p-3">
+        <h4 className="font-semibold text-stone-800">{first.lesson || (el ? '\u039c\u03ac\u03b8\u03b7\u03bc\u03b1' : 'Class')}</h4>
+        {details.length > 0 && <p className="mt-1 text-xs leading-relaxed text-stone-500">{details.join(' · ')}</p>}
+        <ul className="mt-2 space-y-1.5">
+          {days.map(([day, times]) => <li key={day} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+            <span className="min-w-20 font-medium text-stone-700">{dayLabel(day)}</span>
+            <span className="text-teal-900">{times.join(' · ') || (el ? '\u03a9\u03c1\u03af\u03bf \u03b4\u03b5\u03bd \u03bf\u03c1\u03af\u03c3\u03c4\u03b7\u03ba\u03b5' : 'Time not specified')}</span>
+          </li>)}
+        </ul>
+      </section>;
+    })}
+  </div>;
+}
+
 export function AdminOwnerActivityTab() {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const el = lang === 'el';
   const [rows, setRows] = useState<OwnerActivity[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const load = useCallback(async () => {
     setFailed(false);
     try {
@@ -62,9 +109,37 @@ export function AdminOwnerActivityTab() {
     {rows === null && !failed ? <div role="status" className="flex items-center justify-center rounded-xl border bg-white py-12 text-stone-500"><Loader2 className="me-2 h-5 w-5 animate-spin" />{el ? '\u03a6\u03cc\u03c1\u03c4\u03c9\u03c3\u03b7 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ce\u03bd\u2026' : 'Loading changes…'}</div>
       : failed ? <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><p>{el ? '\u0394\u03b5\u03bd \u03ae\u03c4\u03b1\u03bd \u03b4\u03c5\u03bd\u03b1\u03c4\u03ae \u03b7 \u03c6\u03cc\u03c1\u03c4\u03c9\u03c3\u03b7 \u03c4\u03c9\u03bd \u03b1\u03bb\u03bb\u03b1\u03b3\u03ce\u03bd.' : 'Could not load owner changes.'}</p><button type="button" className="mt-2 font-semibold underline" onClick={() => setAttempt((v) => v + 1)}>{el ? '\u0394\u03bf\u03ba\u03b9\u03bc\u03ae \u03be\u03b1\u03bd\u03ac' : 'Try again'}</button></div>
       : !rows?.length ? <p className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-600">{el ? '\u0394\u03b5\u03bd \u03ad\u03c7\u03bf\u03c5\u03bd \u03ba\u03b1\u03c4\u03b1\u03b3\u03c1\u03b1\u03c6\u03b5\u03af \u03b1\u03ba\u03cc\u03bc\u03b1 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03b9\u03b4\u03b9\u03bf\u03ba\u03c4\u03b7\u03c4\u03ce\u03bd \u03c3\u03c7\u03bf\u03bb\u03ce\u03bd.' : 'No school owner changes have been recorded.'}</p>
-      : <ol className="space-y-3">{rows.map((row) => <li key={row.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-semibold text-stone-900">{row.school_name}</h3>{row.owner_email && <p className="mt-0.5 break-all text-xs text-stone-500">{row.owner_email}</p>}</div><time dateTime={row.created_at} className="shrink-0 text-xs text-stone-500">{timeLabel(row.created_at)}</time></div>
-        <p className="mt-3 text-sm font-semibold text-teal-900">{fieldLabel(row.field_name)}</p><div className="mt-1 grid gap-2 text-sm sm:grid-cols-2"><p className="min-w-0 break-words rounded-lg bg-stone-50 p-2 text-stone-600"><span className="me-1 font-medium">{el ? '\u03a0\u03c1\u03b9\u03bd:' : 'Before:'}</span>{displayValue(row.field_name, row.old_value, el)}</p><p className="min-w-0 break-words rounded-lg bg-teal-50 p-2 text-teal-900"><span className="me-1 font-medium">{el ? '\u039c\u03b5\u03c4\u03ac:' : 'After:'}</span>{displayValue(row.field_name, row.new_value, el)}</p></div>
-      </li>)}</ol>}
+      : <ol className="space-y-2">{rows.map((row) => {
+        const expanded = expandedId === row.id;
+        const renderValue = (value: string | null) => row.field_name === 'weekly_schedule'
+          ? <WeeklyScheduleValue value={value} el={el} t={t} />
+          : displayValue(row.field_name, value, el);
+        return <li key={row.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+          <button type="button" aria-expanded={expanded} aria-controls={`owner-change-${row.id}`} onClick={() => setExpandedId(expanded ? null : row.id)}
+            className="flex w-full flex-wrap items-center justify-between gap-3 p-4 text-start transition-colors hover:bg-teal-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-teal-700">
+            <span className="min-w-0 flex-1">
+              <span className="block break-words font-semibold text-stone-900">{row.school_name}</span>
+              {row.owner_email && <span className="mt-0.5 block break-all text-xs text-stone-500">{row.owner_email}</span>}
+              <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-teal-900">
+                <span className="rounded-full bg-teal-50 px-2.5 py-1">{fieldLabel(row.field_name)}</span>
+                <time dateTime={row.created_at} className="text-xs font-normal text-stone-500">{timeLabel(row.created_at)}</time>
+              </span>
+            </span>
+            <ChevronDown className={`h-5 w-5 shrink-0 text-teal-800 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          <div id={`owner-change-${row.id}`} hidden={!expanded} className="border-t border-stone-100 p-4">
+            <div className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="min-w-0 rounded-xl bg-stone-50 p-3 text-stone-700">
+                <h4 className="mb-2 font-semibold text-stone-600">{el ? '\u03a0\u03c1\u03b9\u03bd' : 'Before'}</h4>
+                {renderValue(row.old_value)}
+              </div>
+              <div className="min-w-0 rounded-xl bg-teal-50/80 p-3 text-teal-950">
+                <h4 className="mb-2 font-semibold text-teal-800">{el ? '\u039c\u03b5\u03c4\u03ac' : 'After'}</h4>
+                {renderValue(row.new_value)}
+              </div>
+            </div>
+          </div>
+        </li>;
+      })}</ol>}
   </section>;
 }
