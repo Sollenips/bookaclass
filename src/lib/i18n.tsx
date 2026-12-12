@@ -646,7 +646,6 @@ const dict: Dict = {
   'lf.chess': { en: "Chess", el: "Σκάκι" },
   'lf.yoga': { en: 'Yoga', el: 'Γιόγκα' },
   'lf.workshops': { en: 'Workshops', el: 'Εργαστήρια (Workshops)' },
-  'lf.artisticActivities': { en: 'Artistic Activities', el: 'Καλλιτεχνικές δραστηριότητες' },
   'lf.seminars': { en: "Seminars", el: "Σεμινάρια" },
   'lf.robotics': { en: "Robotics", el: "Ρομποτική" },
   'lf.sports': { en: "Sports", el: "Αθλητισμός" },
@@ -819,7 +818,6 @@ const dict: Dict = {
   'lf.schoolPrivacy': { en: 'School Privacy Notice and Listing Terms', el: 'Πολιτική Απορρήτου και Όροι για Σχολές' },
   'lf.privacyPolicy': { en: "Privacy Policy", el: "Πολιτική Απορρήτου" },
   'cat.Chess': { en: 'Chess', el: 'Σκάκι' },
-  'cat.Artistic Activities': { en: 'Artistic Activities', el: 'Καλλιτεχνικές δραστηριότητες' },
   'cat.Workshops': { en: 'Workshops', el: 'Εργαστήρια (Workshops)' },
   'cat.Seminars': { en: 'Seminars', el: 'Σεμινάρια' },
   'cat.Robotics': { en: 'Robotics', el: 'Ρομποτική' },
@@ -914,6 +912,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
   const tCat = (cat: string, language: Lang = lang) => {
     const key = cat.trim().toLowerCase().replace(/[_-]+/g, ' ');
+    if (key === 'artistic activities') return dict['cat.Other'][language];
     return Object.entries(dict).find(([entry]) => entry.toLowerCase() === 'cat.' + key)?.[1][language] ?? cat;
   };
   const tArea = (area: string) => dict[`area.${area}`]?.[lang] ?? area;

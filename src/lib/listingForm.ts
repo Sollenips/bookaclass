@@ -16,7 +16,6 @@ export const LISTING_CATEGORIES = [
   { value: 'Theater', key: 'theatre' },
   { value: 'Seminars', key: 'seminars' },
   { value: 'Workshops', key: 'workshops' },
-  { value: 'Artistic Activities', key: 'artisticActivities' },
   { value: 'Other', key: 'other' },
 ] as const;
 

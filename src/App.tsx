@@ -53,7 +53,7 @@ function matchesAge(cls: Pick<ClassItem, 'age_min' | 'age_max'>, ageKey: string)
 }
 
 const lessonCategoryIcons: Record<string, typeof Shapes> = {
-  Art: Palette, 'Artistic Activities': Palette, Theater: Drama, Languages,
+  Art: Palette, Theater: Drama, Languages,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': Swords, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
   Chess: Brain, Seminars: GraduationCap, Workshops: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
@@ -272,6 +272,7 @@ function AppContent() {
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
         : matchesInterest('Yoga', lesson.category, lesson.title) ? 'Yoga'
+        : lesson.category?.trim() === 'Artistic Activities' ? 'Other'
         : lesson.category?.trim() || 'Other';
       const group = classesByCategory.get(category) ?? [];
       group.push(lesson);

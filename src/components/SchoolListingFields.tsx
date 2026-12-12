@@ -91,7 +91,9 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
               <option key={c.value} value={c.value}>{t(`lf.${c.key}`)}</option>
             ))}
             {values.category && !LISTING_CATEGORIES.some((c) => c.value === values.category) && (
-              <option value={values.category}>{values.category}</option>
+              <option value={values.category} disabled={values.category === 'Artistic Activities'}>
+                {values.category === 'Artistic Activities' ? t('lf.other') : values.category}
+              </option>
             )}
           </select>
         </div>
