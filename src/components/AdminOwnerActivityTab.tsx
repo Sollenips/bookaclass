@@ -85,7 +85,7 @@ export function AdminOwnerActivityTab() {
   const [rows, setRows] = useState<OwnerActivity[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [expandedSchoolId, setExpandedSchoolId] = useState<string | null>(null);
   const load = useCallback(async () => {
     setFailed(false);
     try {
@@ -101,6 +101,17 @@ export function AdminOwnerActivityTab() {
   }, [attempt, load]);
   const fieldLabel = (field: string) => labels[field]?.[el ? 'el' : 'en'] ?? field;
   const timeLabel = (value: string) => new Date(value).toLocaleString(el ? 'el-GR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Athens' });
+  const schoolGroups = [...(rows ?? []).reduce((groups, row) => {
+    const group = groups.get(row.store_id);
+    if (group) {
+      group.items.push(row);
+      if (new Date(row.created_at).getTime() > new Date(group.latest).getTime()) group.latest = row.created_at;
+    } else {
+      groups.set(row.store_id, { store_id: row.store_id, school_name: row.school_name, owner_email: row.owner_email, items: [row], latest: row.created_at });
+    }
+    return groups;
+  }, new Map<string, { store_id: string; school_name: string; owner_email: string | null; items: OwnerActivity[]; latest: string }>()).values()]
+    .sort((a, b) => new Date(b.latest).getTime() - new Date(a.latest).getTime());
   return <section className="space-y-4" aria-labelledby="owner-activity-title">
     <div className="flex flex-wrap items-center justify-between gap-3"><div>
       <h2 id="owner-activity-title" className="text-lg font-bold text-stone-900">{el ? '\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03b9\u03b4\u03b9\u03bf\u03ba\u03c4\u03b7\u03c4\u03ce\u03bd \u03c3\u03c7\u03bf\u03bb\u03ce\u03bd' : 'School owner changes'}</h2>
@@ -109,35 +120,44 @@ export function AdminOwnerActivityTab() {
     {rows === null && !failed ? <div role="status" className="flex items-center justify-center rounded-xl border bg-white py-12 text-stone-500"><Loader2 className="me-2 h-5 w-5 animate-spin" />{el ? '\u03a6\u03cc\u03c1\u03c4\u03c9\u03c3\u03b7 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ce\u03bd\u2026' : 'Loading changes…'}</div>
       : failed ? <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><p>{el ? '\u0394\u03b5\u03bd \u03ae\u03c4\u03b1\u03bd \u03b4\u03c5\u03bd\u03b1\u03c4\u03ae \u03b7 \u03c6\u03cc\u03c1\u03c4\u03c9\u03c3\u03b7 \u03c4\u03c9\u03bd \u03b1\u03bb\u03bb\u03b1\u03b3\u03ce\u03bd.' : 'Could not load owner changes.'}</p><button type="button" className="mt-2 font-semibold underline" onClick={() => setAttempt((v) => v + 1)}>{el ? '\u0394\u03bf\u03ba\u03b9\u03bc\u03ae \u03be\u03b1\u03bd\u03ac' : 'Try again'}</button></div>
       : !rows?.length ? <p className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-600">{el ? '\u0394\u03b5\u03bd \u03ad\u03c7\u03bf\u03c5\u03bd \u03ba\u03b1\u03c4\u03b1\u03b3\u03c1\u03b1\u03c6\u03b5\u03af \u03b1\u03ba\u03cc\u03bc\u03b1 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03b9\u03b4\u03b9\u03bf\u03ba\u03c4\u03b7\u03c4\u03ce\u03bd \u03c3\u03c7\u03bf\u03bb\u03ce\u03bd.' : 'No school owner changes have been recorded.'}</p>
-      : <ol className="space-y-2">{rows.map((row) => {
-        const expanded = expandedId === row.id;
-        const renderValue = (value: string | null) => row.field_name === 'weekly_schedule'
-          ? <WeeklyScheduleValue value={value} el={el} t={t} />
-          : displayValue(row.field_name, value, el);
-        return <li key={row.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-          <button type="button" aria-expanded={expanded} aria-controls={`owner-change-${row.id}`} onClick={() => setExpandedId(expanded ? null : row.id)}
+      : <ol className="space-y-2">{schoolGroups.map((group, groupIndex) => {
+        const expanded = expandedSchoolId === group.store_id;
+        const panelId = `school-change-group-${groupIndex}`;
+        return <li key={group.store_id} className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+          <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpandedSchoolId(expanded ? null : group.store_id)}
             className="flex w-full flex-wrap items-center justify-between gap-3 p-4 text-start transition-colors hover:bg-teal-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-teal-700">
             <span className="min-w-0 flex-1">
-              <span className="block break-words font-semibold text-stone-900">{row.school_name}</span>
-              {row.owner_email && <span className="mt-0.5 block break-all text-xs text-stone-500">{row.owner_email}</span>}
-              <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-teal-900">
-                <span className="rounded-full bg-teal-50 px-2.5 py-1">{fieldLabel(row.field_name)}</span>
-                <time dateTime={row.created_at} className="text-xs font-normal text-stone-500">{timeLabel(row.created_at)}</time>
+              <span className="block break-words font-semibold text-stone-900">{group.school_name}</span>
+              {group.owner_email && <span className="mt-0.5 block break-all text-xs text-stone-500">{group.owner_email}</span>}
+              <span className="mt-2 inline-flex flex-wrap items-center gap-2 text-sm">
+                <span className="rounded-full bg-teal-50 px-2.5 py-1 font-medium text-teal-900">{group.items.length} {el ? '\u03b1\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2' : 'changes'}</span>
+                <span className="text-xs text-stone-500">{el ? '\u03a4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03b1 \u03b5\u03bd\u03b7\u03bc\u03ad\u03c1\u03c9\u03c3\u03b7:' : 'Latest update:'} {timeLabel(group.latest)}</span>
               </span>
             </span>
             <ChevronDown className={`h-5 w-5 shrink-0 text-teal-800 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
-          <div id={`owner-change-${row.id}`} hidden={!expanded} className="border-t border-stone-100 p-4">
-            <div className="grid gap-3 text-sm sm:grid-cols-2">
-              <div className="min-w-0 rounded-xl bg-stone-50 p-3 text-stone-700">
-                <h4 className="mb-2 font-semibold text-stone-600">{el ? '\u03a0\u03c1\u03b9\u03bd' : 'Before'}</h4>
-                {renderValue(row.old_value)}
-              </div>
-              <div className="min-w-0 rounded-xl bg-teal-50/80 p-3 text-teal-950">
-                <h4 className="mb-2 font-semibold text-teal-800">{el ? '\u039c\u03b5\u03c4\u03ac' : 'After'}</h4>
-                {renderValue(row.new_value)}
-              </div>
-            </div>
+          <div id={panelId} hidden={!expanded} className="border-t border-stone-100 bg-stone-50/50 p-3 sm:p-4">
+            <ol className="space-y-3">{group.items.map((row) => {
+              const renderValue = (value: string | null) => row.field_name === 'weekly_schedule'
+                ? <WeeklyScheduleValue value={value} el={el} t={t} />
+                : displayValue(row.field_name, value, el);
+              return <li key={row.id} className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h4 className="font-semibold text-teal-900">{fieldLabel(row.field_name)}</h4>
+                  <time dateTime={row.created_at} className="text-xs text-stone-500">{timeLabel(row.created_at)}</time>
+                </div>
+                <div className="grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="min-w-0 rounded-xl bg-stone-50 p-3 text-stone-700">
+                    <h5 className="mb-2 font-semibold text-stone-600">{el ? '\u03a0\u03c1\u03b9\u03bd' : 'Before'}</h5>
+                    {renderValue(row.old_value)}
+                  </div>
+                  <div className="min-w-0 rounded-xl bg-teal-50/80 p-3 text-teal-950">
+                    <h5 className="mb-2 font-semibold text-teal-800">{el ? '\u039c\u03b5\u03c4\u03ac' : 'After'}</h5>
+                    {renderValue(row.new_value)}
+                  </div>
+                </div>
+              </li>;
+            })}</ol>
           </div>
         </li>;
       })}</ol>}
