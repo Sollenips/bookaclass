@@ -35,6 +35,6 @@ export function schoolApplicationPhotoUrl(value: string | null | undefined): str
   if (publicUrl) return publicUrl;
 
   // Older applications kept an object path in the public school-photos bucket.
-  if (!/^[0-9a-f-]{36}\/(?:image_url|photo_url_[12])\.(?:jpe?g|png|webp)$/i.test(photo)) return null;
+  if (!/^[0-9a-f-]{36}\/(?:image_url|photo_url_[1-4])\.(?:jpe?g|png|webp)$/i.test(photo)) return null;
   return supabase.storage.from('school-photos').getPublicUrl(photo).data.publicUrl;
 }

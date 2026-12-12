@@ -11,6 +11,8 @@ export type StudioFormValues = {
   image_url: string;
   photo_url_1: string;
   photo_url_2: string;
+  photo_url_3: string;
+  photo_url_4: string;
   school_manager: string;
   disability_access: boolean;
   accessibility_info: string;
@@ -29,6 +31,8 @@ export const EMPTY_STUDIO_VALUES: StudioFormValues = {
   image_url: '',
   photo_url_1: '',
   photo_url_2: '',
+  photo_url_3: '',
+  photo_url_4: '',
   school_manager: '',
   disability_access: false,
   accessibility_info: '',

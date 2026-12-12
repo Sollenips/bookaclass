@@ -80,6 +80,8 @@ async function submitSchoolApplication(form: ListingFormValues, token: string, b
     cover_image: form.image_url,
     studio_photo_1: form.photo_url_1,
     studio_photo_2: form.photo_url_2,
+    studio_photo_3: form.photo_url_3,
+    studio_photo_4: form.photo_url_4,
   }).map(async ([field, url]) => {
     if (!url) return;
     const response = await fetch(url);

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
@@ -10,6 +10,7 @@ import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { OwnerClassAvailability } from '@/components/OwnerClassAvailability';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
+import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 
 type Props = {
   onBack: () => void;
@@ -28,6 +29,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showStudioForm, setShowStudioForm] = useState(false);
+  const [showPhotosForm, setShowPhotosForm] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
@@ -137,10 +139,15 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                 <h1 className="break-words text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
                 <p className="mt-1 break-words text-sm text-stone-600">{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
               </div>
-              <button type="button" onClick={() => setShowStudioForm(true)}
+              <button type="button" onClick={() => setShowPhotosForm(true)}
                 className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:ms-auto sm:w-auto">
+                <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                {el ? '\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7 \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03b9\u03ce\u03bd' : 'Add photos'}
+              </button>
+              <button type="button" onClick={() => setShowStudioForm(true)}
+                className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto">
                 <Pencil className="h-4 w-4" aria-hidden="true" />
-                {el ? 'Επεξεργασία προφίλ' : 'Edit profile'}
+                {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
             </section>
 
@@ -286,6 +293,17 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
         />
       )}
 
+      {showPhotosForm && store && (
+        <OwnerSchoolPhotosModal
+          store={store}
+          onClose={() => setShowPhotosForm(false)}
+          onSaved={() => {
+            setShowPhotosForm(false);
+            fetchData();
+            showFlash(el ? '\u039f\u03b9 \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b5\u03c2 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b1\u03bd.' : 'Photos saved.');
+          }}
+        />
+      )}
       {showTeacherForm && ownedStoreId && (
         <TeacherFormModal
           teacher={editingTeacher}

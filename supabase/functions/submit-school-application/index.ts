@@ -7,7 +7,7 @@ const allowedOrigins = new Set([
 
 const bucket = "school-photos";
 const maxImageSize = 5 * 1024 * 1024;
-const maxRequestSize = 17 * 1024 * 1024;
+const maxRequestSize = 27 * 1024 * 1024;
 
 function respond(message: string, status: number, origin: string | null) {
   const headers: Record<string, string> = {
@@ -151,6 +151,8 @@ Deno.serve(async (req) => {
     { names: ["cover_image", "image"], column: "image_url" },
     { names: ["studio_photo_1", "photo_1"], column: "photo_url_1" },
     { names: ["studio_photo_2", "photo_2"], column: "photo_url_2" },
+    { names: ["studio_photo_3", "photo_3"], column: "photo_url_3" },
+    { names: ["studio_photo_4", "photo_4"], column: "photo_url_4" },
   ];
   const prepared: Array<{ column: string; bytes: Uint8Array; type: string; extension: string }> = [];
   const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };

@@ -55,7 +55,7 @@ export function combineSchoolSchedules(stores: Store[]) {
 export function schoolPhotos(stores: Store[]) {
   const urls = [
     ...stores.map((store) => store.image_url),
-    ...stores.flatMap((store) => [store.photo_url_1, store.photo_url_2]),
+    ...stores.flatMap((store) => [store.photo_url_1, store.photo_url_2, store.photo_url_3, store.photo_url_4]),
   ];
   return [...new Set(urls.map((url) => url?.trim()).filter((url): url is string => Boolean(url)))];
 }

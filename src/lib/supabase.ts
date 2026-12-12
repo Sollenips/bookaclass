@@ -66,7 +66,7 @@ export async function signInAsAdmin(email: string, password: string, allowOwner 
   if (result.error) throw result.error;
 }
 
-export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,area,address,image_url,photo_url_1,photo_url_2,school_manager,offers_free_trial,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
+export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,area,address,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4,school_manager,offers_free_trial,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
 
 export type Store = {
   id: string;
@@ -81,6 +81,8 @@ export type Store = {
   image_url: string | null;
   photo_url_1: string | null;
   photo_url_2: string | null;
+  photo_url_3: string | null;
+  photo_url_4: string | null;
   school_manager: string | null;
   offers_free_trial?: boolean;
   disability_access: boolean;
@@ -134,6 +136,8 @@ export type PreRegistration = {
   image_url: string | null;
   photo_url_1: string | null;
   photo_url_2: string | null;
+  photo_url_3: string | null;
+  photo_url_4: string | null;
   school_manager: string | null;
   offers_free_trial?: boolean | null;
   disability_access: boolean | null;

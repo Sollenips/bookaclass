@@ -165,6 +165,14 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
           <label className={studioLabelCls}>{t('lf.photo2')}</label>
           <ImageUploadField value={values.photo_url_2} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_2: url }))} />
         </div>
+        <div>
+          <label className={studioLabelCls}>{t('lf.photo3')}</label>
+          <ImageUploadField value={values.photo_url_3} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_3: url }))} />
+        </div>
+        <div>
+          <label className={studioLabelCls}>{t('lf.photo4')}</label>
+          <ImageUploadField value={values.photo_url_4} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_4: url }))} />
+        </div>
       </div>
 
       <div>

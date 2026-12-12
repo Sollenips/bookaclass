@@ -33,7 +33,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
 
   const schedule = formatWeeklyScheduleLines(cls.weekly_schedule, t)
     .map((line, index) => <span className="block" key={index}>{line}</span>);
-  const photos = [store?.photo_url_1, store?.photo_url_2].filter(Boolean) as string[];
+  const photos = [store?.photo_url_1, store?.photo_url_2, store?.photo_url_3, store?.photo_url_4].filter(Boolean) as string[];
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

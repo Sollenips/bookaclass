@@ -176,6 +176,8 @@ export type ListingFormValues = {
   image_url: string;
   photo_url_1: string;
   photo_url_2: string;
+  photo_url_3: string;
+  photo_url_4: string;
   school_manager: string;
   offers_free_trial: boolean;
   disability_access: boolean;
@@ -202,6 +204,8 @@ export function emptyListingValues(): ListingFormValues {
     image_url: '',
     photo_url_1: '',
     photo_url_2: '',
+    photo_url_3: '',
+    photo_url_4: '',
     school_manager: '',
     offers_free_trial: true,
     disability_access: false,

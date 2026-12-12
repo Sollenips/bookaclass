@@ -35,6 +35,8 @@ type Row = {
   image_url: string | null;
   photo_url_1: string | null;
   photo_url_2: string | null;
+  photo_url_3: string | null;
+  photo_url_4: string | null;
   privacy_acknowledged_at: string | null;
   created_at: string | null;
   email_status: string | null;
@@ -159,6 +161,8 @@ function buildEmail(row: Row): { subject: string; text: string; html: string } {
     ["Cover image", row.image_url],
     ["School photo 1", row.photo_url_1],
     ["School photo 2", row.photo_url_2],
+    ["School photo 3", row.photo_url_3],
+    ["School photo 4", row.photo_url_4],
   ];
   const submitted = formatDate(row.created_at);
   const privacy = row.privacy_acknowledged_at

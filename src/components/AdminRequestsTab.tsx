@@ -159,6 +159,8 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
           image_url: cover,
           photo_url_1: schoolApplicationPhotoUrl(req.photo_url_1),
           photo_url_2: schoolApplicationPhotoUrl(req.photo_url_2),
+          photo_url_3: schoolApplicationPhotoUrl(req.photo_url_3),
+          photo_url_4: schoolApplicationPhotoUrl(req.photo_url_4),
         },
         p_classes: classes,
       });
@@ -272,7 +274,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
       {requests.map((req) => {
         const busy = busyId === req.id;
         const planned = planClasses(requestScheduleRows(req));
-        const photos = [req.image_url, req.photo_url_1, req.photo_url_2]
+        const photos = [req.image_url, req.photo_url_1, req.photo_url_2, req.photo_url_3, req.photo_url_4]
           .map((u) => schoolApplicationPhotoUrl(u))
           .filter((u): u is string => !!u);
         const email = emailState(req);

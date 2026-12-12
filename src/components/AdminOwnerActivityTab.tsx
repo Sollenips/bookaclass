@@ -16,6 +16,8 @@ const labels: Record<string, { el: string; en: string }> = {
   image_url: { el: '\u039a\u03b5\u03bd\u03c4\u03c1\u03b9\u03ba\u03ae \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1', en: 'Main photo' },
   photo_url_1: { el: '\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1 1', en: 'Photo 1' },
   photo_url_2: { el: '\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1 2', en: 'Photo 2' },
+  photo_url_3: { el: '\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1 3', en: 'Photo 3' },
+  photo_url_4: { el: '\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1 4', en: 'Photo 4' },
   school_manager: { el: '\u03a5\u03c0\u03b5\u03cd\u03b8\u03c5\u03bd\u03bf\u03c2 \u03c3\u03c7\u03bf\u03bb\u03ae\u03c2', en: 'School manager' },
   offers_free_trial: { el: '\u0394\u03c9\u03c1\u03b5\u03ac\u03bd \u03b4\u03bf\u03ba\u03b9\u03bc\u03b1\u03c3\u03c4\u03b9\u03ba\u03cc', en: 'Free trial' },
   disability_access: { el: '\u03a0\u03c1\u03cc\u03c3\u03b2\u03b1\u03c3\u03b7 \u0391\u03bc\u0395\u0391', en: 'Disability access' },

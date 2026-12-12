@@ -6,7 +6,7 @@ import { studioInputCls, studioLabelCls, type StudioFormValues } from '@/lib/stu
 
 type TextField = Exclude<
   keyof StudioFormValues,
-  'disability_access' | 'image_url' | 'photo_url_1' | 'photo_url_2'
+  'disability_access' | 'image_url' | 'photo_url_1' | 'photo_url_2' | 'photo_url_3' | 'photo_url_4'
 >;
 
 type Props = {
@@ -83,6 +83,14 @@ export function StudioFields({ values, onChange }: Props) {
         <div>
           <label className={studioLabelCls}>{t('form.photo2')}</label>
           <ImageUploadField value={values.photo_url_2} onChange={set('photo_url_2')} />
+        </div>
+        <div>
+          <label className={studioLabelCls}>{t('form.photo3')}</label>
+          <ImageUploadField value={values.photo_url_3} onChange={set('photo_url_3')} />
+        </div>
+        <div>
+          <label className={studioLabelCls}>{t('form.photo4')}</label>
+          <ImageUploadField value={values.photo_url_4} onChange={set('photo_url_4')} />
         </div>
       </div>
 
