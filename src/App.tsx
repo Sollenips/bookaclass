@@ -268,7 +268,7 @@ function AppContent() {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
       const normalizedCategory = (lesson.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-const isMartialArtsCategory = /^(martial arts?|πολεμικες τεχνες)$/.test(normalizedCategory);
+const isMartialArtsCategory = /^(?:martial arts?|\u03c0\u03bf\u03bb\u03b5\u03bc\u03b9\u03ba\u03b5\u03c2 \u03c4\u03b5\u03c7\u03bd\u03b5\u03c2)$/.test(normalizedCategory);
 const category = isMartialArtsCategory ? 'Martial Arts' : matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
         : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
