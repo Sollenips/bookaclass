@@ -6,9 +6,10 @@ import { formatQualifications } from '@/lib/teacherFields';
 import { useAuth } from '@/lib/auth';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
+import { localizeLessonCost } from '@/lib/listingForm';
 import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
-import { OwnerClassAvailability } from '@/components/OwnerClassAvailability';
+import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 
@@ -21,7 +22,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
-  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'capacity' | 'published_at'>[] | null>(null);
+  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability'>[] | null>(null);
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
@@ -31,6 +32,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const [showStudioForm, setShowStudioForm] = useState(false);
   const [showPhotosForm, setShowPhotosForm] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
+  const [ownerClassesTab, setOwnerClassesTab] = useState<'classes' | 'prices'>('classes');
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
     setError(null);
     const [storeRes, classesRes, teachersRes, bookingsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
-      supabase.from('classes').select('id,title,weekly_schedule,capacity,published_at').eq('store_id', ownedStoreId).order('title'),
+      supabase.from('classes').select('id,title,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
     ]);
@@ -165,48 +167,87 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
             </section>
 
             <section>
-              <h2 className="mb-3 text-lg font-bold">{el ? 'Τα μαθήματά μου' : 'My classes'}</h2>
+              <div role="tablist" aria-label={t('owner.tabClasses') + ' / ' + t('owner.tabPrices')} className="mb-4 flex gap-2 border-b border-teal-100">
+                {(['classes', 'prices'] as const).map((tab) => (
+                  <button key={tab} type="button" role="tab" aria-selected={ownerClassesTab === tab}
+                    onClick={() => { setOwnerClassesTab(tab); setEditingAvailability(null); }}
+                    className={`-mb-px rounded-t-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${ownerClassesTab === tab
+                      ? 'border-teal-200 border-b-white bg-white text-teal-800'
+                      : 'border-transparent text-stone-600 hover:bg-white/70 hover:text-teal-800'}`}>
+                    {tab === 'classes' ? t('owner.tabClasses') : t('owner.tabPrices')}
+                  </button>
+                ))}
+              </div>
+
               {!classes ? <p role="alert" className="rounded-xl border bg-white p-4 text-sm">
-                {el ? 'Δεν φορτώθηκαν τα μαθήματα της σχολής.' : 'The school classes could not be loaded.'}
+                {el ? '\u0394\u03b5\u03bd \u03bc\u03c0\u03cc\u03c1\u03b5\u03c3\u03b1\u03bd \u03bd\u03b1 \u03c6\u03bf\u03c1\u03c4\u03c9\u03b8\u03bf\u03cd\u03bd \u03c4\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1.' : 'The school classes could not be loaded.'}
               </p> : classes.length === 0 ? <p className="rounded-xl border bg-white p-4 text-sm">
-                {el ? 'Δεν υπάρχουν καταχωρισμένα μαθήματα.' : 'There are no classes yet.'}
-              </p> : (
+                {el ? '\u0394\u03b5\u03bd \u03c5\u03c0\u03ac\u03c1\u03c7\u03bf\u03c5\u03bd \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03b1 \u03b1\u03ba\u03cc\u03bc\u03b7.' : 'There are no classes yet.'}
+              </p> : ownerClassesTab === 'classes' ? (
                 <ul className="grid gap-3">
                   {classes.map((item) => {
                     const open = editingAvailability === item.id;
                     const full = isClassFull(item);
-                    const schedule = formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).join(' · ');
+                    const schedule = formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).join(' | ');
                     const places = full ? t('waitlist.full') : isUnlimitedCapacity(item.capacity) ? t('sched.unlimited')
-                      : el ? (item.capacity === 1 ? '1 διαθέσιμη θέση' : `${item.capacity} διαθέσιμες θέσεις`)
-                        : (item.capacity === 1 ? '1 place available' : `${item.capacity} places available`);
+                      : `${item.capacity} ${item.capacity === 1 ? t('owner.placeAvailable') : t('owner.placesAvailable')}`;
                     return (
                       <li key={item.id} className="rounded-2xl border border-stone-200 bg-white p-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
+                          <div className="min-w-0">
                             <h3 className="font-semibold">{item.title}</h3>
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                               {schedule && <span>{schedule}</span>}
                               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${full ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}>
                                 {places}
                               </span>
-                              {!item.published_at && <span className="text-xs">{el ? 'Αδημοσίευτο' : 'Unpublished'}</span>}
+                              {!item.published_at && <span className="text-xs">{el ? '\u039c\u03b7 \u03b4\u03b7\u03bc\u03bf\u03c3\u03b9\u03b5\u03c5\u03bc\u03ad\u03bd\u03bf' : 'Unpublished'}</span>}
                             </div>
                           </div>
-                          <button type="button" aria-expanded={open} aria-controls={`availability-${item.id}`}
+                          <button type="button" aria-expanded={open} aria-controls={`class-changes-${item.id}`}
                             onClick={() => setEditingAvailability(open ? null : item.id)}
                             className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">
-                            {open ? (el ? 'Κλείσιμο' : 'Close') : (el ? 'Αλλαγή διαθεσιμότητας' : 'Edit availability')}
+                            {open ? t('owner.closeChanges') : t('owner.changes')}
                           </button>
                         </div>
-                        <div id={`availability-${item.id}`} hidden={!open} className="mt-3">
-                          {open && <OwnerClassAvailability key={item.capacity} id={item.id} capacity={item.capacity}
-                            onSaved={(capacity) => {
-                              setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, capacity } : row) ?? null);
-                              setEditingAvailability((current) => current === item.id ? null : current);
-                              showFlash(el ? 'Η διαθεσιμότητα ενημερώθηκε.' : 'Availability updated.');
-                            }}
-                          />}
+                        {open && <div id={`class-changes-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
+                          <OwnerClassEditor mode="schedule" item={item} onSaved={(updates) => {
+                            setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
+                            setEditingAvailability(null);
+                            showFlash(t('owner.classUpdated'));
+                          }} />
+                        </div>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <ul className="grid gap-3">
+                  {classes.map((item) => {
+                    const open = editingAvailability === item.id;
+                    const schedule = formatWeeklyScheduleLines(item.weekly_schedule ?? '', t).join(' | ');
+                    const currentPrice = localizeLessonCost(item.schedule_cost || String(item.price_eur), t);
+                    return (
+                      <li key={item.id} className="rounded-2xl border border-stone-200 bg-white p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="font-semibold">{item.title}</h3>
+                            {schedule && <p className="mt-1 text-sm text-stone-600">{schedule}</p>}
+                            <p className="mt-1 text-sm font-semibold text-teal-800">{currentPrice}</p>
+                          </div>
+                          <button type="button" aria-expanded={open} aria-controls={`class-price-${item.id}`}
+                            onClick={() => setEditingAvailability(open ? null : item.id)}
+                            className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">
+                            {open ? t('owner.closeChanges') : t('owner.changePrice')}
+                          </button>
                         </div>
+                        {open && <div id={`class-price-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
+                          <OwnerClassEditor mode="price" item={item} onSaved={(updates) => {
+                            setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
+                            setEditingAvailability(null);
+                            showFlash(t('owner.priceUpdated'));
+                          }} />
+                        </div>}
                       </li>
                     );
                   })}

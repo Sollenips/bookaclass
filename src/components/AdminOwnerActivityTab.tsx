@@ -27,6 +27,8 @@ const labels: Record<string, { el: string; en: string }> = {
   latitude: { el: '\u03a3\u03c5\u03bd\u03c4\u03b5\u03c4\u03b1\u03b3\u03bc\u03ad\u03bd\u03b5\u03c2 \u03c7\u03ac\u03c1\u03c4\u03b7', en: 'Map coordinates' }, longitude: { el: '\u03a3\u03c5\u03bd\u03c4\u03b5\u03c4\u03b1\u03b3\u03bc\u03ad\u03bd\u03b5\u03c2 \u03c7\u03ac\u03c1\u03c4\u03b7', en: 'Map coordinates' },
   geocoded_at: { el: '\u03a4\u03bf\u03c0\u03bf\u03b8\u03b5\u03c3\u03af\u03b1 \u03c7\u03ac\u03c1\u03c4\u03b7', en: 'Map location' },
   capacity: { el: '\u0394\u03b9\u03b1\u03b8\u03ad\u03c3\u03b9\u03bc\u03b5\u03c2 \u03b8\u03ad\u03c3\u03b5\u03b9\u03c2', en: 'Available places' },
+  price_eur: { el: '\u03a4\u03b9\u03bc\u03ae', en: 'Price' },
+  schedule_cost: { el: '\u03a4\u03b9\u03bc\u03ae \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03bf\u03c2', en: 'Class price' },
 };
 
 function displayValue(field: string, value: string | null, el: boolean) {
