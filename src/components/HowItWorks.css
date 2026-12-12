@@ -3,94 +3,86 @@
   backdrop-filter: blur(3px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .how-step-card {
-    animation: how-step-float 4.8s ease-in-out infinite;
-    transition: transform 280ms ease, background-color 200ms ease, border-color 200ms ease;
-  }
+.how-step-card {
+  background: #fff;
+  border-color: #d8eee9;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
 
-  .how-step-card:hover { transform: translateY(-4px) rotate(-1deg); }
-  .how-step-card:active { transform: scale(.96); }
-  .how-step-card:nth-child(2) { animation-delay: -1.2s; }
-  .how-step-card:nth-child(3) { animation-delay: -2.4s; }
-  .how-step-card:nth-child(4) { animation-delay: -3.6s; }
+.how-step-card:hover,
+.how-step-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: #9bd8cd;
+  box-shadow: 0 12px 26px rgb(18 61 57 / 10%);
+}
 
-  .how-step-icon {
-    animation: how-icon-sway 4.8s ease-in-out infinite;
-    animation-delay: inherit;
-  }
+.how-step-card:active { transform: translateY(-1px) scale(.99); }
 
-  .how-step-grid:has(.how-step-card:focus-visible) .how-step-card,
-  .how-step-grid:has(.how-step-card:focus-visible) .how-step-icon,
-  .how-step-grid:has(+ .how-step-dialog[open]) .how-step-card,
-  .how-step-grid:has(+ .how-step-dialog[open]) .how-step-icon {
-    animation-play-state: paused;
-  }
+.how-step-icon {
+  background: var(--step-icon-bg, #e6f7f3);
+  color: var(--step-icon-color, #087f75);
+  transition: transform 220ms ease;
+}
 
-  @keyframes how-step-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -7px; }
-  }
-
-  @keyframes how-icon-sway {
-    0%, 100% { transform: rotate(-6deg); }
-    50% { transform: translateY(-3px) rotate(4deg); }
-  }
+.how-step-card:hover .how-step-icon,
+.how-step-card:focus-visible .how-step-icon {
+  transform: scale(1.05);
 }
 
 .how-step-card,
 .how-step-dialog {
-  background: var(--step-surface, white);
-  border-color: var(--step-border, #e7e5e4);
+  border-color: var(--step-border, #d8eee9);
 }
 
+.how-step-dialog { background: #fff; }
+
 [data-step="0"] {
-  --step-surface: #fae3d8;
+  --step-icon-bg: #e6f7f3;
+  --step-icon-color: #087f75;
   --step-border: #efc9b9;
   --step-accent: #8d3f28;
   --step-hover: #6f3020;
 }
 
 [data-step="1"] {
-  --step-surface: #e8e4fa;
+  --step-icon-bg: #efedfb;
+  --step-icon-color: #5b4088;
   --step-border: #d7cdf2;
   --step-accent: #5b4088;
   --step-hover: #48306d;
 }
 
 [data-step="2"] {
-  --step-surface: #dcf4ea;
+  --step-icon-bg: #e6f7f3;
+  --step-icon-color: #087f75;
   --step-border: #bce7d4;
   --step-accent: #176450;
   --step-hover: #124e3e;
 }
 
 [data-step="3"] {
-  --step-surface: #fff1c8;
+  --step-icon-bg: #fff4d8;
+  --step-icon-color: #b47b19;
   --step-border: #eedba3;
   --step-accent: #79500e;
   --step-hover: #5c390a;
 }
 
 .how-step-dialog-icon {
-  background: rgb(255 255 255 / 65%);
-  color: var(--step-accent);
+  background: var(--step-icon-bg, #e6f7f3);
+  color: var(--step-icon-color, #087f75);
 }
 
 .how-step-action {
-  background: var(--step-accent);
-  outline-color: var(--step-accent);
+  background: var(--step-accent, #087f75);
+  outline-color: var(--step-accent, #087f75);
 }
 
 .how-step-action:hover {
-  background: var(--step-hover);
+  background: var(--step-hover, #066c64);
 }
 
-.how-step-card:hover {
-  box-shadow: 0 8px 18px rgb(28 25 23 / 12%);
-}
-
-@media (min-width: 1024px) {
-  .how-step-card:nth-child(odd) { rotate: -2deg; }
-  .how-step-card:nth-child(even) { rotate: 2deg; }
+@media (prefers-reduced-motion: reduce) {
+  .how-step-card,
+  .how-step-icon { transition: none; }
 }
