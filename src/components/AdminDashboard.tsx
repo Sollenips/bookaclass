@@ -15,6 +15,7 @@ import { AdminTeachersTab } from '@/components/AdminTeachersTab';
 import { AdminWaitlistTab } from '@/components/AdminWaitlistTab';
 import { AdminRequestsTab } from '@/components/AdminRequestsTab';
 import { AdminBookingRequestsTab } from '@/components/AdminBookingRequestsTab';
+import { AdminOwnerActivityTab } from '@/components/AdminOwnerActivityTab';
 import { groupSchools, combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
@@ -27,7 +28,7 @@ type Props = {
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
-  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners'>('classes');
+  const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity'>('classes');
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
@@ -324,6 +325,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             ['waitlist', t('admin.waitlist')],
             ['members', lang === 'el' ? 'Μέλη' : 'Members'],
             ['owners', lang === 'el' ? 'Ιδιοκτήτες σχολών' : 'School owners'],
+            ['activity', lang === 'el' ? '\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03b9\u03b4\u03b9\u03bf\u03ba\u03c4\u03b7\u03c4\u03ce\u03bd' : 'Owner changes'],
           ] as const).map(([key, label, count]) => (
             <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}
               className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
@@ -388,6 +390,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           <AdminTeachersTab />
         ) : tab === 'owners' ? (
           <AdminSchoolOwnersTab schools={publishedSchoolGroups} storesError={storesError} onRetry={fetchData} />
+        ) : tab === 'activity' ? (
+          <AdminOwnerActivityTab />
         ) : tab === 'members' ? (
           <AdminMembersTab />
         ) : tab === 'waitlist' ? (
