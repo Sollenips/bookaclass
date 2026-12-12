@@ -38,6 +38,12 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
   const motion = useRef<Animation | null>(null);
   const closing = useRef(false);
 
+  const openStep = (index: number, card: HTMLButtonElement) => {
+    if (selected !== null) return;
+    trigger.current = card;
+    setSelected(index);
+  };
+
   useLayoutEffect(() => {
     const panel = dialog.current;
     const card = trigger.current;
@@ -87,10 +93,11 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
         {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
           return (
             <button type="button" key={item.title} data-step={index} aria-haspopup="dialog"
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') openStep(index, event.currentTarget);
+              }}
               onClick={(event) => {
-                if (selected !== null) return;
-                trigger.current = event.currentTarget;
-                setSelected(index);
+                openStep(index, event.currentTarget);
               }}
               className="how-step-card flex min-h-44 flex-col items-center justify-between gap-4 rounded-[1.4rem] border p-4 text-center text-base font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-56 sm:p-5 sm:text-lg">
               <span>{item[lang]}</span>
