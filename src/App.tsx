@@ -1,4 +1,4 @@
-import { FavoriteButton } from '@/components/FavoriteButton';
+const classesByCategory = new Map<string, ClassItem[]>();import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
@@ -267,7 +267,9 @@ function AppContent() {
   if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
-      const category = matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
+      const normalizedCategory = (lesson.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const isMartialArtsCategory = /^(martial arts?|πολεμικες τεχνες)$/.test(normalizedCategory);
+const category = isMartialArtsCategory ? 'Martial Arts' : matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
         : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
