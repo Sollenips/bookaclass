@@ -267,14 +267,15 @@ function AppContent() {
   if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
-      const category = filterCategory === 'Workshops' || lesson.category?.trim() === 'Workshops' ? 'Workshops'
+      const category = matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
         : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
         : matchesInterest('Yoga', lesson.category, lesson.title) ? 'Yoga'
         : lesson.category?.trim() === 'Artistic Activities' ? 'Other'
         : lesson.category?.trim() || 'Other';
-      const group = classesByCategory.get(category) ?? [];
+      if (category === 'Other') continue;
+const group = classesByCategory.get(category) ?? [];
       group.push(lesson);
       classesByCategory.set(category, group);
     }

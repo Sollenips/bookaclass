@@ -44,7 +44,7 @@ export function matchesInterest(interest: string, category: string, title = '') 
   const normalizedCategory = normalizeInterest(category);
   if (normalizedCategory === normalizeInterest(interest)) return true;
   const pattern = activityPatterns[interest];
-  return Boolean(pattern && (pattern.test(normalizedCategory) || pattern.test(normalizeInterest(title))));
+  return Boolean(normalizeInterest(title) === normalizeInterest(interest) || (pattern && (pattern.test(normalizedCategory) || pattern.test(normalizeInterest(title)))));
 }
 
 
