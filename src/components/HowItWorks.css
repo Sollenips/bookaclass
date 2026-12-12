@@ -53,11 +53,11 @@
 }
 
 [data-step="2"] {
-  --step-icon-bg: #e6f7f3;
-  --step-icon-color: #087f75;
-  --step-border: #bce7d4;
-  --step-accent: #176450;
-  --step-hover: #124e3e;
+  --step-icon-bg: #fff0e8;
+  --step-icon-color: #b75d3f;
+  --step-border: #f0cbbd;
+  --step-accent: #a65338;
+  --step-hover: #87412d;
 }
 
 [data-step="3"] {

@@ -1,6 +1,6 @@
 import './HowItWorks.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, MapPin, Search, Star, Store, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, MapPin, Search, Star, Store } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
 const STEPS = [
@@ -9,16 +9,6 @@ const STEPS = [
   { icon: MapPin, en: 'GO', el: '\u03a0\u03ae\u03b3\u03b1\u03b9\u03bd\u03b5', title: 'how.s3.title', desc: 'how.s3.desc' },
   { icon: Star, en: 'Join', el: '\u0393\u03af\u03bd\u03b5 \u03bc\u03ad\u03bb\u03bf\u03c2', title: 'student.join', desc: 'student.benefits' },
 ] as const;
-
-const STEP_SUMMARIES = {
-  el: [
-    '\u0391\u03bd\u03b1\u03ba\u03ac\u03bb\u03c5\u03c8\u03b5 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03b1 \u03ba\u03bf\u03bd\u03c4\u03ac \u03c3\u03bf\u03c5',
-    '\u0394\u03b9\u03ac\u03bb\u03b5\u03be\u03b5 \u03ce\u03c1\u03b1 \u03ba\u03b1\u03b9 \u03b6\u03ae\u03c4\u03b7\u03c3\u03b5 \u03c4\u03b7 \u03b8\u03ad\u03c3\u03b7 \u03c3\u03bf\u03c5',
-    '\u03a0\u03b1\u03c1\u03b1\u03ba\u03bf\u03bb\u03bf\u03cd\u03b8\u03b7\u03c3\u03b5 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03ac \u03c3\u03bf\u03c5',
-    '\u039a\u03ad\u03c1\u03b4\u03b9\u03c3\u03b5 \u03c0\u03c1\u03bf\u03bd\u03cc\u03bc\u03b9\u03b1 \u03ba\u03b1\u03b9 \u03bf\u03c1\u03b3\u03ac\u03bd\u03c9\u03c3\u03b5 \u03c4\u03b1 \u03b1\u03b3\u03b1\u03c0\u03b7\u03bc\u03ad\u03bd\u03b1 \u03c3\u03bf\u03c5',
-  ],
-  en: ['Discover classes near you', 'Choose a time and request your spot', 'Attend your class', 'Get member perks and save your favorites'],
-} as const;
 
 const fullPanel = 'polygon(0 0,100% 0,100% 33%,100% 66%,100% 100%,0 100%,0 66%,0 33%)';
 
@@ -136,12 +126,11 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
               onClick={(event) => {
                 openStep(index, event.currentTarget);
               }}
-              className="how-step-card flex min-h-64 flex-col items-center justify-center gap-4 rounded-[1.4rem] border p-5 text-center text-base font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-72 sm:p-6 sm:text-lg">
-              <span className="how-step-icon grid h-20 w-20 place-items-center rounded-[1.35rem]" aria-hidden="true">
-                <Icon className="h-10 w-10" strokeWidth={2.25} />
+              className="how-step-card flex min-h-[204px] flex-col items-center justify-center gap-5 rounded-[1.4rem] border p-5 text-center text-base font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-[204px] sm:p-5 sm:text-lg">
+              <span className="how-step-icon grid h-24 w-24 place-items-center rounded-[1.4rem]" aria-hidden="true">
+                <Icon className="h-11 w-11" strokeWidth={2.25} />
               </span>
-              <span className="mt-1">{item[lang]}</span>
-              <span className="max-w-[15rem] text-sm font-normal leading-relaxed text-stone-500">{STEP_SUMMARIES[lang][index]}</span>
+              <span>{item[lang]}</span>
             </button>
           );
         })}
@@ -156,14 +145,10 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
         className="how-step-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border p-6 text-stone-900 shadow-2xl sm:p-8">
         {step && (
           <>
-            <div className="mb-4 flex items-start justify-between gap-4">
+            <div className="mb-4 flex items-start gap-4">
               <span className="how-step-dialog-icon grid h-14 w-14 place-items-center rounded-xl">
                 <step.icon className="h-7 w-7" aria-hidden="true" />
               </span>
-              <button type="button" autoFocus aria-label={lang === 'el' ? 'Κλείσιμο' : 'Close'} onClick={() => dismiss()}
-                className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-teal-50 focus-visible:outline-teal-700">
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
             </div>
             <h3 id="how-step-title" className="text-xl font-bold sm:text-2xl">{t(step.title)}</h3>
             <p id="how-step-description" className="mt-2 text-sm leading-relaxed text-stone-600">
