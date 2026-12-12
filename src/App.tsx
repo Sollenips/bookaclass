@@ -251,7 +251,7 @@ function AppContent() {
       if (selectedSchool && !selectedSchool.storeIds.has(cls.store_id)) return false;
       if (filterArea !== 'all' && !areasMatch(cls.store?.area, filterArea)) return false;
       if (selectedClassGroup && classGroup(cls) !== selectedClassGroup) return false;
-      if (!matchesInterest(filterCategory, cls.category, cls.title)) return false;
+      const matchesClassCategory = matchesInterest(filterCategory, cls.category, cls.title); const matchesSchoolCategory = filterCategory === 'Workshops' && matchesInterest(filterCategory, cls.store?.category ?? ''); if (!matchesClassCategory && !matchesSchoolCategory) return false;
       if (!matchesAge(cls, filterAge)) return false;
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
       return includesSearch(q, cls.title, cls.instructor, cls.category, cls.store?.name, cls.store?.address,
@@ -267,7 +267,7 @@ function AppContent() {
   if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
-      const category = lesson.category?.trim() === 'Workshops' ? 'Workshops'
+      const category = filterCategory === 'Workshops' || lesson.category?.trim() === 'Workshops' ? 'Workshops'
         : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
