@@ -6,9 +6,10 @@ type Props = {
   description: string | null | undefined;
   name: string;
   subject: 'class' | 'school';
+  placement?: 'inline' | 'photo';
 };
 
-export function DescriptionInfo({ description, name, subject }: Props) {
+export function DescriptionInfo({ description, name, subject, placement = 'inline' }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -36,13 +37,15 @@ export function DescriptionInfo({ description, name, subject }: Props) {
 
   const heading = subject === 'class' ? t('info.classDescription') : t('info.schoolDescription');
 
+  const photoPlacement = placement === 'photo';
+
   return (
-    <span ref={containerRef} className="group/info relative inline-flex shrink-0 align-middle" onClick={(event) => event.stopPropagation()}>
+    <span ref={containerRef} className={`group/info relative ${photoPlacement ? 'absolute right-3 top-3 z-30' : 'inline-flex shrink-0 align-middle'}`} onClick={(event) => event.stopPropagation()}>
       <button
         type="button"
         aria-label={t('info.showDescription', { subject: name })}
         aria-expanded={open}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-teal-200 bg-teal-50 text-teal-800 transition hover:border-teal-400 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-teal-200 bg-white/95 text-teal-800 shadow-sm transition hover:border-teal-400 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
         onClick={() => setOpen((value) => !value)}
       >
         <Info aria-hidden="true" className="h-3.5 w-3.5" />
@@ -50,7 +53,7 @@ export function DescriptionInfo({ description, name, subject }: Props) {
       <span
         role="group"
         aria-label={heading}
-        className={`absolute left-0 top-full z-[60] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-teal-100 bg-white p-3 text-left shadow-xl transition duration-150 ${open
+        className={`absolute ${photoPlacement ? 'right-0' : 'left-0'} top-full z-[60] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-teal-100 bg-white p-3 text-left shadow-xl transition duration-150 ${open
           ? 'visible translate-y-0 opacity-100'
           : 'invisible translate-y-1 opacity-0 group-hover/info:visible group-hover/info:translate-y-0 group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:translate-y-0 group-focus-within/info:opacity-100'}`}
       >

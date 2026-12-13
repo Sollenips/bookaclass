@@ -44,21 +44,24 @@ export function ClassCard({ cls, cover, ratings, onSelect, onTrial, onEnroll, on
       className="group cursor-pointer text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-lg hover:border-teal-200 transition-all duration-200 flex flex-col"
     >
       {/* Image */}
-      <div className="relative h-44 shrink-0 overflow-hidden rounded-t-2xl bg-stone-100">
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={cls.title}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300">
-            <Calendar className="w-10 h-10" />
-          </div>
-        )}
+      <div className="relative h-44 shrink-0 rounded-t-2xl bg-white">
+        <div className="absolute inset-0 overflow-hidden rounded-t-2xl">
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={cls.title}
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-stone-300">
+              <Calendar className="w-10 h-10" />
+            </div>
+          )}
+        </div>
+        <DescriptionInfo description={cls.store?.description} name={cls.store?.name ?? ''} subject="school" placement="photo" />
         <span
-          className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[cls.category] ?? ''}`}
+          className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[cls.category] ?? ''}`}
         >
           {tCat(cls.category)}
         </span>
@@ -68,7 +71,6 @@ export function ClassCard({ cls, cover, ratings, onSelect, onTrial, onEnroll, on
       <div className="p-4 flex-1 flex flex-col">
         <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-400">
           <span>{cls.store?.name}</span>
-          <DescriptionInfo description={cls.store?.description} name={cls.store?.name ?? ''} subject="school" />
         </p>
         <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-stone-900 group-hover:text-teal-600 transition-colors">
           {cls.title}
