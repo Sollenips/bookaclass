@@ -168,6 +168,7 @@ export type ClassItem = {
   description: string;
   category: string;
   instructor: string;
+  teacher_id?: string | null;
   age_min: number;
   age_max: number | null;
   price_eur: number;

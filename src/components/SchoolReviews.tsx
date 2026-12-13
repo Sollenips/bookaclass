@@ -6,10 +6,15 @@ import { useI18n } from '@/lib/i18n';
 export type SchoolReview = {
   id: string;
   store_id: string;
+  class_id: string | null;
+  teacher_id: string | null;
   author_name: string;
   rating: number;
   comment: string | null;
   hidden: boolean;
+  created_at: string;
+  class: { title: string } | null;
+  teacher: { name: string } | null;
 };
 
 export function useSchoolReviews(admin: boolean) {
@@ -17,7 +22,7 @@ export function useSchoolReviews(admin: boolean) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let current = true;
-    void supabase.from('school_reviews').select('id,store_id,author_name,rating,comment,hidden')
+    void supabase.from('school_reviews').select('id,store_id,class_id,teacher_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title),teacher:teachers!school_reviews_teacher_id_fkey(name)')
       .order('created_at', { ascending: false }).then(({ data, error }) => {
         if (!current) return;
         setFailed(Boolean(error));
@@ -40,11 +45,12 @@ export function SchoolReviewRating({ ratings }: { ratings: number[] }) {
   );
 }
 
-export function SchoolReviews({ reviews, failed, admin, onModerate }: {
+export function SchoolReviews({ reviews, failed, admin, onModerate, heading }: {
   reviews: SchoolReview[];
   failed: boolean;
   admin: boolean;
-  onModerate: (id: string, hidden: boolean) => Promise<boolean>;
+  onModerate?: (id: string, hidden: boolean) => Promise<boolean>;
+  heading?: string;
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState('');
@@ -54,7 +60,7 @@ export function SchoolReviews({ reviews, failed, admin, onModerate }: {
   return (
     <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">{t('reviews.title')}</h2>
+        <h2 className="text-lg font-bold">{heading ?? t('reviews.title')}</h2>
         <SchoolReviewRating ratings={visible.map(({ rating }) => rating)} />
       </div>
       {failed || error ? <p role="alert" className="mt-2 text-sm text-rose-700">{t('reviews.error')}</p> : null}
@@ -68,8 +74,15 @@ export function SchoolReviews({ reviews, failed, admin, onModerate }: {
               <span className="text-xs text-teal-700">{t('reviews.verified')}</span>
               {review.hidden && <span className="text-xs text-stone-500">{t('reviews.hidden')}</span>}
             </div>
+            {(review.class?.title || review.teacher?.name) && (
+              <p className="mt-1 text-xs text-stone-500">
+                {review.class?.title && <span>{t('reviews.classLabel')}: {review.class.title}</span>}
+                {review.class?.title && review.teacher?.name && ' · '}
+                {review.teacher?.name && <span>{t('reviews.teacherLabel')}: {review.teacher.name}</span>}
+              </p>
+            )}
             {review.comment && <p className="mt-1 whitespace-pre-wrap break-words text-stone-700">{review.comment}</p>}
-            {admin && (
+            {admin && onModerate && (
               <button type="button" disabled={!!busy} className="mt-2 text-sm font-medium text-teal-800 underline"
                 onClick={async () => {
                   setBusy(review.id);

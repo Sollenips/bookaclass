@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+.search-results-background {
+  background-color: #f5fbf8;
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(35, 145, 122, 0.08) 0 74px, transparent 76px),
+    radial-gradient(circle at 91% 30%, rgba(35, 145, 122, 0.07) 0 112px, transparent 114px),
+    radial-gradient(circle at 28% 82%, rgba(35, 145, 122, 0.055) 0 88px, transparent 90px),
+    radial-gradient(circle at 76% 94%, rgba(35, 145, 122, 0.045) 0 58px, transparent 60px),
+    linear-gradient(135deg, #f8fcfa, #edf8f3);
+}
+
 /* ===== Colorblind accessibility mode ===== */
 /* When cb-mode is active, category badges use high-contrast patterns + labels
    instead of relying on color hue alone. We also boost contrast site-wide. */

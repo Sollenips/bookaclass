@@ -3,8 +3,9 @@ import { GraduationCap } from 'lucide-react';
 import { supabase, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
+import { SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
 
-export function TeamSection({ storeId }: { storeId: string }) {
+export function TeamSection({ storeId, reviews }: { storeId: string; reviews: SchoolReview[] }) {
   const { t } = useI18n();
   const [teachers, setTeachers] = useState<Teacher[]>([]);
 
@@ -39,7 +40,9 @@ export function TeamSection({ storeId }: { storeId: string }) {
         {t('teachers.meetTeachers')}
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {teachers.map((teacher) => (
+        {teachers.map((teacher) => {
+          const teacherReviews = reviews.filter((review) => review.teacher_id === teacher.id && !review.hidden);
+          return (
           <div key={teacher.id} className="bg-white rounded-2xl border border-stone-200 p-4 flex gap-4">
             <div className="w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-stone-100">
               {teacher.photo_url ? (
@@ -52,6 +55,7 @@ export function TeamSection({ storeId }: { storeId: string }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="font-bold text-stone-900 truncate">{teacher.name}</h4>
+              {teacherReviews.length > 0 && <div className="mt-1"><SchoolReviewRating ratings={teacherReviews.map((review) => review.rating)} /></div>}
               {(teacher.academic_status || teacher.other_qualification) && (
                 <p className="text-sm text-teal-700 font-medium mt-0.5">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
               )}
@@ -63,7 +67,8 @@ export function TeamSection({ storeId }: { storeId: string }) {
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

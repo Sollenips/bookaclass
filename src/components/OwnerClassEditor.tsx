@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseLessonCost } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18n';
-import { supabase, type ClassItem } from '@/lib/supabase';
+import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
-type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
+type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
 type DayKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type ScheduleSlot = { day: DayKey | ''; start: string; end: string };
 
@@ -56,9 +56,11 @@ const times = Array.from({ length: 24 * 4 }, (_, index) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 });
 
-export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
+export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoolName, teachers }: {
   item: OwnerClass;
   schoolDescription?: string | null;
+  schoolName: string;
+  teachers: Teacher[];
   mode: 'schedule' | 'price';
   onSaved: (changes: ClassChanges) => void;
 }) {
@@ -74,6 +76,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [description, setDescription] = useState(() => getClassSpecificDescription(item.description, schoolDescription) ?? '');
+  const [teacherId, setTeacherId] = useState(item.teacher_id ?? '');
 
   const nextCapacity = unlimited ? UNLIMITED_CAPACITY : Number(capacity);
   const nextPrice = Number(priceAmount.replace(',', '.'));
@@ -104,6 +107,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
         capacity: mode === 'schedule' ? nextCapacity : item.capacity,
         price_eur: mode === 'price' ? nextPrice : item.price_eur,
         schedule_cost: mode === 'price' ? `${priceAmount.trim().replace(',', '.')} / ${priceUnit}` : item.schedule_cost,
+        teacher_id: mode === 'schedule' ? teacherId || null : item.teacher_id ?? null,
+        instructor: mode === 'schedule' ? teachers.find((teacher) => teacher.id === teacherId)?.name ?? schoolName : item.instructor,
       };
       const { data, error: saveError } = await supabase.rpc('owner_update_class_details', {
         p_class_id: item.id,
@@ -118,6 +123,16 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
       if (saveError || !data) {
         setError(t('owner.saveError'));
         return;
+      }
+      if (mode === 'schedule' && (updates.teacher_id !== (item.teacher_id ?? null))) {
+        const { error: teacherError } = await supabase.rpc('owner_assign_class_teacher', {
+          p_class_id: item.id,
+          p_teacher_id: updates.teacher_id,
+        });
+        if (teacherError) {
+          setError(t('owner.saveError'));
+          return;
+        }
       }
       onSaved(updates);
     } catch {
@@ -145,6 +160,14 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
             <span id={`class-description-hint-${item.id}`} className="mt-1 block text-xs font-normal text-stone-500">
               {t('owner.classDescriptionHint')} · {description.length}/1000
             </span>
+          </label>
+          <label className="block text-sm font-medium text-stone-700">
+            {t('owner.classInstructor')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span>
+            <select value={teacherId} onChange={(event) => setTeacherId(event.target.value)}
+              className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
+              <option value="">{t('owner.noInstructor')}</option>
+              {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name}</option>)}
+            </select>
           </label>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium text-stone-700">{t('owner.daysAndTimes')}</legend>

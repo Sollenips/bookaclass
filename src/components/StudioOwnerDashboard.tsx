@@ -12,6 +12,7 @@ import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
+import { SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
 
 type Props = {
   onBack: () => void;
@@ -22,11 +23,12 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
-  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability'>[] | null>(null);
+  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability' | 'teacher_id' | 'instructor'>[] | null>(null);
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [ownerReviews, setOwnerReviews] = useState<SchoolReview[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showStudioForm, setShowStudioForm] = useState(false);
@@ -41,17 +43,19 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
     if (!ownedStoreId) return;
     setLoading(true);
     setError(null);
-    const [storeRes, classesRes, teachersRes, bookingsRes] = await Promise.all([
+    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
-      supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability').eq('store_id', ownedStoreId).order('title'),
+      supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
+      supabase.from('school_reviews').select('id,store_id,class_id,teacher_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title),teacher:teachers!school_reviews_teacher_id_fkey(name)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
     ]);
     if (storeRes.error) setError(t('owner.loadError'));
     setStore(storeRes.data as Store | null);
     setClasses(classesRes.error ? null : classesRes.data);
     setTeachersUnavailable(Boolean(teachersRes.error));
     setTeachers((teachersRes.data ?? []) as Teacher[]);
+    setOwnerReviews(reviewsRes.error ? null : reviewsRes.data as SchoolReview[]);
     setPendingBookings(bookingsRes.error ? null : (bookingsRes.data ?? []).filter((row: { status: string }) => row.status === 'pending').length);
     setLoading(false);
   }, [ownedStoreId, t]);
@@ -211,7 +215,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                           </button>
                         </div>
                         {open && <div id={`class-changes-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
-                          <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} onSaved={(updates) => {
+                          <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} schoolName={store.name} teachers={teachers} onSaved={(updates) => {
                             setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
                             setEditingAvailability(null);
                             showFlash(t('owner.classUpdated'));
@@ -242,7 +246,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                           </button>
                         </div>
                         {open && <div id={`class-price-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
-                          <OwnerClassEditor mode="price" item={item} onSaved={(updates) => {
+                          <OwnerClassEditor mode="price" item={item} schoolName={store.name} teachers={teachers} onSaved={(updates) => {
                             setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
                             setEditingAvailability(null);
                             showFlash(t('owner.priceUpdated'));
@@ -254,6 +258,41 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                 </ul>
               )}
             </section>
+
+            <details className="rounded-xl border border-stone-200 bg-white p-4">
+              <summary className="cursor-pointer text-sm font-semibold text-teal-800">
+                {t('reviews.title')}{ownerReviews && ` (${ownerReviews.length})`}
+              </summary>
+              <div className="mt-4">
+                {ownerReviews === null ? (
+                  <p role="alert" className="text-sm text-rose-700">{t('reviews.error')}</p>
+                ) : ownerReviews.length === 0 ? (
+                  <p className="text-sm text-stone-500">{t('reviews.empty')}</p>
+                ) : (
+                  <>
+                    <SchoolReviewRating ratings={ownerReviews.map((review) => review.rating)} />
+                    <ul className="mt-2 divide-y divide-stone-100">
+                      {ownerReviews.map((review) => (
+                        <li key={review.id} className="py-3 text-sm">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <strong>{review.author_name}</strong>
+                            <span className="text-amber-800">★ {review.rating} / 5</span>
+                            <time className="text-xs text-stone-400" dateTime={review.created_at}>
+                              {new Date(review.created_at).toLocaleDateString(el ? 'el-GR' : 'en-US')}
+                            </time>
+                          </div>
+                          <p className="mt-1 text-xs text-stone-500">
+                            {review.class?.title ? `${t('reviews.classLabel')}: ${review.class.title}` : t('reviews.schoolLabel')}
+                            {review.teacher?.name && ` · ${t('reviews.teacherLabel')}: ${review.teacher.name}`}
+                          </p>
+                          {review.comment && <p className="mt-1 whitespace-pre-wrap break-words text-stone-700">{review.comment}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </details>
 
             <details className="rounded-xl border border-stone-200 bg-white p-4">
               <summary className="cursor-pointer text-sm font-semibold text-teal-800">

@@ -68,6 +68,16 @@ function includesSearch(query: string, ...values: (string | null | undefined)[])
   return !query || values.some((value) => value != null && normalizeSearch(value).includes(query));
 }
 
+function categoryForClass(lesson: Pick<ClassItem, 'category' | 'title'>) {
+  const title = normalizeSearch(lesson.title);
+  // Some older studio imports copied the studio's main category onto every
+  // class. Prefer an unmistakable activity in the class title in that case.
+  if (/(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title)) return 'Art';
+  if (/(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title)) return 'Theater';
+  if (/(?:^|\s)(?:χορευ\p{L}*|χορο\p{L}*|zumba|latin|dance|danc\p{L}*|k pop|hip hop)(?:\s|$)/u.test(title)) return 'Dance';
+  return lesson.category?.trim() || 'Other';
+}
+
 const CLASS_GROUPS = [
   { key: 'groupMartial', icon: Swords, categories: ['Martial Arts', 'Kick Boxing'] },
   { key: 'groupDance', icon: Footprints, categories: ['Dance'] },
@@ -83,7 +93,7 @@ const CLASS_GROUPS = [
 type ClassGroup = (typeof CLASS_GROUPS)[number]['key'];
 
 function classGroup(lesson: ClassItem): ClassGroup {
-  const activity = normalizeSearch(`${lesson.category} ${lesson.title}`);
+  const activity = normalizeSearch(`${categoryForClass(lesson)} ${lesson.title}`);
   if (/μελετη|σχολικη υποστηριξη|ενισχυτικη διδασκαλια|\b(?:study|tutoring|school support)\b/u.test(activity)) return 'groupStudy';
   if (/κεραμικ|πηλο|\b(?:ceramics?|pottery|clay)\b/u.test(activity)) return 'groupArt';
   if (matchesInterest('Cross Training', lesson.category, lesson.title)) return 'groupSports';
@@ -251,11 +261,12 @@ function AppContent() {
       if (selectedSchool && !selectedSchool.storeIds.has(cls.store_id)) return false;
       if (filterArea !== 'all' && !areasMatch(cls.store?.area, filterArea)) return false;
       if (selectedClassGroup && classGroup(cls) !== selectedClassGroup) return false;
-      const matchesClassCategory = matchesInterest(filterCategory, cls.category, cls.title); const matchesSchoolCategory = filterCategory === 'Workshops' && matchesInterest(filterCategory, cls.store?.category ?? ''); if (!matchesClassCategory && !matchesSchoolCategory) return false;
+      const matchesClassCategory = matchesInterest(filterCategory, categoryForClass(cls), cls.title); const matchesSchoolCategory = filterCategory === 'Workshops' && matchesInterest(filterCategory, cls.store?.category ?? ''); if (!matchesClassCategory && !matchesSchoolCategory) return false;
       if (!matchesAge(cls, filterAge)) return false;
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
-      return includesSearch(q, cls.title, cls.instructor, cls.category, cls.store?.name, cls.store?.address,
-        tCat(cls.category, 'el'), tCat(cls.category, 'en'), cls.store?.area,
+      const classCategory = categoryForClass(cls);
+      return includesSearch(q, cls.title, cls.instructor, classCategory, cls.store?.name, cls.store?.address,
+        tCat(classCategory, 'el'), tCat(classCategory, 'en'), cls.store?.area,
         cls.store ? tArea(cls.store.area) : undefined);
     });
   }, [classes, search, selectedSchool, selectedClassGroup, filterArea, filterCategory, filterAge, todayOnly, todayWeekday, tCat, tArea]);
@@ -267,15 +278,16 @@ function AppContent() {
   if (showResultCategoryCards) {
     for (const lesson of filteredClasses) {
       const title = normalizeSearch(lesson.title);
-      const normalizedCategory = (lesson.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+      const effectiveCategory = categoryForClass(lesson);
+      const normalizedCategory = effectiveCategory.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
       const isMartialArtsCategory = /^(?:martial arts?|\u03c0\u03bf\u03bb\u03b5\u03bc\u03b9\u03ba\u03b5\u03c2 \u03c4\u03b5\u03c7\u03bd\u03b5\u03c2)$/.test(normalizedCategory);
       const category = isMartialArtsCategory ? 'Martial Arts' : matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
         : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
         : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
         : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
-        : matchesInterest('Yoga', lesson.category, lesson.title) ? 'Yoga'
-        : lesson.category?.trim() === 'Artistic Activities' ? 'Other'
-        : lesson.category?.trim() || 'Other';
+        : matchesInterest('Yoga', effectiveCategory, lesson.title) ? 'Yoga'
+        : effectiveCategory === 'Artistic Activities' ? 'Other'
+        : effectiveCategory || 'Other';
       if (category === 'Other') continue;
 const group = classesByCategory.get(category) ?? [];
       group.push(lesson);
@@ -317,8 +329,8 @@ const group = classesByCategory.get(category) ?? [];
 
     return classes.some((cls) => storeIds.has(cls.store_id)
       && matchesAge(cls, filterAge)
-      && matchesInterest(filterCategory, cls.category, cls.title)
-      && (matchesSchoolQuery || includesSearch(schoolQuery, cls.title, cls.category, tCat(cls.category, 'el'), tCat(cls.category, 'en'))));
+      && matchesInterest(filterCategory, categoryForClass(cls), cls.title)
+      && (matchesSchoolQuery || includesSearch(schoolQuery, cls.title, categoryForClass(cls), tCat(categoryForClass(cls), 'el'), tCat(categoryForClass(cls), 'en'))));
   });
 
   const mapSchools = [...schoolGroups].flatMap(([key, group]) => {
@@ -494,6 +506,7 @@ const group = classesByCategory.get(category) ?? [];
       <ClassCard
         key={cls.id}
         cls={cls}
+        ratings={reviews.filter((review) => review.class_id === cls.id && !review.hidden).map((review) => review.rating)}
         cover={classSchoolCovers.get(cls.store_id)}
         onSelect={handleSelectClass}
         onTrial={(c) => handleStartRequest(c, 'trial')}
@@ -700,7 +713,7 @@ const group = classesByCategory.get(category) ?? [];
       )}
 
       {browseMode !== 'categories' && (
-        <div className={selectedSchool ? detailBackground : undefined}>
+        <div className={selectedSchool ? detailBackground : showSearchResults || browseMode === 'classes' ? 'search-results-background' : undefined}>
           <section hidden={browseMode !== 'classes' && !showSearchResults} id="classes" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-28 md:scroll-mt-20">
             {todayOnly && <h2 className="mb-4 text-2xl font-bold">{t('filter.today')}</h2>}
             {selectedSchool && (
@@ -901,6 +914,10 @@ const group = classesByCategory.get(category) ?? [];
         return selectedClass && (
           <ClassDetail
             cls={classes.find((lesson) => lesson.id === selectedClass.id) ?? selectedClass}
+            reviews={reviews.filter((review) => review.class_id === selectedClass.id && (isAdmin || !review.hidden))}
+            reviewsFailed={reviewsFailed}
+            reviewAdmin={isAdmin}
+            onModerateReview={moderateReview}
             favorite={renderFavorite('classes', selectedClass.id, selectedClass.title, 'absolute right-3 top-3')}
             schoolCover={classSchoolCovers.get(selectedClass.store_id)}
             onBack={handleBackToClasses}

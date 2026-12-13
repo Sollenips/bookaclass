@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n';
 import { TeamSection } from '@/components/TeamSection';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { getClassSpecificDescription } from '@/lib/descriptions';
+import { SchoolReviews, type SchoolReview } from '@/components/SchoolReviews';
 
 type Props = {
   cls: ClassItem;
@@ -19,9 +20,13 @@ type Props = {
   onTrial: (cls: ClassItem) => void;
   onEnroll: (cls: ClassItem) => void;
   onWaitlist: (cls: ClassItem) => void;
+  reviews: SchoolReview[];
+  reviewsFailed: boolean;
+  reviewAdmin: boolean;
+  onModerateReview?: (id: string, hidden: boolean) => Promise<boolean>;
 };
 
-export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist }: Props) {
+export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist, reviews, reviewsFailed, reviewAdmin, onModerateReview }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
   const classDescription = getClassSpecificDescription(cls.description, store?.description);
@@ -107,7 +112,9 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
             </div>
           )}
 
-          <TeamSection storeId={cls.store_id} />
+          <TeamSection storeId={cls.store_id} reviews={reviews} />
+          <SchoolReviews reviews={reviews} failed={reviewsFailed} admin={reviewAdmin}
+            onModerate={onModerateReview} heading={t('reviews.classTitle')} />
 
           {/* Studio details: manager, accessibility, rates, schedule */}
           <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5">

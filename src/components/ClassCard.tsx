@@ -9,9 +9,11 @@ import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { DescriptionInfo } from '@/components/DescriptionInfo';
 import { getClassSpecificDescription } from '@/lib/descriptions';
+import { SchoolReviewRating } from '@/components/SchoolReviews';
 
 type Props = {
   cls: ClassItem;
+  ratings: number[];
   cover?: string;
   onSelect: (cls: ClassItem) => void;
   onTrial: (cls: ClassItem) => void;
@@ -19,7 +21,7 @@ type Props = {
   onWaitlist: (cls: ClassItem) => void;
 };
 
-export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist }: Props) {
+export function ClassCard({ cls, cover, ratings, onSelect, onTrial, onEnroll, onWaitlist }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const imageUrl = cover ?? cls.image_url;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
@@ -72,6 +74,7 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
           {cls.title}
           <DescriptionInfo description={classDescription} name={cls.title} subject="class" />
         </h3>
+        {ratings.length > 0 && <div className="mb-2"><SchoolReviewRating ratings={ratings} /></div>}
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-500 mb-3">
           <span className="inline-flex items-center gap-1">
