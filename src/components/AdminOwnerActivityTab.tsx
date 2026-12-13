@@ -29,6 +29,8 @@ const labels: Record<string, { el: string; en: string }> = {
   capacity: { el: '\u0394\u03b9\u03b1\u03b8\u03ad\u03c3\u03b9\u03bc\u03b5\u03c2 \u03b8\u03ad\u03c3\u03b5\u03b9\u03c2', en: 'Available places' },
   price_eur: { el: '\u03a4\u03b9\u03bc\u03ae', en: 'Price' },
   schedule_cost: { el: '\u03a4\u03b9\u03bc\u03ae \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03bf\u03c2', en: 'Class price' },
+  age_min: { el: '\u0395\u03bb\u03ac\u03c7\u03b9\u03c3\u03c4\u03b7 \u03b7\u03bb\u03b9\u03ba\u03af\u03b1', en: 'Minimum age' },
+  age_max: { el: '\u039c\u03ad\u03b3\u03b9\u03c3\u03c4\u03b7 \u03b7\u03bb\u03b9\u03ba\u03af\u03b1', en: 'Maximum age' },
 };
 
 function displayValue(field: string, value: string | null, el: boolean) {

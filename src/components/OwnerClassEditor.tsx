@@ -4,8 +4,8 @@ import { parseLessonCost } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18n';
 import { supabase, type ClassItem } from '@/lib/supabase';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
-type ClassChanges = Pick<ClassItem, 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
+type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
 type DayKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type ScheduleSlot = { day: DayKey | ''; start: string; end: string };
 
@@ -55,8 +55,9 @@ const times = Array.from({ length: 24 * 4 }, (_, index) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 });
 
-export function OwnerClassEditor({ item, mode, onSaved }: {
+export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
   item: OwnerClass;
+  schoolDescription?: string | null;
   mode: 'schedule' | 'price';
   onSaved: (changes: ClassChanges) => void;
 }) {
@@ -64,16 +65,28 @@ export function OwnerClassEditor({ item, mode, onSaved }: {
   const [slots, setSlots] = useState(() => parseSchedule(item.weekly_schedule ?? ''));
   const [unlimited, setUnlimited] = useState(isUnlimitedCapacity(item.capacity));
   const [capacity, setCapacity] = useState(unlimited ? '' : String(Math.max(0, item.capacity)));
+  const [ageMin, setAgeMin] = useState(String(item.age_min));
+  const [ageMax, setAgeMax] = useState(item.age_max?.toString() ?? '');
   const parsedPrice = parseLessonCost(item.schedule_cost ?? '');
   const [priceAmount, setPriceAmount] = useState(parsedPrice.unit === 'legacy' ? String(item.price_eur) : parsedPrice.amount);
   const [priceUnit, setPriceUnit] = useState<'class' | 'month'>(parsedPrice.unit === 'month' ? 'month' : 'class');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [description, setDescription] = useState(() => {
+    const normalizeDescription = (value: string | null | undefined) => value?.trim().replace(/\s+/g, ' ').toLowerCase() ?? '';
+    const classText = normalizeDescription(item.description);
+    const schoolText = normalizeDescription(schoolDescription);
+    return classText && classText === schoolText ? '' : item.description ?? '';
+  });
 
   const nextCapacity = unlimited ? UNLIMITED_CAPACITY : Number(capacity);
   const nextPrice = Number(priceAmount.replace(',', '.'));
   const validCapacity = unlimited || (capacity.trim() !== '' && Number.isInteger(nextCapacity)
     && nextCapacity >= 0 && nextCapacity < UNLIMITED_CAPACITY);
+  const nextAgeMin = Number(ageMin);
+  const nextAgeMax = ageMax.trim() === '' ? null : Number(ageMax);
+  const validAgeRange = ageMin.trim() !== '' && Number.isInteger(nextAgeMin) && nextAgeMin >= 0 && nextAgeMin <= 120
+    && (nextAgeMax === null || (Number.isInteger(nextAgeMax) && nextAgeMax >= nextAgeMin && nextAgeMax <= 120));
   const validPrice = priceAmount.trim() !== '' && Number.isFinite(nextPrice) && nextPrice >= 0 && nextPrice <= 99_999_999.99;
   const validSchedule = slots.length > 0 && slots.every((slot) => slot.day !== '' && slot.start !== '' && slot.end !== '' && slot.end > slot.start);
   const nextSchedule = slots.map((slot) => `${slot.day} ${slot.start}-${slot.end}`).join(', ');
@@ -83,11 +96,14 @@ export function OwnerClassEditor({ item, mode, onSaved }: {
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || (mode === 'schedule' && (!validCapacity || !validSchedule)) || (mode === 'price' && !validPrice)) return;
+    if (saving || (mode === 'schedule' && (!validCapacity || !validSchedule || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
     setSaving(true);
     setError('');
     try {
       const updates: ClassChanges = {
+        description: mode === 'schedule' ? description.trim() : item.description,
+        age_min: mode === 'schedule' ? nextAgeMin : item.age_min,
+        age_max: mode === 'schedule' ? nextAgeMax : item.age_max,
         weekly_schedule: mode === 'schedule' ? nextSchedule : item.weekly_schedule,
         capacity: mode === 'schedule' ? nextCapacity : item.capacity,
         price_eur: mode === 'price' ? nextPrice : item.price_eur,
@@ -99,6 +115,9 @@ export function OwnerClassEditor({ item, mode, onSaved }: {
         p_capacity: updates.capacity,
         p_price_eur: updates.price_eur,
         p_schedule_cost: updates.schedule_cost,
+        p_description: updates.description,
+        p_age_min: updates.age_min,
+        p_age_max: updates.age_max,
       });
       if (saveError || !data) {
         setError(t('owner.saveError'));
@@ -116,41 +135,74 @@ export function OwnerClassEditor({ item, mode, onSaved }: {
     <form onSubmit={(event) => void save(event)} className="space-y-3 rounded-xl bg-stone-50 p-3 sm:p-4">
       {mode === 'schedule' ? (
         <>
+          <label className="block text-sm font-medium text-stone-700">
+            {t('owner.classDescription')}
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={t('owner.classDescriptionPlaceholder')}
+              maxLength={1000}
+              rows={4}
+              className="mt-1 block w-full resize-y rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal"
+              aria-describedby={`class-description-hint-${item.id}`}
+            />
+            <span id={`class-description-hint-${item.id}`} className="mt-1 block text-xs font-normal text-stone-500">
+              {t('owner.classDescriptionHint')} · {description.length}/1000
+            </span>
+          </label>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium text-stone-700">{t('owner.daysAndTimes')}</legend>
             {slots.map((slot, index) => (
-              <div key={index} className="flex flex-wrap items-end gap-2">
-                <label className="min-w-36 flex-1 text-sm font-medium text-stone-700">
+              <div key={index} className="grid grid-cols-[1.25fr_1fr_1fr] items-end gap-2">
+                <label className="min-w-0 text-sm font-medium text-stone-700">
                   {index === 0 ? t('owner.day') : `${t('owner.day')} ${index + 1}`}
                   <select required value={slot.day} onChange={(event) => updateSlot(index, { day: event.target.value as DayKey | '' })}
-                    className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
+                    className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">{t('owner.chooseDay')}</option>
                     {days.map((day) => <option key={day} value={day}>{t(`lf.${day}`)}</option>)}
                   </select>
                 </label>
-                <label className="min-w-28 flex-1 text-sm font-medium text-stone-700">
+                <label className="min-w-0 text-sm font-medium text-stone-700">
                   {t('owner.startTime')}
                   <select required value={slot.start} onChange={(event) => updateSlot(index, { start: event.target.value })}
-                    className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
+                    className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">--:--</option>
                     {times.map((time) => <option key={time} value={time}>{time}</option>)}
                   </select>
                 </label>
-                <label className="min-w-28 flex-1 text-sm font-medium text-stone-700">
+                <label className="min-w-0 text-sm font-medium text-stone-700">
                   {t('owner.endTime')}
                   <select required value={slot.end} onChange={(event) => updateSlot(index, { end: event.target.value })}
-                    className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
+                    className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">--:--</option>
                     {times.map((time) => <option key={time} value={time}>{time}</option>)}
                   </select>
                 </label>
                 {slots.length > 1 && <button type="button" onClick={() => setSlots((current) => current.filter((_, slotIndex) => slotIndex !== index))}
-                  className="rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-700 hover:bg-white">{t('owner.removeTime')}</button>}
+                  className="col-span-3 justify-self-end rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-700 hover:bg-white">{t('owner.removeTime')}</button>}
               </div>
             ))}
             <button type="button" onClick={() => setSlots((current) => [...current, { day: '', start: '', end: '' }])}
               className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">{t('owner.addTime')}</button>
             {!validSchedule && <p className="text-xs text-rose-700">{t('owner.scheduleInvalid')}</p>}
+          </fieldset>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-stone-700">{t('detail.ageRange')}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-sm font-medium text-stone-700">
+                {t('form.ageMin')}
+                <input type="number" min={0} max={120} step={1} required value={ageMin}
+                  onChange={(event) => setAgeMin(event.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+              </label>
+              <label className="text-sm font-medium text-stone-700">
+                {t('form.ageMax')}
+                <input type="number" min={0} max={120} step={1} value={ageMax}
+                  onChange={(event) => setAgeMax(event.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+              </label>
+            </div>
+            {!validAgeRange && <p className="text-xs text-rose-700">{t('owner.ageRangeInvalid')}</p>}
           </fieldset>
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-sm font-medium text-stone-700">
@@ -185,7 +237,7 @@ export function OwnerClassEditor({ item, mode, onSaved }: {
       )}
 
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <button type="submit" disabled={saving || (mode === 'schedule' && (!validCapacity || !validSchedule)) || (mode === 'price' && !validPrice)}
+      <button type="submit" disabled={saving || (mode === 'schedule' && (!validCapacity || !validSchedule || !validAgeRange)) || (mode === 'price' && !validPrice)}
         className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
         {t('form.save')}
       </button>

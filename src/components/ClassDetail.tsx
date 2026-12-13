@@ -71,8 +71,11 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           <p className="text-sm text-stone-500 font-medium mb-1">{store?.name}</p>
           <h1 className="text-3xl font-bold text-stone-900 mb-4">{cls.title}</h1>
 
-          {classDescription && classDescription !== studioDescription && (
-            <p className="text-stone-600 leading-relaxed mb-6">{cls.description}</p>
+          {classDescription && (
+            <section className="mb-6">
+              <h2 className="mb-2 text-lg font-bold text-stone-900">{t('detail.aboutClass')}</h2>
+              <p className="text-stone-600 leading-relaxed">{cls.description}</p>
+            </section>
           )}
 
           {/* Key info grid */}

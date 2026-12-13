@@ -22,7 +22,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
-  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability'>[] | null>(null);
+  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability'>[] | null>(null);
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
@@ -43,7 +43,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
     setError(null);
     const [storeRes, classesRes, teachersRes, bookingsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
-      supabase.from('classes').select('id,title,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability').eq('store_id', ownedStoreId).order('title'),
+      supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
     ]);
@@ -207,11 +207,11 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                           <button type="button" aria-expanded={open} aria-controls={`class-changes-${item.id}`}
                             onClick={() => setEditingAvailability(open ? null : item.id)}
                             className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">
-                            {open ? t('owner.closeChanges') : t('owner.changes')}
+                            {open ? t('owner.closeChanges') : t('owner.editClass')}
                           </button>
                         </div>
                         {open && <div id={`class-changes-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
-                          <OwnerClassEditor mode="schedule" item={item} onSaved={(updates) => {
+                          <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} onSaved={(updates) => {
                             setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
                             setEditingAvailability(null);
                             showFlash(t('owner.classUpdated'));

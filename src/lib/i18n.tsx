@@ -102,6 +102,7 @@ const dict: Dict = {
 
   // Class detail
   'detail.back': { en: 'Back to classes', el: 'Επιστροφή στα μαθήματα' },
+  'detail.aboutClass': { en: 'About this class', el: '\u03a3\u03c7\u03b5\u03c4\u03b9\u03ba\u03ac \u03bc\u03b5 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1' },
   'detail.instructor': { en: 'Instructor', el: 'Δάσκαλος' },
   'detail.ageRange': { en: 'Age range', el: 'Ηλικία' },
   'detail.duration': { en: 'Duration', el: 'Διάρκεια' },
@@ -880,6 +881,11 @@ const dict: Dict = {
   'owner.tabClasses': { en: 'My classes', el: '\u03a4\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03ac \u03bc\u03bf\u03c5' },
   'owner.tabPrices': { en: 'Prices', el: '\u03a4\u03b9\u03bc\u03ad\u03c2' },
   'owner.changes': { en: 'Changes', el: '\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2' },
+  'owner.editClass': { en: 'Edit class', el: '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03bf\u03c2' },
+  'owner.classDescription': { en: 'Class description', el: '\u03a0\u03b5\u03c1\u03b9\u03b3\u03c1\u03b1\u03c6\u03ae \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03bf\u03c2' },
+  'owner.classDescriptionHint': { en: 'Briefly describe the class and what participants can expect.', el: '\u03a0\u03b5\u03c1\u03b9\u03ad\u03b3\u03c1\u03b1\u03c8\u03b5 \u03c3\u03cd\u03bd\u03c4\u03bf\u03bc\u03b1 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1 \u03ba\u03b1\u03b9 \u03c4\u03b9 \u03bd\u03b1 \u03c0\u03b5\u03c1\u03b9\u03bc\u03ad\u03bd\u03bf\u03c5\u03bd \u03bf\u03b9 \u03c3\u03c5\u03bc\u03bc\u03b5\u03c4\u03ad\u03c7\u03bf\u03bd\u03c4\u03b5\u03c2.' },
+  'owner.classDescriptionPlaceholder': { en: 'Tell us a little about this class…', el: '\u03a0\u03b5\u03af\u03c4\u03b5 \u03bc\u03b1\u03c2 \u03bc\u03b5\u03c1\u03b9\u03ba\u03ac \u03bb\u03cc\u03b3\u03b9\u03b1 \u03b3\u03b9\u03b1 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1\u2026' },
+  'owner.ageRangeInvalid': { en: 'Enter ages from 0 to 120, and make sure the maximum is not lower than the minimum.', el: '\u0392\u03ac\u03bb\u03b5 \u03b7\u03bb\u03b9\u03ba\u03af\u03b5\u03c2 \u03b1\u03c0\u03cc 0 \u03ad\u03c9\u03c2 120. \u0397 \u03bc\u03ad\u03b3\u03b9\u03c3\u03c4\u03b7 \u03b7\u03bb\u03b9\u03ba\u03af\u03b1 \u03b4\u03b5\u03bd \u03bc\u03c0\u03bf\u03c1\u03b5\u03af \u03bd\u03b1 \u03b5\u03af\u03bd\u03b1\u03b9 \u03bc\u03b9\u03ba\u03c1\u03cc\u03c4\u03b5\u03c1\u03b7.' },
   'owner.closeChanges': { en: 'Close', el: '\u039a\u03bb\u03b5\u03af\u03c3\u03b9\u03bc\u03bf' },
   'owner.classUpdated': { en: 'Class changes saved.', el: '\u039f\u03b9 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03c3\u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b1\u03bd.' },
   'owner.priceUpdated': { en: 'Price saved.', el: '\u0397 \u03c4\u03b9\u03bc\u03ae \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5.' },
