@@ -1,4 +1,4 @@
-const classesByCategory = new Map<string, ClassItem[]>();import { FavoriteButton } from '@/components/FavoriteButton';
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
@@ -25,6 +25,17 @@ import { PartnerPortal } from '@/components/PartnerPortal';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
 import { CATEGORY_COLORS, matchesInterest } from '@/lib/constants';
+import {
+  CLASS_GROUPS,
+  categoryForClass,
+  classGroup,
+  groupClassesByCategory,
+  includesSearch,
+  matchesAge,
+  matchesClassCategory,
+  normalizeSearch,
+  type ClassGroup,
+} from '@/lib/classSearch';
 import { areasMatch } from '@/lib/areas';
 import { AccessibilityProvider } from '@/lib/accessibility';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -37,21 +48,6 @@ type BrowseMode = 'home' | 'classes' | 'schools' | 'categories';
 
 type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | 'detail' | 'request' | 'waitlist' | 'success' | 'auth' | 'dashboard';
 
-const AGE_RANGES: Record<string, [number, number]> = {
-  '4': [4, 6],
-  '7': [7, 9],
-  '10': [10, 12],
-  '13': [13, 17],
-  '18': [18, 99],
-};
-
-function matchesAge(cls: Pick<ClassItem, 'age_min' | 'age_max'>, ageKey: string) {
-  const range = AGE_RANGES[ageKey];
-  if (!range) return true;
-  const [lo, hi] = range;
-  return cls.age_min <= hi && (cls.age_max ?? 99) >= lo;
-}
-
 const lessonCategoryIcons: Record<string, typeof Shapes> = {
   Art: Palette, Theater: Drama, Languages,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': Swords, Music: Music2,
@@ -60,47 +56,17 @@ const lessonCategoryIcons: Record<string, typeof Shapes> = {
   'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: Dumbbell,
 };
 
-function normalizeSearch(value: string) {
-  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ς/g, 'σ').trim();
-}
-
-function includesSearch(query: string, ...values: (string | null | undefined)[]) {
-  return !query || values.some((value) => value != null && normalizeSearch(value).includes(query));
-}
-
-function categoryForClass(lesson: Pick<ClassItem, 'category' | 'title'>) {
-  const title = normalizeSearch(lesson.title);
-  // Some older studio imports copied the studio's main category onto every
-  // class. Prefer an unmistakable activity in the class title in that case.
-  if (/(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title)) return 'Art';
-  if (/(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title)) return 'Theater';
-  if (/(?:^|\s)(?:χορευ\p{L}*|χορο\p{L}*|zumba|latin|dance|danc\p{L}*|k pop|hip hop)(?:\s|$)/u.test(title)) return 'Dance';
-  return lesson.category?.trim() || 'Other';
-}
-
-const CLASS_GROUPS = [
-  { key: 'groupMartial', icon: Swords, categories: ['Martial Arts', 'Kick Boxing'] },
-  { key: 'groupDance', icon: Footprints, categories: ['Dance'] },
-  { key: 'groupMusic', icon: Music2, categories: ['Music'] },
-  { key: 'groupArt', icon: Palette, categories: ['Art', 'Ceramics', 'Painting', 'Crafts'] },
-  { key: 'groupLanguages', icon: Languages, categories: ['Languages', 'Foreign Languages'] },
-  { key: 'groupSports', icon: Dumbbell, categories: ['Sports', 'Yoga', 'Swimming', 'Tennis', 'Basketball', 'Gym', 'Football', 'Cross Training', 'Pilates'] },
-  { key: 'groupTheater', icon: Drama, categories: ['Theater', 'Theatre'] },
-  { key: 'groupStudy', icon: BookOpen, categories: ['Study', 'Tutoring', 'School Support'] },
-  { key: 'groupOther', icon: Shapes, categories: [] },
-] as const;
-
-type ClassGroup = (typeof CLASS_GROUPS)[number]['key'];
-
-function classGroup(lesson: ClassItem): ClassGroup {
-  const activity = normalizeSearch(`${categoryForClass(lesson)} ${lesson.title}`);
-  if (/μελετη|σχολικη υποστηριξη|ενισχυτικη διδασκαλια|\b(?:study|tutoring|school support)\b/u.test(activity)) return 'groupStudy';
-  if (/κεραμικ|πηλο|\b(?:ceramics?|pottery|clay)\b/u.test(activity)) return 'groupArt';
-  if (matchesInterest('Cross Training', lesson.category, lesson.title)) return 'groupSports';
-  return CLASS_GROUPS.find(({ categories }) =>
-    categories.some((category) => matchesInterest(category, lesson.category)))?.key ?? 'groupOther';
-}
-
+const classGroupIcons: Record<ClassGroup, typeof Shapes> = {
+  groupMartial: Swords,
+  groupDance: Footprints,
+  groupMusic: Music2,
+  groupArt: Palette,
+  groupLanguages: Languages,
+  groupSports: Dumbbell,
+  groupTheater: Drama,
+  groupStudy: BookOpen,
+  groupOther: Shapes,
+};
 function AppContent() {
   const { t, tCat, tArea, lang } = useI18n();
   const { user, isAdmin, ownedStoreId, roleLoading, roleError, isMember, signOut, loading: authLoading } = useAuth();
@@ -261,7 +227,7 @@ function AppContent() {
       if (selectedSchool && !selectedSchool.storeIds.has(cls.store_id)) return false;
       if (filterArea !== 'all' && !areasMatch(cls.store?.area, filterArea)) return false;
       if (selectedClassGroup && classGroup(cls) !== selectedClassGroup) return false;
-      const matchesClassCategory = matchesInterest(filterCategory, categoryForClass(cls), cls.title); const matchesSchoolCategory = filterCategory === 'Workshops' && matchesInterest(filterCategory, cls.store?.category ?? ''); if (!matchesClassCategory && !matchesSchoolCategory) return false;
+      if (!matchesClassCategory(cls, filterCategory)) return false;
       if (!matchesAge(cls, filterAge)) return false;
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
       const classCategory = categoryForClass(cls);
@@ -274,26 +240,7 @@ function AppContent() {
   const resultSearchKey = JSON.stringify([normalizeSearch(search), filterArea, filterCategory, filterAge, todayOnly]);
   const showResultCategoryCards = layout === 'list' && !selectedSchool
     && (browseMode === 'classes' || showSearchResults);
-  const classesByCategory = new Map<string, ClassItem[]>();
-  if (showResultCategoryCards) {
-    for (const lesson of filteredClasses) {
-      const title = normalizeSearch(lesson.title);
-      const effectiveCategory = categoryForClass(lesson);
-      const normalizedCategory = effectiveCategory.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-      const isMartialArtsCategory = /^(?:martial arts?|\u03c0\u03bf\u03bb\u03b5\u03bc\u03b9\u03ba\u03b5\u03c2 \u03c4\u03b5\u03c7\u03bd\u03b5\u03c2)$/.test(normalizedCategory);
-      const category = isMartialArtsCategory ? 'Martial Arts' : matchesInterest('Workshops', lesson.category ?? '', lesson.title) ? 'Workshops'
-        : /(?:^|\s)(?:εικαστικ\p{L}*|ζωγραφικ\p{L}*|painting)(?:\s|$)/u.test(title) ? 'Art'
-        : /(?:^|\s)(?:θεατρ\p{L}*|theatre|theater)(?:\s|$)/u.test(title) ? 'Theater'
-        : /(?:^|\s)(?:ρομποτικ\p{L}*|robotics)(?:\s|$)/u.test(title) ? 'Robotics'
-        : matchesInterest('Yoga', effectiveCategory, lesson.title) ? 'Yoga'
-        : effectiveCategory === 'Artistic Activities' ? 'Other'
-        : effectiveCategory || 'Other';
-      if (category === 'Other') continue;
-const group = classesByCategory.get(category) ?? [];
-      group.push(lesson);
-      classesByCategory.set(category, group);
-    }
-  }
+  const classesByCategory = showResultCategoryCards ? groupClassesByCategory(filteredClasses) : new Map<string, ClassItem[]>();
   const resultCategories = [...classesByCategory.keys()].sort((a, b) => tCat(a).localeCompare(tCat(b), lang));
   const activeCategory = resultCategory?.searchKey === resultSearchKey && classesByCategory.has(resultCategory.category)
     ? resultCategory.category : null;
@@ -329,7 +276,7 @@ const group = classesByCategory.get(category) ?? [];
 
     return classes.some((cls) => storeIds.has(cls.store_id)
       && matchesAge(cls, filterAge)
-      && matchesInterest(filterCategory, categoryForClass(cls), cls.title)
+      && matchesClassCategory(cls, filterCategory)
       && (matchesSchoolQuery || includesSearch(schoolQuery, cls.title, categoryForClass(cls), tCat(categoryForClass(cls), 'el'), tCat(categoryForClass(cls), 'en'))));
   });
 
@@ -610,7 +557,9 @@ const group = classesByCategory.get(category) ?? [];
         <section id="categories" className="mx-auto max-w-7xl px-4 py-12 scroll-mt-36 sm:px-6 lg:px-8 lg:scroll-mt-24">
           <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{t('browse.groups')}</h1>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {CLASS_GROUPS.map(({ key, icon: Icon }) => (
+            {CLASS_GROUPS.map(({ key }) => {
+              const Icon = classGroupIcons[key];
+              return (
               <li key={key}>
                 <button type="button" aria-pressed={selectedClassGroup === key}
                   onClick={() => {
@@ -624,7 +573,8 @@ const group = classesByCategory.get(category) ?? [];
                   {t(`browse.${key}`)}
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <button type="button" onClick={() => {
             clearFilters();

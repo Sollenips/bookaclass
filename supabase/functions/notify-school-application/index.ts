@@ -83,6 +83,7 @@ function escapeHtml(value: string): string {
 
 /** One safe line of text: no line breaks or control characters (protects email headers). */
 function cleanLine(value: string): string {
+  // eslint-disable-next-line no-control-regex -- reject control characters in email header values
   return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 }
 

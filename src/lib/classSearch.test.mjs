@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  categoryForClass,
+  categoryTileForClass,
+  classGroup,
+  groupClassesByCategory,
+  includesSearch,
+  matchesAge,
+  matchesClassCategory,
+  normalizeSearch,
+} from './classSearch.ts';
+
+test('Greek search ignores accents and capitalization', () => {
+  assert.equal(normalizeSearch('Πολεμικές Τέχνες'), normalizeSearch('πολεμικες τεχνες'));
+  assert.equal(includesSearch(normalizeSearch('πολεμικες'), 'Πολεμικές τέχνες και αυτοάμυνα'), true);
+});
+
+test('activity names correct stale categories', () => {
+  assert.equal(categoryForClass({ title: 'Ζωγραφική', category: 'Other' }), 'Art');
+  assert.equal(categoryForClass({ title: 'Θεατρικό παιχνίδι', category: 'Art' }), 'Theater');
+  assert.equal(categoryForClass({ title: 'Zumba', category: 'Other' }), 'Dance');
+});
+
+test('workshops match by lesson or school category', () => {
+  const bloomy = { title: 'Workshops', category: 'Workshops', store: { category: 'Workshops' } };
+  const sisu = { title: 'Knitting & Crochet', category: 'Art', store: { category: 'Workshops' } };
+  assert.equal(matchesClassCategory(bloomy, 'Workshops'), true);
+  assert.equal(matchesClassCategory(sisu, 'Workshops'), true);
+  assert.equal(categoryTileForClass(sisu), 'Workshops');
+  assert.equal(matchesClassCategory({ title: 'Drawing', category: 'Art', store: { category: 'Art' } }, 'Workshops'), false);
+});
+
+test('Greek and English martial arts aliases produce one category tile', () => {
+  const classes = [
+    { title: 'Karate', category: 'Martial Arts' },
+    { title: 'Brazilian jiu jitsu', category: 'Πολεμικές Τέχνες' },
+    { title: 'Krav Maga', category: 'martial art' },
+  ];
+  const grouped = groupClassesByCategory(classes);
+  assert.deepEqual([...grouped.keys()], ['Martial Arts']);
+  assert.equal(grouped.get('Martial Arts').length, 3);
+  assert.equal(matchesClassCategory(classes[1], 'Πολεμικές Τέχνες'), true);
+  assert.equal(classGroup(classes[1]), 'groupMartial');
+});
+
+test('age ranges overlap and unspecified max age is open ended', () => {
+  assert.equal(matchesAge({ age_min: 5, age_max: 8 }, '7'), true);
+  assert.equal(matchesAge({ age_min: 18, age_max: null }, '18'), true);
+  assert.equal(matchesAge({ age_min: 4, age_max: 6 }, '13'), false);
+  assert.equal(matchesAge({ age_min: 4, age_max: 6 }, 'all'), true);
+});
+
+test('both workshop schools are shown under one Workshops group', () => {
+  const results = [
+    { title: 'Workshops', category: 'Workshops', store: { category: 'Workshops' } },
+    { title: 'Knitting & Crochet', category: 'Art', store: { category: 'Workshops' } },
+  ];
+  const grouped = groupClassesByCategory(results);
+  assert.deepEqual([...grouped.keys()], ['Workshops']);
+  assert.equal(grouped.get('Workshops').length, 2);
+});
