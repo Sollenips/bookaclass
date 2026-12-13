@@ -163,16 +163,14 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
               )}
             </div>
 
-            {(!user || isAdmin) && (
-              <button
-                onClick={onAdminClick}
-                aria-label={user ? t('admin.title') : t('auth.signIn')}
-                title={user ? t('admin.title') : t('auth.signIn')}
-                className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-teal-300 hover:text-teal-600 transition-colors"
-              >
-                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+            <button
+              onClick={onAdminClick}
+              aria-label={user && isAdmin ? t('admin.title') : t('auth.signIn')}
+              title={user && isAdmin ? t('admin.title') : t('auth.signIn')}
+              className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-teal-300 hover:text-teal-600 transition-colors"
+            >
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+            </button>
 
             {isMember && (
               <button type="button" onClick={onMemberClick} aria-label={t('student.profile')} title={t('student.profile')}
