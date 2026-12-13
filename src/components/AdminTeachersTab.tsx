@@ -105,8 +105,8 @@ export function AdminTeachersTab() {
                       <TeacherStatusBadge status={teacher.status} />
                     </div>
                     <p className="text-xs text-stone-400 mt-0.5 truncate">{teacher.store?.name}</p>
-                    {teacher.academic_status && (
-                      <p className="text-xs text-stone-600 mt-1">{formatQualifications(teacher.academic_status, t)}</p>
+                    {(teacher.academic_status || teacher.other_qualification) && (
+                      <p className="text-xs text-stone-600 mt-1">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
                     )}
                     <p className="text-xs text-stone-500 mt-0.5">
                       {t('teachers.experienceYears', { n: teacher.experience_years })} · {teacher.age_max !== null ? t('teachers.ageRange', { min: teacher.age_min, max: teacher.age_max }) : t('teachers.agePlus', { min: teacher.age_min })}

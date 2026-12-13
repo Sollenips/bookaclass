@@ -261,7 +261,6 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
               </summary>
               <div className="mb-3 mt-4 flex justify-end">
                 <button
-                  disabled={teachersUnavailable}
                   onClick={() => { setEditingTeacher(null); setShowTeacherForm(true); }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
                 >
@@ -270,7 +269,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
               </div>
 
               {teachersUnavailable ? <p className="rounded-xl border bg-white p-4 text-sm text-stone-600">
-                {el ? 'Δεν ήταν δυνατή η φόρτωση των εκπαιδευτών.' : 'Could not load instructors.'}
+                {t('teachers.loadError')}
               </p> : teachers.length === 0 ? (
                 <div className="flex flex-col items-center text-center py-16 text-stone-400 bg-white rounded-2xl border border-dashed border-stone-300">
                   <Users className="w-8 h-8 mb-3" />
@@ -291,8 +290,11 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                             <h3 className="text-sm font-bold text-stone-900 leading-tight truncate">{teacher.name}</h3>
                             <TeacherStatusBadge status={teacher.status} />
                           </div>
-                          {teacher.academic_status && (
-                            <p className="text-xs text-stone-600 mt-1 truncate">{formatQualifications(teacher.academic_status, t)}</p>
+                          {(teacher.academic_status || teacher.other_qualification) && (
+                            <p className="text-xs text-stone-600 mt-1 truncate">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
+                          )}
+                          {teacher.experience && (
+                            <p className="text-xs text-stone-600 mt-1 line-clamp-2">{teacher.experience}</p>
                           )}
                           <p className="text-xs text-stone-500 mt-0.5">
                             {t('teachers.experienceYears', { n: teacher.experience_years })} · {teacher.age_max !== null ? t('teachers.ageRange', { min: teacher.age_min, max: teacher.age_max }) : t('teachers.agePlus', { min: teacher.age_min })}

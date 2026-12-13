@@ -52,8 +52,8 @@ export function TeamSection({ storeId }: { storeId: string }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="font-bold text-stone-900 truncate">{teacher.name}</h4>
-              {teacher.academic_status && (
-                <p className="text-sm text-teal-700 font-medium mt-0.5">{formatQualifications(teacher.academic_status, t)}</p>
+              {(teacher.academic_status || teacher.other_qualification) && (
+                <p className="text-sm text-teal-700 font-medium mt-0.5">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
               )}
               <p className="text-xs text-stone-500 mt-1">
                 {t('teachers.experienceYears', { n: teacher.experience_years })} · {teacher.age_max !== null ? t('teachers.ageRange', { min: teacher.age_min, max: teacher.age_max }) : t('teachers.agePlus', { min: teacher.age_min })}

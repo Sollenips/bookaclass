@@ -11,15 +11,16 @@ export function parseQualifications(stored: string | null): string[] {
     .filter((v) => known.includes(v));
 }
 
-export function formatQualifications(stored: string | null, t: Translate): string {
-  if (!stored) return '';
+export function formatQualifications(stored: string | null, t: Translate, other?: string | null): string {
   const known: readonly string[] = QUALIFICATIONS;
-  return stored
+  const formatted = (stored ?? '')
     .split(',')
     .map((v) => v.trim())
     .filter(Boolean)
     .map((v) => (known.includes(v) ? t(`qual.${v}`) : v))
-    .join(', ');
+  const custom = other?.trim();
+  if (custom) formatted.push(`${t('teachers.other')}: ${custom}`);
+  return formatted.join(', ');
 }
 
 export function ageGroupsFromRange(min: number, max: number | null): string[] {

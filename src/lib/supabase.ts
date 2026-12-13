@@ -249,6 +249,7 @@ export type Teacher = {
   name: string;
   photo_url: string | null;
   academic_status: string | null;
+  other_qualification: string | null;
   experience_years: number;
   experience: string | null;
   age_min: number;
@@ -260,7 +261,7 @@ export type Teacher = {
 
 export type TeacherInput = Pick<
   Teacher,
-  'name' | 'photo_url' | 'academic_status' | 'experience_years' | 'experience' | 'age_min' | 'age_max'
+  'name' | 'photo_url' | 'academic_status' | 'other_qualification' | 'experience_years' | 'experience' | 'age_min' | 'age_max'
 >;
 
 export type WaitlistStatus = 'waiting' | 'contacted' | 'enrolled' | 'removed';

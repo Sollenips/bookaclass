@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2, AlertCircle, X, Check } from 'lucide-react';
 import { supabase, type Teacher, type TeacherInput } from '@/lib/supabase';
 import { AGE_GROUPS, QUALIFICATIONS } from '@/lib/constants';
+import { ImageUploadField } from '@/components/ImageUploadField';
 import { useI18n } from '@/lib/i18n';
 import {
   ageGroupsFromRange,
@@ -34,10 +35,13 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
   const [qualifications, setQualifications] = useState<string[]>(() =>
     parseQualifications(teacher?.academic_status ?? null)
   );
+  const [otherQualification, setOtherQualification] = useState(teacher?.other_qualification ?? '');
+  const [otherQualificationEnabled, setOtherQualificationEnabled] = useState(Boolean(teacher?.other_qualification));
   const [ageGroups, setAgeGroups] = useState<string[]>(() =>
     teacher ? ageGroupsFromRange(teacher.age_min, teacher.age_max) : []
   );
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isPublished = teacher?.status === 'published';
@@ -46,6 +50,7 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
     name: form.name.trim(),
     photo_url: form.photo_url.trim() || null,
     academic_status: qualifications.join(',') || null,
+    other_qualification: otherQualificationEnabled ? otherQualification.trim() || null : null,
     experience_years: Math.max(0, parseInt(form.experience_years, 10) || 0),
     experience: form.experience.trim() || null,
     age_min: range.min,
@@ -53,11 +58,10 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
   });
 
   const handleSave = async (status: 'draft' | 'pending') => {
-    const range = rangeFromAgeGroups(ageGroups);
-    if (!range) {
-      setError(t('teachers.ageGroupRequired'));
-      return;
-    }
+    if (uploadingPhoto) return;
+    // Let owners create a basic profile with only a name and short bio.
+    // If they do not choose age groups yet, keep the existing broad 4+ default.
+    const range = rangeFromAgeGroups(ageGroups) ?? { min: 4, max: null };
     const input = buildInput(range);
 
     setSaving(true);
@@ -100,13 +104,12 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
           </div>
 
           <div>
-            <label className={labelCls}>{t('teachers.photo')}</label>
-            <input value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} placeholder="https://..." className={inputCls} />
-            {form.photo_url && (
-              <div className="mt-3 h-28 w-28 rounded-xl overflow-hidden bg-stone-100">
-                <img src={form.photo_url} alt={form.name} className="w-full h-full object-cover" />
-              </div>
-            )}
+            <label className={labelCls}>{t('teachers.photo')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></label>
+            <ImageUploadField
+              value={form.photo_url}
+              onChange={(url) => setForm((current) => ({ ...current, photo_url: url }))}
+              onUploadingChange={setUploadingPhoto}
+            />
           </div>
 
           <div>
@@ -140,11 +143,38 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
                   </label>
                 );
               })}
+              <label
+                className={`flex items-center gap-2.5 cursor-pointer select-none px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+                  otherQualificationEnabled
+                    ? 'bg-teal-50 border-teal-300 text-teal-800'
+                    : 'bg-stone-50 border-stone-200 text-stone-700 hover:border-teal-300'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={otherQualificationEnabled}
+                  onChange={(event) => setOtherQualificationEnabled(event.target.checked)}
+                  className="sr-only"
+                />
+                <span className={`w-4 h-4 flex-shrink-0 rounded border flex items-center justify-center ${otherQualificationEnabled ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-stone-300'}`}>
+                  {otherQualificationEnabled && <Check className="w-3 h-3" />}
+                </span>
+                {t('teachers.other')}
+              </label>
             </div>
+            {otherQualificationEnabled && (
+              <input
+                value={otherQualification}
+                onChange={(event) => setOtherQualification(event.target.value)}
+                maxLength={120}
+                placeholder={t('teachers.otherQualificationPh')}
+                className={`${inputCls} mt-2`}
+              />
+            )}
           </div>
 
           <div>
-            <label className={labelCls}>{t('teachers.ageGroups')}</label>
+            <label className={labelCls}>{t('teachers.ageGroups')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></label>
             <div className="flex flex-wrap gap-2">
               {AGE_GROUPS.map((g) => {
                 const checked = ageGroups.includes(g.key);
@@ -176,8 +206,9 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
           </div>
 
           <div>
-            <label className={labelCls}>{t('teachers.experience')}</label>
-            <textarea value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} rows={4} placeholder={t('teachers.experiencePh')} className={`${inputCls} resize-none`} />
+            <label className={labelCls}>{t('teachers.experience')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></label>
+            <textarea value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value.slice(0, 500) })} rows={3} maxLength={500} placeholder={t('teachers.experiencePh')} className={`${inputCls} resize-y`} />
+            <p className="mt-1 text-xs text-stone-400">{form.experience.length}/500</p>
           </div>
 
           {isPublished && (
@@ -194,7 +225,7 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               className="flex-1 py-3 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -202,7 +233,7 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
             </button>
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               onClick={() => handleSave('draft')}
               className="px-5 py-3 rounded-xl border border-stone-200 text-stone-700 font-semibold text-sm hover:bg-stone-50 transition-colors disabled:opacity-60"
             >
