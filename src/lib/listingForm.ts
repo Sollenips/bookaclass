@@ -44,6 +44,8 @@ export const LISTING_AREAS = [
   { value: 'Marousi', key: 'marousi' },
   { value: 'Chalandri', key: 'chalandri' },
   { value: 'Kifisia', key: 'kifisia' },
+  { value: 'Psychiko', key: 'psychiko' },
+  { value: 'Neo Psychiko', key: 'neoPsychiko' },
   { value: 'Agia Paraskevi', key: 'agiaParaskevi' },
   { value: 'Cholargos', key: 'cholargos' },
   { value: 'Alimos', key: 'alimos' },

@@ -6,6 +6,8 @@ export const AREAS = [
   'Kato Patisia',
   'Vironas',
   'Kaisariani',
+  'Psychiko',
+  'Neo Psychiko',
 ] as const;
 export type Area = (typeof AREAS)[number];
 

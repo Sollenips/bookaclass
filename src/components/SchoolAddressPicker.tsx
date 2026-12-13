@@ -30,6 +30,7 @@ const areaCenters: Record<string, [number, number]> = {
   'Nea Ionia': [38.036, 23.757], 'Nea Filadelfeia': [38.035, 23.738], Peristeri: [38.013, 23.692],
   Aigaleo: [37.993, 23.681], Petroupoli: [38.042, 23.684], Ilion: [38.033, 23.703], Marousi: [38.056, 23.806],
   Chalandri: [38.023, 23.800], Kifisia: [38.074, 23.811], 'Agia Paraskevi': [38.017, 23.821],
+  Psychiko: [38.01324, 23.77223], 'Neo Psychiko': [38.00624, 23.78373],
   Cholargos: [38.000, 23.798], Alimos: [37.917, 23.719], Elliniko: [37.893, 23.741],
   Argyroupoli: [37.905, 23.750], 'Palaio Faliro': [37.929, 23.700], Dafni: [37.950, 23.737],
   Ymittos: [37.953, 23.752], Piraeus: [37.943, 23.647], 'Neos Kosmos': [37.958, 23.728],

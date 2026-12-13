@@ -11,6 +11,8 @@ function areaKey(value: string | null | undefined) {
     .toLocaleLowerCase('en');
 
   if (key === 'vyronas' || key === 'byronas' || key === GREEK_VYRONAS) return 'vironas';
+  if (['psychiko', 'psichiko', 'psychico', 'ψυχικο'].includes(key)) return 'psychiko';
+  if (['neo psychiko', 'neo psichiko', 'neo psychico', 'νεο ψυχικο'].includes(key)) return 'neo psychiko';
   return key;
 }
 
