@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Loader2, AlertCircle, X, Check } from 'lucide-react';
-import { supabase, type Teacher, type TeacherInput } from '@/lib/supabase';
+import { supabase, type ClassItem, type Teacher, type TeacherInput } from '@/lib/supabase';
 import { AGE_GROUPS, QUALIFICATIONS } from '@/lib/constants';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { useI18n } from '@/lib/i18n';
@@ -13,6 +13,8 @@ import {
 type Props = {
   teacher: Teacher | null;
   storeId: string;
+  classes: Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'teacher_id'>[];
+  classesUnavailable: boolean;
   onClose: () => void;
   onSaved: () => void;
 };
@@ -24,7 +26,7 @@ function toggle(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) {
+export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable, onClose, onSaved }: Props) {
   const { t } = useI18n();
   const [form, setForm] = useState({
     name: teacher?.name ?? '',
@@ -39,6 +41,9 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
   const [otherQualificationEnabled, setOtherQualificationEnabled] = useState(Boolean(teacher?.other_qualification));
   const [ageGroups, setAgeGroups] = useState<string[]>(() =>
     teacher ? ageGroupsFromRange(teacher.age_min, teacher.age_max) : []
+  );
+  const [linkedClassIds, setLinkedClassIds] = useState<string[]>(() =>
+    teacher ? classes.filter((item) => item.teacher_id === teacher.id).map((item) => item.id) : []
   );
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -76,6 +81,25 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
       setSaving(false);
       return;
     }
+
+    const savedTeacherId = teacher?.id ?? res.data[0].id;
+    if (!classesUnavailable) {
+      try {
+        const classChanges = classes.filter((item) => {
+          const selected = linkedClassIds.includes(item.id);
+          return selected ? item.teacher_id !== savedTeacherId : item.teacher_id === savedTeacherId;
+        });
+        const assignments = await Promise.all(classChanges.map((item) => supabase.rpc('owner_assign_class_teacher', {
+          p_class_id: item.id,
+          p_teacher_id: linkedClassIds.includes(item.id) ? savedTeacherId : null,
+        })));
+        if (assignments.some(({ error: assignmentError }) => assignmentError)) throw new Error('class_assignment_failed');
+      } catch {
+        setError(t('teachers.classLinkError'));
+        setSaving(false);
+        return;
+      }
+    }
     onSaved();
   };
 
@@ -111,6 +135,32 @@ export function TeacherFormModal({ teacher, storeId, onClose, onSaved }: Props) 
               onUploadingChange={setUploadingPhoto}
             />
           </div>
+
+          <fieldset>
+            <legend className={labelCls}>{t('teachers.linkedClasses')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></legend>
+            {classesUnavailable ? (
+              <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t('teachers.classesLoadError')}</p>
+            ) : classes.length === 0 ? (
+              <p className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-500">{t('teachers.noClasses')}</p>
+            ) : (
+              <div className="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-stone-200 bg-stone-50 p-3">
+                {classes.map((item) => {
+                  const checked = linkedClassIds.includes(item.id);
+                  const assignedToOther = item.teacher_id && item.teacher_id !== teacher?.id;
+                  return (
+                    <label key={item.id} className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition-colors ${checked ? 'border-teal-300 bg-teal-50 text-teal-900' : 'border-stone-200 bg-white text-stone-700 hover:border-teal-300'}`}>
+                      <input type="checkbox" checked={checked} onChange={() => setLinkedClassIds((current) => toggle(current, item.id))} className="mt-0.5 accent-teal-700" />
+                      <span className="min-w-0">
+                        <span className="block font-medium">{item.title}</span>
+                        {item.weekly_schedule && <span className="mt-0.5 block text-xs text-stone-500">{item.weekly_schedule}</span>}
+                        {assignedToOther && <span className="mt-0.5 block text-xs text-amber-700">{t('teachers.reassignClass')}</span>}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </fieldset>
 
           <div>
             <label className={labelCls}>{t('teachers.qualifications')}</label>

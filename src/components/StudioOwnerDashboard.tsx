@@ -12,7 +12,7 @@ import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
-import { SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
+import { normalizeSchoolReviews, SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
 
 type Props = {
   onBack: () => void;
@@ -48,14 +48,14 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
       supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
-      supabase.from('school_reviews').select('id,store_id,class_id,teacher_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title),teacher:teachers!school_reviews_teacher_id_fkey(name)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
+      supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
     ]);
     if (storeRes.error) setError(t('owner.loadError'));
     setStore(storeRes.data as Store | null);
     setClasses(classesRes.error ? null : classesRes.data);
     setTeachersUnavailable(Boolean(teachersRes.error));
     setTeachers((teachersRes.data ?? []) as Teacher[]);
-    setOwnerReviews(reviewsRes.error ? null : reviewsRes.data as SchoolReview[]);
+    setOwnerReviews(reviewsRes.error ? null : normalizeSchoolReviews(reviewsRes.data));
     setPendingBookings(bookingsRes.error ? null : (bookingsRes.data ?? []).filter((row: { status: string }) => row.status === 'pending').length);
     setLoading(false);
   }, [ownedStoreId, t]);
@@ -283,7 +283,6 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                           </div>
                           <p className="mt-1 text-xs text-stone-500">
                             {review.class?.title ? `${t('reviews.classLabel')}: ${review.class.title}` : t('reviews.schoolLabel')}
-                            {review.teacher?.name && ` · ${t('reviews.teacherLabel')}: ${review.teacher.name}`}
                           </p>
                           {review.comment && <p className="mt-1 whitespace-pre-wrap break-words text-stone-700">{review.comment}</p>}
                         </li>
@@ -390,6 +389,8 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
         <TeacherFormModal
           teacher={editingTeacher}
           storeId={ownedStoreId}
+          classes={classes ?? []}
+          classesUnavailable={classes === null}
           onClose={closeTeacherForm}
           onSaved={onTeacherSaved}
         />

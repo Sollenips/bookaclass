@@ -112,7 +112,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
             </div>
           )}
 
-          <TeamSection storeId={cls.store_id} reviews={reviews} />
+          <TeamSection storeId={cls.store_id} teacherId={cls.teacher_id ?? null} />
           <SchoolReviews reviews={reviews} failed={reviewsFailed} admin={reviewAdmin}
             onModerate={onModerateReview} heading={t('reviews.classTitle')} />
 

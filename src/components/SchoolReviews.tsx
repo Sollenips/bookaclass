@@ -7,26 +7,35 @@ export type SchoolReview = {
   id: string;
   store_id: string;
   class_id: string | null;
-  teacher_id: string | null;
   author_name: string;
   rating: number;
   comment: string | null;
   hidden: boolean;
   created_at: string;
   class: { title: string } | null;
-  teacher: { name: string } | null;
 };
+
+type JoinedSchoolReview = Omit<SchoolReview, 'class'> & {
+  class: SchoolReview['class'] | { title: string }[];
+};
+
+export function normalizeSchoolReviews(data: unknown): SchoolReview[] {
+  return ((data ?? []) as JoinedSchoolReview[]).map((review) => ({
+    ...review,
+    class: Array.isArray(review.class) ? review.class[0] ?? null : review.class,
+  }));
+}
 
 export function useSchoolReviews(admin: boolean) {
   const [reviews, setReviews] = useState<SchoolReview[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let current = true;
-    void supabase.from('school_reviews').select('id,store_id,class_id,teacher_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title),teacher:teachers!school_reviews_teacher_id_fkey(name)')
+    void supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)')
       .order('created_at', { ascending: false }).then(({ data, error }) => {
         if (!current) return;
         setFailed(Boolean(error));
-        setReviews(data ?? []);
+        setReviews(normalizeSchoolReviews(data));
       });
     return () => { current = false; };
   }, [admin]);
@@ -74,11 +83,9 @@ export function SchoolReviews({ reviews, failed, admin, onModerate, heading }: {
               <span className="text-xs text-teal-700">{t('reviews.verified')}</span>
               {review.hidden && <span className="text-xs text-stone-500">{t('reviews.hidden')}</span>}
             </div>
-            {(review.class?.title || review.teacher?.name) && (
+            {review.class?.title && (
               <p className="mt-1 text-xs text-stone-500">
-                {review.class?.title && <span>{t('reviews.classLabel')}: {review.class.title}</span>}
-                {review.class?.title && review.teacher?.name && ' · '}
-                {review.teacher?.name && <span>{t('reviews.teacherLabel')}: {review.teacher.name}</span>}
+                <span>{t('reviews.classLabel')}: {review.class.title}</span>
               </p>
             )}
             {review.comment && <p className="mt-1 whitespace-pre-wrap break-words text-stone-700">{review.comment}</p>}
