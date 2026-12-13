@@ -102,6 +102,9 @@ const dict: Dict = {
 
   // Class detail
   'detail.back': { en: 'Back to classes', el: 'Επιστροφή στα μαθήματα' },
+  'info.classDescription': { en: 'About this class', el: 'Περιγραφή μαθήματος' },
+  'info.schoolDescription': { en: 'About this school', el: 'Περιγραφή σχολής' },
+  'info.showDescription': { en: 'Show description for {subject}', el: 'Δες την περιγραφή για {subject}' },
   'detail.aboutClass': { en: 'About this class', el: '\u03a3\u03c7\u03b5\u03c4\u03b9\u03ba\u03ac \u03bc\u03b5 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1' },
   'detail.instructor': { en: 'Instructor', el: 'Δάσκαλος' },
   'detail.ageRange': { en: 'Age range', el: 'Ηλικία' },

@@ -1,0 +1,59 @@
+import { useEffect, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
+
+type Props = {
+  description: string | null | undefined;
+  name: string;
+  subject: 'class' | 'school';
+};
+
+export function DescriptionInfo({ description, name, subject }: Props) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const text = description?.trim();
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  if (!text) return null;
+
+  const heading = subject === 'class' ? t('info.classDescription') : t('info.schoolDescription');
+
+  return (
+    <span ref={containerRef} className="group/info relative inline-flex shrink-0 align-middle" onClick={(event) => event.stopPropagation()}>
+      <button
+        type="button"
+        aria-label={t('info.showDescription', { subject: name })}
+        aria-expanded={open}
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-teal-200 bg-teal-50 text-teal-800 transition hover:border-teal-400 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Info aria-hidden="true" className="h-3.5 w-3.5" />
+      </button>
+      <span
+        role="tooltip"
+        className={`absolute left-0 top-full z-[60] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-teal-100 bg-white p-3 text-left shadow-xl transition duration-150 ${open
+          ? 'visible translate-y-0 opacity-100'
+          : 'invisible translate-y-1 opacity-0 group-hover/info:visible group-hover/info:translate-y-0 group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:translate-y-0 group-focus-within/info:opacity-100'}`}
+      >
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-teal-800">{heading}</span>
+        <span className="block max-h-48 overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-stone-700">{text}</span>
+      </span>
+    </span>
+  );
+}

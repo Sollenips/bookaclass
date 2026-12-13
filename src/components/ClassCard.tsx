@@ -7,6 +7,7 @@ import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
+import { DescriptionInfo } from '@/components/DescriptionInfo';
 
 type Props = {
   cls: ClassItem;
@@ -36,10 +37,10 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
           onSelect(cls);
         }
       }}
-      className="group cursor-pointer text-left bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-teal-200 transition-all duration-200 flex flex-col"
+      className="group cursor-pointer text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-lg hover:border-teal-200 transition-all duration-200 flex flex-col"
     >
       {/* Image */}
-      <div className="relative h-44 shrink-0 overflow-hidden bg-stone-100">
+      <div className="relative h-44 shrink-0 overflow-hidden rounded-t-2xl bg-stone-100">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -61,9 +62,13 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
 
       {/* Body */}
       <div className="p-4 flex-1 flex flex-col">
-        <p className="text-xs text-stone-400 font-medium mb-1">{cls.store?.name}</p>
-        <h3 className="text-base font-bold text-stone-900 mb-2 group-hover:text-teal-600 transition-colors">
+        <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-400">
+          <span>{cls.store?.name}</span>
+          <DescriptionInfo description={cls.store?.description} name={cls.store?.name ?? ''} subject="school" />
+        </p>
+        <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-stone-900 group-hover:text-teal-600 transition-colors">
           {cls.title}
+          <DescriptionInfo description={cls.description} name={cls.title} subject="class" />
         </h3>
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-500 mb-3">
@@ -74,10 +79,6 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
             <Clock className="w-3.5 h-3.5" /> {cls.duration_minutes} {t('card.min')}
           </span>
         </div>
-
-        <p className="text-sm text-stone-600 line-clamp-2 mb-3">
-          {cls.description}
-        </p>
 
         <dl className="space-y-1 border-t border-stone-100 pt-3 text-sm">
           <div className="flex flex-wrap justify-between gap-x-3">
