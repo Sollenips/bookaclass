@@ -101,7 +101,7 @@ const dict: Dict = {
   'card.min': { en: 'min', el: 'λεπτά' },
 
   // Class detail
-  'detail.back': { en: 'Back to all classes', el: 'Πίσω σε όλα τα μαθήματα' },
+  'detail.back': { en: 'Back to classes', el: 'Επιστροφή στα μαθήματα' },
   'detail.instructor': { en: 'Instructor', el: 'Δάσκαλος' },
   'detail.ageRange': { en: 'Age range', el: 'Ηλικία' },
   'detail.duration': { en: 'Duration', el: 'Διάρκεια' },

@@ -365,6 +365,11 @@ const group = classesByCategory.get(category) ?? [];
     goTo('detail');
   };
 
+  const handleBackToClasses = () => {
+    setScrollToResults('classes');
+    goTo('browse');
+  };
+
   const browseResults = (mode: Exclude<BrowseMode, 'home'>) => {
     setBrowseMode(mode);
     setView('browse');
@@ -896,7 +901,7 @@ const group = classesByCategory.get(category) ?? [];
             cls={classes.find((lesson) => lesson.id === selectedClass.id) ?? selectedClass}
             favorite={renderFavorite('classes', selectedClass.id, selectedClass.title, 'absolute right-3 top-3')}
             schoolCover={classSchoolCovers.get(selectedClass.store_id)}
-            onBack={() => goTo('browse')}
+            onBack={handleBackToClasses}
             onTrial={(c) => handleStartRequest(c, 'trial')}
             onEnroll={(c) => handleStartRequest(c, 'enrollment')}
             onWaitlist={handleStartWaitlist}
