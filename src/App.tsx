@@ -564,6 +564,7 @@ const group = classesByCategory.get(category) ?? [];
         filterCategory={filterCategory}
         setFilterCategory={(category) => {
           setFilterCategory(category);
+          setTodayOnly(false);
           if (category !== 'all') {
             setFilterSchool(null);
             browseResults('classes');
