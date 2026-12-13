@@ -5,6 +5,9 @@ export type Lang = 'en' | 'el';
 type Dict = Record<string, { en: string; el: string }>;
 
 const dict: Dict = {
+  'detail.schoolAddress': { en: 'School address', el: '\u0394\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 \u03c3\u03c7\u03bf\u03bb\u03ae\u03c2' },
+  'info.readMore': { en: 'Read more', el: '\u03a0\u03b5\u03c1\u03b9\u03c3\u03c3\u03cc\u03c4\u03b5\u03c1\u03b1' },
+  'info.readLess': { en: 'Read less', el: '\u039b\u03b9\u03b3\u03cc\u03c4\u03b5\u03c1\u03b1' },
   // Header
   'nav.browse': { en: 'Classes', el: 'Μαθήματα' },
   'nav.howItWorks': { en: 'How It Works', el: 'Πώς Λειτουργεί' },
@@ -102,8 +105,8 @@ const dict: Dict = {
 
   // Class detail
   'detail.back': { en: 'Back to classes', el: 'Επιστροφή στα μαθήματα' },
-  'info.classDescription': { en: 'About this class', el: 'Περιγραφή μαθήματος' },
-  'info.schoolDescription': { en: 'About this school', el: 'Περιγραφή σχολής' },
+  'info.classDescription': { en: 'About this class', el: '\u03a0\u0395\u03a1\u0399\u0393\u03a1\u0391\u03a6\u0397 \u039c\u0391\u0398\u0397\u039c\u0391\u03a4\u039f\u03a3' },
+  'info.schoolDescription': { en: 'About this school', el: '\u03a0\u0395\u03a1\u0399\u0393\u03a1\u0391\u03a6\u0397 \u03a3\u03a7\u039f\u039b\u0397\u03a3' },
   'info.showDescription': { en: 'Show description for {subject}', el: 'Δες την περιγραφή για {subject}' },
   'detail.aboutClass': { en: 'About this class', el: '\u03a3\u03c7\u03b5\u03c4\u03b9\u03ba\u03ac \u03bc\u03b5 \u03c4\u03bf \u03bc\u03ac\u03b8\u03b7\u03bc\u03b1' },
   'detail.instructor': { en: 'Instructor', el: 'Δάσκαλος' },

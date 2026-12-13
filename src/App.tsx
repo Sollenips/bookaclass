@@ -476,6 +476,7 @@ const group = classesByCategory.get(category) ?? [];
         school={school}
         cover={classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
+        classDescription={cls.description}
         onSelect={() => handleSelectClass(cls)}
         monthlyPackages={cls.monthly_packages}
         onTrial={() => handleStartRequest(cls, 'trial')}

@@ -11,8 +11,10 @@ type Props = {
 export function DescriptionInfo({ description, name, subject }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const containerRef = useRef<HTMLSpanElement>(null);
   const text = description?.trim();
+  const isLong = (text?.length ?? 0) > 220;
 
   useEffect(() => {
     if (!open) return;
@@ -46,13 +48,20 @@ export function DescriptionInfo({ description, name, subject }: Props) {
         <Info aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
       <span
-        role="tooltip"
+        role="group"
+        aria-label={heading}
         className={`absolute left-0 top-full z-[60] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-teal-100 bg-white p-3 text-left shadow-xl transition duration-150 ${open
           ? 'visible translate-y-0 opacity-100'
           : 'invisible translate-y-1 opacity-0 group-hover/info:visible group-hover/info:translate-y-0 group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:translate-y-0 group-focus-within/info:opacity-100'}`}
       >
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-teal-800">{heading}</span>
-        <span className="block max-h-48 overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-stone-700">{text}</span>
+        <span className={`block whitespace-pre-line text-sm font-normal leading-relaxed text-stone-700 ${isLong && !expanded ? 'line-clamp-4' : 'max-h-48 overflow-y-auto'}`}>{text}</span>
+        {isLong && (
+          <button type="button" className="mt-2 text-xs font-semibold text-teal-800 underline underline-offset-2"
+            onClick={() => setExpanded((value) => !value)}>
+            {t(expanded ? 'info.readLess' : 'info.readMore')}
+          </button>
+        )}
       </span>
     </span>
   );

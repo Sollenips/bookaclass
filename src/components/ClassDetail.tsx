@@ -9,6 +9,7 @@ import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { TeamSection } from '@/components/TeamSection';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
+import { getClassSpecificDescription } from '@/lib/descriptions';
 
 type Props = {
   cls: ClassItem;
@@ -23,8 +24,7 @@ type Props = {
 export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
-  const classDescription = cls.description?.trim().replace(/\s+/g, ' ');
-  const studioDescription = store?.description?.trim().replace(/\s+/g, ' ');
+  const classDescription = getClassSpecificDescription(cls.description, store?.description);
   const cover = cls.image_url || schoolCover;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
   const ageLabel = cls.age_max
@@ -74,7 +74,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           {classDescription && (
             <section className="mb-6">
               <h2 className="mb-2 text-lg font-bold text-stone-900">{t('detail.aboutClass')}</h2>
-              <p className="text-stone-600 leading-relaxed">{cls.description}</p>
+              <p className="text-stone-600 leading-relaxed">{classDescription}</p>
             </section>
           )}
 
@@ -89,18 +89,6 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           </div>
 
           <MonthlyPackagePrices packages={cls.monthly_packages} />
-          {/* Studio info */}
-          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5 mb-6">
-            <h3 className="text-lg font-bold text-stone-900 mb-3">{t('detail.aboutStudio')}</h3>
-            {studioDescription && (
-              <p className="text-stone-600 text-sm leading-relaxed mb-4">{store?.description}</p>
-            )}
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-stone-600">
-                <MapPin className="w-4 h-4 text-stone-400" /> {store?.address}
-              </div>
-            </div>
-          </div>
 
           {/* Studio photos */}
           {photos.length > 0 && (
@@ -125,6 +113,9 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 p-5">
             <h3 className="text-lg font-bold text-stone-900 mb-4">{t('detail.studioDetails')}</h3>
             <div className="space-y-3">
+              {store?.address && (
+                <DetailRow icon={MapPin} label={t('detail.schoolAddress')} value={store.address} />
+              )}
               {store?.school_manager && (
                 <DetailRow icon={User} label={t('detail.schoolManager')} value={store.school_manager} />
               )}

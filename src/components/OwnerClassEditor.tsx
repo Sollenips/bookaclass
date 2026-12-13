@@ -3,6 +3,7 @@ import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseLessonCost } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18n';
 import { supabase, type ClassItem } from '@/lib/supabase';
+import { getClassSpecificDescription } from '@/lib/descriptions';
 
 type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
 type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost'>;
@@ -72,12 +73,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription }: {
   const [priceUnit, setPriceUnit] = useState<'class' | 'month'>(parsedPrice.unit === 'month' ? 'month' : 'class');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [description, setDescription] = useState(() => {
-    const normalizeDescription = (value: string | null | undefined) => value?.trim().replace(/\s+/g, ' ').toLowerCase() ?? '';
-    const classText = normalizeDescription(item.description);
-    const schoolText = normalizeDescription(schoolDescription);
-    return classText && classText === schoolText ? '' : item.description ?? '';
-  });
+  const [description, setDescription] = useState(() => getClassSpecificDescription(item.description, schoolDescription) ?? '');
 
   const nextCapacity = unlimited ? UNLIMITED_CAPACITY : Number(capacity);
   const nextPrice = Number(priceAmount.replace(',', '.'));

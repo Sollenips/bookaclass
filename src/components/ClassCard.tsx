@@ -8,6 +8,7 @@ import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { DescriptionInfo } from '@/components/DescriptionInfo';
+import { getClassSpecificDescription } from '@/lib/descriptions';
 
 type Props = {
   cls: ClassItem;
@@ -25,6 +26,7 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
   const ageLabel = cls.age_max
     ? `${cls.age_min}–${cls.age_max} ${t('card.yrs')}`
     : `${cls.age_min}${t('card.yrsPlus')}`;
+  const classDescription = getClassSpecificDescription(cls.description, cls.store?.description);
 
   return (
     <div
@@ -68,7 +70,7 @@ export function ClassCard({ cls, cover, onSelect, onTrial, onEnroll, onWaitlist 
         </p>
         <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-stone-900 group-hover:text-teal-600 transition-colors">
           {cls.title}
-          <DescriptionInfo description={cls.description} name={cls.title} subject="class" />
+          <DescriptionInfo description={classDescription} name={cls.title} subject="class" />
         </h3>
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-500 mb-3">

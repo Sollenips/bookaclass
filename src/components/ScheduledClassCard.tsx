@@ -7,10 +7,12 @@ import { Calendar, MapPin } from 'lucide-react';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { WeeklySchedule } from '@/components/WeeklySchedule';
+import { DescriptionInfo } from '@/components/DescriptionInfo';
+import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onAction, onTrial, onSelect }: { school: Store; cover?: string; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
+export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect }: { school: Store; cover?: string; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -37,8 +39,8 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
   ];
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="relative flex h-44 shrink-0 items-center justify-center bg-stone-100">
+    <article className="flex flex-col overflow-visible rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <div className="relative flex h-44 shrink-0 items-center justify-center overflow-hidden rounded-t-2xl bg-stone-100">
         {cover
           ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
           : <Calendar aria-hidden="true" className="h-10 w-10 text-stone-300" />}
@@ -47,12 +49,16 @@ export function ScheduledClassCard({ school, cover, lesson, monthlyPackages, onA
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs font-medium text-stone-500">{school.name}</p>
-        <h3 className="mt-1 font-bold text-stone-900">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
+          <span>{school.name}</span>
+          <DescriptionInfo description={school.description} name={school.name} subject="school" />
+        </p>
+        <h3 className="mt-1 flex items-center gap-2 font-bold text-stone-900">
           <button type="button" onClick={onSelect}
             className="rounded text-left underline decoration-teal-300 underline-offset-2 hover:text-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
             {lesson.title}
           </button>
+          <DescriptionInfo description={getClassSpecificDescription(classDescription, school.description)} name={lesson.title} subject="class" />
         </h3>
         <p className="mt-2 flex items-center gap-1 text-xs text-stone-500">
           <MapPin aria-hidden="true" className="h-3.5 w-3.5" />{tArea(school.area)}
