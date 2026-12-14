@@ -219,9 +219,9 @@ function InfoCard({
 }) {
   return (
     <div className="bg-white/75 rounded-xl p-3.5 border border-teal-100">
-      <div className="flex items-center gap-1.5 text-stone-400 text-xs font-medium uppercase tracking-wide mb-1">
+      <div className="flex items-center gap-1.5 text-stone-400 text-xs font-medium tracking-wide mb-1">
         <Icon className="w-3.5 h-3.5" />
-        {label}
+        {uppercaseLabelWithoutGreekTonos(label)}
       </div>
       <p className="text-sm font-semibold text-stone-800">{value}</p>
     </div>
@@ -243,9 +243,17 @@ function DetailRow({
     <div className="flex items-start gap-3">
       <Icon className="w-4 h-4 text-stone-400 mt-0.5 flex-shrink-0" />
       <div className="flex-1">
-        <p className="text-xs text-stone-400 font-medium uppercase tracking-wide">{label}</p>
+        <p className="text-xs text-stone-400 font-medium tracking-wide">{uppercaseLabelWithoutGreekTonos(label)}</p>
         <p className={`text-sm font-medium whitespace-pre-line ${valueColor ?? 'text-stone-800'}`}>{value}</p>
       </div>
     </div>
   );
+}
+
+function uppercaseLabelWithoutGreekTonos(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/(\p{Script=Greek})\u0301/gu, '$1')
+    .toLocaleUpperCase('el-GR')
+    .normalize('NFC');
 }
