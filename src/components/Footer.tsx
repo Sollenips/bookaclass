@@ -18,7 +18,7 @@ export function Footer() {
             </p>
             <p>{t('footer.schoolInvitation')}</p>
           </div>
-          <figure className="ml-auto hidden shrink-0 items-center gap-3 lg:flex">
+          <figure className="flex shrink-0 items-center gap-3 sm:ml-auto">
             <img src={import.meta.env.BASE_URL + 'bookaclass-qr.png'} width={80} height={80}
               alt={t('hero.qrAlt')} className="h-20 w-20 rounded-lg bg-white" />
             <figcaption className="text-sm text-stone-300">{t('hero.qrCaption')}</figcaption>
