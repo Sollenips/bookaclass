@@ -6,7 +6,7 @@ import type { ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 
 export type StudioScheduleRow = ScheduleDisplayRow & ScheduleTiming & { id: string };
 
-const newStudioScheduleRow = (): StudioScheduleRow => ({
+export const newStudioScheduleRow = (): StudioScheduleRow => ({
   id: crypto.randomUUID(),
   lesson: '',
   day: '',
@@ -19,6 +19,7 @@ const newStudioScheduleRow = (): StudioScheduleRow => ({
 
 type Props = {
   rows: StudioScheduleRow[];
+  newClassId?: string;
   onChange: (next: StudioScheduleRow[]) => void;
 };
 
@@ -28,7 +29,7 @@ const cellCls =
 
 type EditableField = keyof Omit<StudioScheduleRow, 'id'>;
 
-export function StudioScheduleEditor({ rows, onChange }: Props) {
+export function StudioScheduleEditor({ rows, onChange, newClassId }: Props) {
   const { t } = useI18n();
 
   const setField = <Field extends EditableField,>(id: string, field: Field, value: StudioScheduleRow[Field]) =>
@@ -55,7 +56,7 @@ export function StudioScheduleEditor({ rows, onChange }: Props) {
               return (
                 <tr key={row.id} className="border-t border-stone-200">
                   <td className="p-1.5 w-[18%]">
-                    <input value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
+                    <input autoFocus={row.id === newClassId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top w-[14%]">
                     <ScheduleDaysInput value={row.day} onChange={(day) => setField(row.id, 'day', day)} className={cellCls} />

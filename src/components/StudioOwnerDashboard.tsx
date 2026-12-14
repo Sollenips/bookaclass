@@ -32,7 +32,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
   const [ownerReviews, setOwnerReviews] = useState<SchoolReview[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showStudioForm, setShowStudioForm] = useState(false);
+  const [studioFormMode, setStudioFormMode] = useState<'profile' | 'add-class' | null>(null);
   const [showPhotosForm, setShowPhotosForm] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
   const [ownerClassesTab, setOwnerClassesTab] = useState<'classes' | 'prices'>('classes');
@@ -151,7 +151,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
                 {el ? '\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7 \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03b9\u03ce\u03bd' : 'Add photos'}
               </button>
-              <button type="button" onClick={() => setShowStudioForm(true)}
+              <button type="button" onClick={() => setStudioFormMode('profile')}
                 className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto">
                 <Pencil className="h-4 w-4" aria-hidden="true" />
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
@@ -187,6 +187,14 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                   </button>
                 ))}
               </div>
+
+              {ownerClassesTab === 'classes' && (
+                <button type="button" onClick={() => setStudioFormMode('add-class')}
+                  className="mb-4 inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {t('lf.addLesson').replace(/^\+\s*/, '')}
+                </button>
+              )}
 
               {!classes ? <p role="alert" className="rounded-xl border bg-white p-4 text-sm">
                 {el ? '\u0394\u03b5\u03bd \u03bc\u03c0\u03cc\u03c1\u03b5\u03c3\u03b1\u03bd \u03bd\u03b1 \u03c6\u03bf\u03c1\u03c4\u03c9\u03b8\u03bf\u03cd\u03bd \u03c4\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1.' : 'The school classes could not be loaded.'}
@@ -367,12 +375,13 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
         )}
       </div>
 
-      {showStudioForm && store && (
+      {studioFormMode && store && (
         <StudioFormModal
+          addClass={studioFormMode === 'add-class'}
           store={store}
-          onClose={() => setShowStudioForm(false)}
+          onClose={() => setStudioFormMode(null)}
           onSaved={() => {
-            setShowStudioForm(false);
+            setStudioFormMode(null);
             fetchData();
             showFlash(t('admin.studioSaved'));
           }}

@@ -11,10 +11,11 @@ import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { localizeScheduleDays, scheduleRowsForEditing } from '@/lib/scheduleDisplay';
-import { StudioScheduleEditor, type StudioScheduleRow } from '@/components/StudioScheduleEditor';
+import { newStudioScheduleRow, StudioScheduleEditor, type StudioScheduleRow } from '@/components/StudioScheduleEditor';
 
 type Props = {
   store: Store | null;
+  addClass?: boolean;
   branchOf?: Store;
   onAddBranch?: () => void;
   schoolGroup?: SchoolGroup;
@@ -50,7 +51,7 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
   schedule: [],
 });
 
-export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, onClose, onSaved }: Props) {
+export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, addClass = false, onClose, onSaved }: Props) {
   const { t, lang } = useI18n();
   const el = lang === 'el';
   const { session, isAdmin } = useAuth();
@@ -65,8 +66,9 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
     const { rows, notes } = combineSchoolSchedules(schoolGroup.stores);
     return { rows, text: notes.join('\n\n') };
   });
+  const [newClass] = useState(() => addClass ? newStudioScheduleRow() : null);
   const [scheduleRows, setScheduleRows] = useState<StudioScheduleRow[]>(() =>
-    combineScheduleDays(loaded.rows).map((r) => ({ ...r, id: crypto.randomUUID() }))
+    [...(newClass ? [newClass] : []), ...combineScheduleDays(loaded.rows).map((r) => ({ ...r, id: crypto.randomUUID() }))]
   );
   const [legacyText, setLegacyText] = useState(loaded.text);
   const [ownerEmail, setOwnerEmail] = useState('');
@@ -233,7 +235,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       geo = { latitude, longitude, geocoded_at: new Date().toISOString() };
     } else if (form.latitude != null && form.longitude != null) {
       geo = { latitude: form.latitude, longitude: form.longitude, geocoded_at: new Date().toISOString() };
-    } else if (addressChanged || !store?.geocoded_at) {
+    } else if (!addClass && (addressChanged || !store?.geocoded_at)) {
       const point = await geocodeAddress(address, form.area);
       if (point) {
         geo = { latitude: point.latitude, longitude: point.longitude, geocoded_at: new Date().toISOString() };
@@ -288,7 +290,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
     let res;
     if (store) {
       const ids = schoolGroup ? [...schoolGroup.storeIds] : [store.id];
-      const result = await supabase.from('stores').update(payload).in('id', ids).select('id');
+      const result = await supabase.from('stores').update(addClass ? { weekly_schedule: weeklySchedule } : payload).in('id', ids).select('id');
       if (!result.error && result.data?.length !== ids.length) {
         setError(t('admin.errorSave'));
         setSaving(false);
@@ -317,7 +319,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 sticky top-0 bg-white z-10">
           <h2 className="text-lg font-bold text-stone-900">
-            {branchOf ? (el ? 'Προσθήκη παραρτήματος' : 'Add branch') : store ? t('admin.editStudio') : t('admin.addStudio')}
+            {addClass ? t('lf.addLesson').replace(/^\+\s*/, '') : branchOf ? (el ? 'Προσθήκη παραρτήματος' : 'Add branch') : store ? t('admin.editStudio') : t('admin.addStudio')}
           </h2>
           <button onClick={onClose} className="text-stone-400 hover:text-stone-600 transition-colors">
             <X className="w-5 h-5" />
@@ -325,22 +327,23 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <SchoolListingFields
-            values={form}
-            onChange={setForm}
-            onImageUploadingChange={(uploading) => setUploadCount((count) => count + (uploading ? 1 : -1))}
-            showPrivacy={false}
-            showSchedule={false}
-            showContact={!store || (showOwnerInvite && store.phone !== undefined && store.email !== undefined)}
-          />
-
-          <div>
-            <label className={studioLabelCls}>{t('form.rateInfo')}</label>
-            <input value={rateInfo} onChange={(e) => setRateInfo(e.target.value)} placeholder={t('form.rateInfoPh')} className={studioInputCls} />
-          </div>
+          {!addClass && <>
+            <SchoolListingFields
+              values={form}
+              onChange={setForm}
+              onImageUploadingChange={(uploading) => setUploadCount((count) => count + (uploading ? 1 : -1))}
+              showPrivacy={false}
+              showSchedule={false}
+              showContact={!store || (showOwnerInvite && store.phone !== undefined && store.email !== undefined)}
+            />
+            <div>
+              <label className={studioLabelCls}>{t('form.rateInfo')}</label>
+              <input value={rateInfo} onChange={(e) => setRateInfo(e.target.value)} placeholder={t('form.rateInfoPh')} className={studioInputCls} />
+            </div>
+          </>}
           <div>
             <label className={studioLabelCls}>{t('form.studioSchedule')}</label>
-            <StudioScheduleEditor rows={scheduleRows} onChange={setScheduleRows} />
+            <StudioScheduleEditor newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} />
             {legacyText && (
               <div className="mt-3">
                 <textarea value={legacyText} onChange={(e) => setLegacyText(e.target.value)} className={studioInputCls} />
