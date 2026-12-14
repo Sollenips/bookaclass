@@ -134,8 +134,7 @@ export function localizeScheduleDays(schedule: string, t: (key: string) => strin
 
 const scheduleWeekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
-export function formatWeeklyScheduleLines(schedule: string, t: (key: string, params?: Record<string, string>) => string) {
-  const localize = (value: string) => localizeScheduleDays(value, t);
+function scheduleDaysByTime(schedule: string) {
   const normalize = (value: string) => value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   const dayIndex = (label: string) => {
     const day = normalize(label);
@@ -147,14 +146,44 @@ export function formatWeeklyScheduleLines(schedule: string, t: (key: string, par
   const byTime = new Map<string, Set<number>>();
   for (const block of schedule.split(/[,;\n]+/).map(value => value.trim()).filter(Boolean)) {
     const match = block.match(/^(.+?)\s+(\d{1,2}:\d{2}(?:\s*[-–—]\s*\d{1,2}:\d{2})?)$/u);
-    if (!match) return schedule.trim() ? [localize(schedule)] : [];
+    if (!match) return null;
     const days = match[1].split(/\s*&\s*|\s+και\s+|\s+and\s+/iu).map(dayIndex);
-    if (days.some(day => day < 0)) return [localize(schedule)];
+    if (days.some(day => day < 0)) return null;
     const time = match[2].replace(/\s*[-–—]\s*/g, '–');
     const group = byTime.get(time) ?? new Set<number>();
     days.forEach(day => group.add(day));
     byTime.set(time, group);
   }
+
+  return byTime;
+}
+
+export function groupScheduleOptions(options: { id: string; weekly_schedule: string }[]) {
+  const groups = new Map<string, { day: number; id: string }[]>();
+  const unparsed: typeof options = [];
+  for (const option of options) {
+    const schedule = scheduleDaysByTime(option.weekly_schedule);
+    if (!schedule?.size) {
+      unparsed.push(option);
+      continue;
+    }
+    for (const [time, days] of schedule) {
+      const group = groups.get(time) ?? [];
+      for (const day of days) group.push({ day, id: option.id });
+      groups.set(time, group);
+    }
+  }
+  const timed = Array.from(groups, ([time, days]) => ({
+    time,
+    days: days.sort((a, b) => a.day - b.day).map(({ day, id }) => ({ label: `lf.${scheduleWeekdays[day]}`, id })),
+    firstDay: days[0].day,
+  })).sort((a, b) => a.firstDay - b.firstDay || a.time.localeCompare(b.time, undefined, { numeric: true }));
+  return { timed, unparsed };
+}
+
+export function formatWeeklyScheduleLines(schedule: string, t: (key: string, params?: Record<string, string>) => string) {
+  const byTime = scheduleDaysByTime(schedule);
+  if (!byTime) return schedule.trim() ? [localizeScheduleDays(schedule, t)] : [];
 
   return [...byTime].flatMap(([time, indices]) => {
     const ranges: { start: number; end: number; time: string }[] = [];

@@ -1,6 +1,6 @@
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
-import { formatWeeklyScheduleLines, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
+import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -511,20 +511,39 @@ function AppContent() {
   const renderComparableClass = (options: ClassItem[]) => {
     const first = options[0];
     const lesson = options.find((option) => option.id === scheduleSelections[first.id]) ?? first;
-    const schedule = options.length > 1 ? (
+    const { timed, unparsed } = groupScheduleOptions(options);
+    const selectSchedule = (event: React.MouseEvent, id: string) => {
+      event.stopPropagation();
+      setScheduleSelections((current) => ({ ...current, [first.id]: id }));
+    };
+    const schedule = (
       <div className="grid gap-1">
-        {options.map((option) => (
-          <button key={option.id} type="button" aria-pressed={option.id === lesson.id}
-            className="rounded px-2 py-1 text-left hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
-            onClick={(event) => {
-              event.stopPropagation();
-              setScheduleSelections((current) => ({ ...current, [first.id]: option.id }));
-            }}>
-            {formatWeeklyScheduleLines(option.weekly_schedule ?? '', t).join(' · ') || '—'}
-          </button>
+        {timed.map(({ time, days }) => (
+          <div key={time} className="flex flex-wrap items-baseline gap-x-1.5">
+            {days.map(({ label, id }, index) => (
+              <span key={`${label}:${id}`}>
+                {index > 0 && <span aria-hidden="true" className="mr-1.5">&amp;</span>}
+                {options.length > 1 ? (
+                  <button type="button" aria-label={`${t(label)} ${time}`} aria-pressed={id === lesson.id}
+                    className="rounded px-0.5 hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
+                    onClick={(event) => selectSchedule(event, id)}>{t(label)}</button>
+                ) : t(label)}
+              </span>
+            ))}
+            <span className="whitespace-nowrap">{time}</span>
+          </div>
+        ))}
+        {unparsed.map((option) => (
+          options.length > 1 ? (
+            <button key={option.id} type="button" aria-pressed={option.id === lesson.id}
+              className="rounded text-left hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
+              onClick={(event) => selectSchedule(event, option.id)}>
+              {formatWeeklyScheduleLines(option.weekly_schedule, t).join(' · ') || '—'}
+            </button>
+          ) : <span key={option.id}>{formatWeeklyScheduleLines(option.weekly_schedule, t).join(' · ') || '—'}</span>
         ))}
       </div>
-    ) : undefined;
+    );
     return (
       <div key={first.id} className="relative flex flex-col gap-2">
         {renderClassCard(lesson, schedule)}
