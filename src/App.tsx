@@ -3,7 +3,7 @@ import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { formatWeeklyScheduleLines, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
@@ -438,13 +438,14 @@ function AppContent() {
     setScrollToResults('class-search');
   };
 
-  const renderClassCard = (cls: ClassItem) => {
+  const renderClassCard = (cls: ClassItem, schedule?: ReactNode) => {
     const scheduled = scheduledCards.get(cls.id);
     if (scheduled) {
       const { school, lesson } = scheduled;
       return (
       <ScheduledClassCard
         key={cls.id}
+        schedule={schedule}
         school={school}
         cover={classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
@@ -465,6 +466,7 @@ function AppContent() {
     return (
       <ClassCard
         key={cls.id}
+        schedule={schedule}
         cls={cls}
         ratings={reviews.filter((review) => review.class_id === cls.id && !review.hidden).map((review) => review.rating)}
         cover={classSchoolCovers.get(cls.store_id)}
@@ -509,27 +511,24 @@ function AppContent() {
   const renderComparableClass = (options: ClassItem[]) => {
     const first = options[0];
     const lesson = options.find((option) => option.id === scheduleSelections[first.id]) ?? first;
+    const schedule = options.length > 1 ? (
+      <div className="grid gap-1">
+        {options.map((option) => (
+          <button key={option.id} type="button" aria-pressed={option.id === lesson.id}
+            className="rounded px-2 py-1 text-left hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
+            onClick={(event) => {
+              event.stopPropagation();
+              setScheduleSelections((current) => ({ ...current, [first.id]: option.id }));
+            }}>
+            {formatWeeklyScheduleLines(option.weekly_schedule ?? '', t).join(' · ') || '—'}
+          </button>
+        ))}
+      </div>
+    ) : undefined;
     return (
       <div key={first.id} className="relative flex flex-col gap-2">
-        {renderClassCard(lesson)}
+        {renderClassCard(lesson, schedule)}
         {renderFavorite('classes', lesson.id, lesson.title, 'absolute right-2 top-2 z-10')}
-        {options.length > 1 && (
-          <label className="grid gap-1 rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm text-teal-800">
-            <span className="font-semibold">{t('browse.chooseSchedule', { count: String(options.length) })}</span>
-            <select value={lesson.id} className="w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-stone-800"
-              onChange={(event) => {
-                const id = event.currentTarget.value;
-                setScheduleSelections((current) => ({ ...current, [first.id]: id }));
-              }}>
-              {options.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {formatWeeklyScheduleLines(option.weekly_schedule ?? '', t).join(' · ') || '—'}
-                  {' · '}{option.age_min}{option.age_max ? `–${option.age_max}` : '+'}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         {renderCompareButton(lesson.id)}
       </div>
     );

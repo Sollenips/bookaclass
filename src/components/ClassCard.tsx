@@ -11,7 +11,10 @@ import { DescriptionInfo } from '@/components/DescriptionInfo';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 import { SchoolReviewRating } from '@/components/SchoolReviews';
 
+import type { ReactNode } from 'react';
+
 type Props = {
+  schedule?: ReactNode;
   cls: ClassItem;
   ratings: number[];
   cover?: string;
@@ -21,7 +24,7 @@ type Props = {
   onWaitlist: (cls: ClassItem) => void;
 };
 
-export function ClassCard({ cls, cover, ratings, onSelect, onTrial, onEnroll, onWaitlist }: Props) {
+export function ClassCard({ cls, cover, ratings, schedule, onSelect, onTrial, onEnroll, onWaitlist }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const imageUrl = cover ?? cls.image_url;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
@@ -90,7 +93,7 @@ export function ClassCard({ cls, cover, ratings, onSelect, onTrial, onEnroll, on
         <dl className="space-y-1 border-t border-stone-100 pt-3 text-sm">
           <div className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-stone-500">{t('detail.schedule')}</dt>
-            <dd className="font-medium text-stone-800">{<WeeklySchedule schedule={cls.weekly_schedule} />}</dd>
+            <dd className="font-medium text-stone-800">{schedule ?? <WeeklySchedule schedule={cls.weekly_schedule} />}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-stone-500">{t('sched.ages')}</dt>

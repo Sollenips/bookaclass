@@ -2,7 +2,7 @@ import { MonthlyPackageDisclosure } from '@/components/MonthlyPackagePrices';
 import { type MonthlyPackages } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedCapacity } from '@/lib/availability';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
@@ -12,7 +12,7 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect }: { school: Store; cover?: string; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
+export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule }: { school: Store; cover?: string; schedule?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -32,7 +32,7 @@ export function ScheduledClassCard({ school, cover, lesson, classDescription, mo
   const categoryColor = CATEGORY_COLORS[school.category] ?? 'bg-stone-100 text-stone-700';
   const hasMonthlyPackages = Object.keys(monthlyPackages ?? {}).length > 0;
   const details = [
-    { label: t('detail.schedule'), value: <WeeklySchedule schedule={lesson.weekly_schedule} /> },
+    { label: t('detail.schedule'), value: schedule ?? <WeeklySchedule schedule={lesson.weekly_schedule} /> },
     { label: t('sched.ages'), value: lesson.submitted.ages || '\u2014' },
     { label: t('sched.cost'), value: hasMonthlyPackages ? '' : localizeLessonCost(lesson.submitted.cost, t) },
     { label: t('sched.availability'), value: isUnlimitedCapacity(lesson.capacity) ? t('sched.unlimited') : full ? t('waitlist.full') : lesson.capacity.toString() },
