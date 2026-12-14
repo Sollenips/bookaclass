@@ -380,7 +380,7 @@ const dict: Dict = {
   'student.benefits': { en: 'Get a discount on your first paid class and keep your favorite classes and schools in one place.', el: 'Κέρδισε έκπτωση στο πρώτο πληρωμένο μάθημά σου και κράτα τα αγαπημένα σου μαθήματα και σχολές σε ένα μέρος.' },
   'student.memberPerk': { en: 'Member perk', el: 'Προνόμιο μέλους' },
   'student.firstClassOffer': { en: 'Discount on your first paid lesson.', el: 'Έκπτωση στο πρώτο πληρωμένο μάθημά σου.' },
-  'student.join': { en: 'Become a member', el: 'Γίνε Μέλος' },
+  'student.join': { en: 'Join Us', el: '\u0395\u03b3\u03b3\u03c1\u03b1\u03c6\u03ae' },
   'student.ageQuestion': { en: 'How old is the person signing up?', el: 'Ποια είναι η ηλικία του ατόμου που θέλει να εγγραφεί;' },
   'student.ageChoose': { en: 'Choose age group', el: 'Επίλεξε ηλικιακή ομάδα' },
   'student.ageAdult': { en: '18 or older', el: '18 ετών και άνω' },
