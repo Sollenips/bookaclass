@@ -3,7 +3,7 @@ import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
-import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon, ExternalLink } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ExternalLink } from 'lucide-react';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
@@ -40,6 +40,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
   const schedule = formatWeeklyScheduleLines(cls.weekly_schedule, t)
     .map((line, index) => <span className="block" key={index}>{line}</span>);
   const photos = [store?.photo_url_1, store?.photo_url_2, store?.photo_url_3, store?.photo_url_4].filter(Boolean) as string[];
+  const galleryImages = [...new Set([cover, ...photos].filter((url): url is string => Boolean(url)))];
   const schoolHasMapPoint = store?.latitude != null && store?.longitude != null;
   const mapsQuery = schoolHasMapPoint
     ? `${store.latitude},${store.longitude}`
@@ -57,22 +58,34 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
         <ArrowLeft className="w-4 h-4" /> {t('detail.back')}
       </button>
 
-      {/* Hero image */}
-      <div className="relative h-36 sm:h-48 md:h-64 rounded-2xl overflow-hidden bg-stone-100 mb-6">
+      {/* Class cover and studio photos in one horizontal gallery */}
+      <div className="relative mb-6 overflow-hidden rounded-2xl bg-stone-100 p-2 sm:p-3">
         {favorite}
-        {cover ? (
-          <img
-            src={cover}
-            alt={cls.title}
-            className="block h-full w-full object-contain"
-          />
+        {galleryImages.length > 0 ? (
+          <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 sm:gap-3">
+            {galleryImages.map((url, index) => {
+              const isClassCover = url === cover;
+              return (
+                <div
+                  key={url}
+                  className={`h-36 w-[min(74vw,18rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-white sm:h-44 sm:w-[calc((100%-1.5rem)/3)] lg:h-52 lg:min-w-0 lg:flex-1 ${isClassCover ? 'lg:flex-[1.25]' : ''}`}
+                >
+                  <img
+                    src={url}
+                    alt={isClassCover ? cls.title : `${store?.name ?? ''} ${index + 1}`.trim()}
+                    className={`block h-full w-full ${isClassCover ? 'object-contain' : 'object-cover'}`}
+                  />
+                </div>
+              );
+            })}
+          </div>
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300">
-            <Calendar className="w-12 h-12" />
+          <div className="flex h-36 w-full items-center justify-center text-stone-300 sm:h-44 lg:h-52">
+            <Calendar className="h-12 w-12" />
           </div>
         )}
         <span
-          className={`absolute top-4 left-4 px-3 py-1.5 rounded-full text-sm font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[cls.category] ?? ''}`}
+          className={`absolute left-5 top-5 z-10 px-3 py-1.5 rounded-full text-sm font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[cls.category] ?? ''}`}
         >
           {tCat(cls.category)}
         </span>
@@ -102,23 +115,6 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           </div>
 
           <MonthlyPackagePrices packages={cls.monthly_packages} />
-
-          {/* Studio photos */}
-          {photos.length > 0 && (
-            <div className="mb-6">
-              <h3 className="text-lg font-bold text-stone-900 mb-3 flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-stone-400" />
-                {t('detail.studioPhotos')}
-              </h3>
-              <div className={`grid gap-4 ${photos.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-                {photos.map((url, i) => (
-                  <div key={i} className="h-48 rounded-xl overflow-hidden bg-stone-100">
-                    <img src={url} alt={`${store?.name} ${i + 1}`} className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
           <TeamSection storeId={cls.store_id} teacherId={cls.teacher_id ?? null} />
           <SchoolReviews reviews={reviews} failed={reviewsFailed} admin={reviewAdmin}
