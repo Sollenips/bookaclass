@@ -86,15 +86,3 @@
   .how-step-card,
   .how-step-icon { transition: none; }
 }
-
-
-.bk-suggest{display:inline-flex;align-items:center;gap:12px;padding:12px 26px 12px 18px;border-radius:999px;background:#0a8f80;color:#ffffff;font:700 18px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(5,102,94,.28);transition:transform .2s,box-shadow .2s,background .2s}
-.bk-suggest:hover{background:#08796c;transform:translateY(-2px);box-shadow:0 12px 26px rgba(5,102,94,.36)}
-.bk-suggest:focus-visible{outline:3px solid #a7f3e4;outline-offset:3px}
-.bk-suggest svg{width:46px;height:41px;flex:none;transform:rotate(-8deg);transition:transform .25s}
-.bk-suggest:hover svg{transform:rotate(-16deg) scale(1.1)}
-.bk-wave{opacity:0;animation:bk-pulse 1.8s ease-out infinite}
-.bk-wave:nth-of-type(2){animation-delay:.3s}
-.bk-wave:nth-of-type(3){animation-delay:.6s}
-@keyframes bk-pulse{0%{opacity:0;transform:translateX(-6px)}35%{opacity:1}100%{opacity:0;transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.bk-wave{animation:none;opacity:1}.bk-suggest,.bk-suggest svg{transition:none}}

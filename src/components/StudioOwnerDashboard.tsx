@@ -11,6 +11,7 @@ import { StudioFormModal } from '@/components/StudioFormModal';
 import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
+import { BookaclassShareButton } from '@/components/BookaclassShareButton';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 import { normalizeSchoolReviews, SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
 
@@ -156,6 +157,10 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
             </section>
+
+            <div className="text-center text-teal-800 sm:text-left">
+              <BookaclassShareButton label={el ? 'Πρότεινε το Book@Class' : 'Recommend Book@Class'} />
+            </div>
 
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {[

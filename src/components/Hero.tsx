@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
 import './HeroCollage.css';
+import { BookaclassShareButton } from '@/components/BookaclassShareButton';
 import './HolidayTree.css';
 
 type Props = {
@@ -211,6 +212,9 @@ export function Hero({
               </li>
             ))}
           </ol>
+          <div className="order-2 mt-3 max-w-xl text-center text-white sm:order-none sm:text-left">
+            <BookaclassShareButton />
+          </div>
         </div>
         <div className="w-full min-w-0 max-w-2xl justify-self-center">
           <div ref={collage} className="hero-collage" aria-hidden="true">
