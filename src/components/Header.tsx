@@ -16,7 +16,7 @@ type Props = {
 
 const navAction = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 font-semibold text-white shadow-sm transition-colors hover:bg-teal-700';
 const desktopAction = navAction + ' px-3.5 py-1.5';
-const mobileAction = navAction + ' px-2.5 py-2';
+const mobileAction = navAction + ' min-w-0 justify-center gap-1 px-1.5 py-2 text-[11px] min-[380px]:text-xs [&_svg]:h-3.5 [&_svg]:w-3.5';
 
 function SchoolOptions({ onListSchool, actionClass }: { onListSchool: () => void; actionClass: string }) {
   const { t } = useI18n();
@@ -205,7 +205,7 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
             </div>
           </div>
         </div>
-        <nav className="relative flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs min-[375px]:text-sm font-semibold text-stone-600 lg:hidden">
+        <nav className={`relative grid ${user ? 'grid-cols-2' : 'grid-cols-[1.15fr_0.72fr_1.13fr]'} items-center gap-1.5 pb-2 text-xs font-semibold text-stone-600 lg:hidden`}>
           <a href="#how-it-works" onClick={(event) => { event.preventDefault(); onHowItWorks(); }} className={mobileAction}>
             <ListChecks className="h-4 w-4" aria-hidden="true" />
             {t('nav.howItWorks')}

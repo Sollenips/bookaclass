@@ -115,7 +115,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
         <h2 className="text-3xl font-extrabold text-stone-900 mb-2">{t('how.title')}</h2>
         <p className="text-stone-500">{t('how.subtitle')}</p>
       </div>
-      <div className={`how-step-grid mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+      <div className={`how-step-grid mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-6 ${onJoin ? 'grid-cols-3 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
         {STEPS.slice(0, onJoin ? 4 : 3).map((item, index) => {
           const Icon = item.icon;
           return (
@@ -126,9 +126,9 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
               onClick={(event) => {
                 openStep(index, event.currentTarget);
               }}
-              className="how-step-card flex min-h-[204px] flex-col items-center justify-center gap-5 rounded-[1.4rem] border p-5 text-center text-base font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-[204px] sm:p-5 sm:text-lg">
-              <span className="how-step-icon grid h-24 w-24 place-items-center rounded-[1.4rem]" aria-hidden="true">
-                <Icon className="h-11 w-11" strokeWidth={2.25} />
+              className={`how-step-card flex min-h-[126px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center text-xs font-bold text-stone-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:min-h-[204px] sm:gap-5 sm:rounded-[1.4rem] sm:p-5 sm:text-lg ${index === 3 ? 'col-start-2 lg:col-start-auto' : ''}`}>
+              <span className="how-step-icon grid h-14 w-14 place-items-center rounded-2xl sm:h-24 sm:w-24 sm:rounded-[1.4rem]" aria-hidden="true">
+                <Icon className="h-7 w-7 sm:h-11 sm:w-11" strokeWidth={2.25} />
               </span>
               <span>{item[lang]}</span>
             </button>
