@@ -1,6 +1,6 @@
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
-import { isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
+import { formatWeeklyScheduleLines, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +41,18 @@ import { AccessibilityProvider } from '@/lib/accessibility';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { signupReturn, supabase, STORE_DISPLAY_FIELDS, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
+
+function groupClassSchedules(lessons: ClassItem[]) {
+  const groups = new Map<string, ClassItem[]>();
+  for (const lesson of lessons) {
+    const title = normalizeSearch(lesson.title);
+    const key = JSON.stringify([lesson.store_id, normalizeSearch(lesson.category), title || lesson.id]);
+    const group = groups.get(key);
+    if (group) group.push(lesson);
+    else groups.set(key, [lesson]);
+  }
+  return [...groups.values()];
+}
 
 const detailBackground = 'bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]';
 
@@ -97,6 +109,7 @@ function AppContent() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [comparisonIds, setComparisonIds] = useState<string[]>([]);
+  const [scheduleSelections, setScheduleSelections] = useState<Record<string, string>>({});
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null);
   const [requestKind, setRequestKind] = useState<RequestKind>('trial');
   const [listingOpen, setListingOpen] = useState(false);
@@ -266,7 +279,7 @@ function AppContent() {
 
   const scheduledCards = new Map(filteredScheduledClasses.map((card) => [card.cls.id, card]));
   const visibleClassCount = filteredClasses.length;
-  const availableClassCount = filteredClasses.filter((cls) => cls.capacity > 0).length;
+  const availableClassCount = groupClassSchedules(filteredClasses).filter((group) => group.some((cls) => cls.capacity > 0)).length;
   const schoolQuery = normalizeSearch(search);
   const filteredSchools = [...schoolGroups].filter(([, { school, stores, storeIds }]) => {
     if (filterArea !== 'all' && !areasMatch(school.area, filterArea)) return false;
@@ -493,11 +506,30 @@ function AppContent() {
         onToggle={() => memberFavorites.toggleFavorite(kind, id)} className={className} />
     );
 
-  const renderComparableClass = (lesson: ClassItem) => {
+  const renderComparableClass = (options: ClassItem[]) => {
+    const first = options[0];
+    const lesson = options.find((option) => option.id === scheduleSelections[first.id]) ?? first;
     return (
-      <div key={lesson.id} className="relative flex flex-col gap-2">
+      <div key={first.id} className="relative flex flex-col gap-2">
         {renderClassCard(lesson)}
         {renderFavorite('classes', lesson.id, lesson.title, 'absolute right-2 top-2 z-10')}
+        {options.length > 1 && (
+          <label className="grid gap-1 rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm text-teal-800">
+            <span className="font-semibold">{t('browse.chooseSchedule', { count: String(options.length) })}</span>
+            <select value={lesson.id} className="w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-stone-800"
+              onChange={(event) => {
+                const id = event.currentTarget.value;
+                setScheduleSelections((current) => ({ ...current, [first.id]: id }));
+              }}>
+              {options.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {formatWeeklyScheduleLines(option.weekly_schedule ?? '', t).join(' · ') || '—'}
+                  {' · '}{option.age_min}{option.age_max ? `–${option.age_max}` : '+'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {renderCompareButton(lesson.id)}
       </div>
     );
@@ -592,7 +624,7 @@ function AppContent() {
                 : filteredClasses.length === 0 ? <p>{t('browse.noResults')}</p>
                 : (
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {filteredClasses.map(renderComparableClass)}
+                    {groupClassSchedules(filteredClasses).map(renderComparableClass)}
                   </div>
                 )}
             </div>
@@ -816,7 +848,7 @@ function AppContent() {
                 )}
                 {visibleListClasses.length > 0 && (
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {visibleListClasses.map(renderComparableClass)}
+                    {groupClassSchedules(visibleListClasses).map(renderComparableClass)}
                   </div>
                 )}
               </>

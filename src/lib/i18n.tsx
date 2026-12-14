@@ -794,6 +794,7 @@ const dict: Dict = {
   'package.changed': { en: 'The packages have changed. Open the class again to see the current options.', el: 'Τα πακέτα άλλαξαν. Άνοιξε ξανά το μάθημα για να δεις τις διαθέσιμες επιλογές.' },
   'lf.any-day': { en: 'Any day', el: 'Οποιαδήποτε ημέρα' },
   'sched.flexibleTime': { en: 'Time arranged with the school', el: 'Ώρα κατόπιν συνεννόησης με τη σχολή' },
+  'browse.chooseSchedule': { en: 'Choose a schedule ({count})', el: 'Επίλεξε ωράριο ({count})' },
   'sched.chooseDays': { en: 'Choose days', el: 'Επιλέξτε ημέρες' },
   'sched.dayRequired': { en: 'Choose at least one day for each class.', el: 'Επίλεξε τουλάχιστον μία ημέρα για κάθε μάθημα.' },
   'sched.time24': { en: 'Time in 24-hour format (e.g. 17:00)', el: 'Ώρα σε 24ωρη μορφή (π.χ. 17:00)' },
