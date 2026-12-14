@@ -176,25 +176,25 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
             </section>
 
             <section>
-              <div role="tablist" aria-label={t('owner.tabClasses') + ' / ' + t('owner.tabPrices')} className="mb-4 flex gap-2 border-b border-teal-100">
-                {(['classes', 'prices'] as const).map((tab) => (
-                  <button key={tab} type="button" role="tab" aria-selected={ownerClassesTab === tab}
-                    onClick={() => { setOwnerClassesTab(tab); setEditingAvailability(null); }}
-                    className={`-mb-px rounded-t-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${ownerClassesTab === tab
-                      ? 'border-teal-200 border-b-white bg-white text-teal-800'
-                      : 'border-transparent text-stone-600 hover:bg-white/70 hover:text-teal-800'}`}>
-                    {tab === 'classes' ? t('owner.tabClasses') : t('owner.tabPrices')}
-                  </button>
-                ))}
-              </div>
-
-              {ownerClassesTab === 'classes' && (
+              <div className="mb-4 flex items-stretch gap-1 border-b border-teal-100 sm:gap-2">
                 <button type="button" onClick={() => setStudioFormMode('add-class')}
-                  className="mb-4 inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                  className="inline-flex shrink-0 items-center gap-1 self-center rounded-lg border border-teal-200 bg-white px-2 py-2 text-xs sm:gap-2 sm:px-3 sm:text-sm font-semibold text-teal-800 hover:bg-teal-50">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   {t('lf.addLesson').replace(/^\+\s*/, '')}
                 </button>
-              )}
+                <div role="tablist" aria-label={t('owner.tabClasses') + ' / ' + t('owner.tabPrices')} className="flex min-w-0 items-stretch gap-1 sm:gap-2">
+                  {(['classes', 'prices'] as const).map((tab) => (
+                    <button key={tab} type="button" role="tab" aria-selected={ownerClassesTab === tab}
+                      onClick={() => { setOwnerClassesTab(tab); setEditingAvailability(null); }}
+                      className={`-mb-px rounded-t-xl border px-1.5 py-2.5 text-xs sm:px-4 sm:text-sm font-semibold transition-colors ${ownerClassesTab === tab
+                        ? 'border-teal-200 border-b-white bg-white text-teal-800'
+                        : 'border-transparent text-stone-600 hover:bg-white/70 hover:text-teal-800'}`}>
+                      {tab === 'classes' ? t('owner.tabClasses') : t('owner.tabPrices')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
 
               {!classes ? <p role="alert" className="rounded-xl border bg-white p-4 text-sm">
                 {el ? '\u0394\u03b5\u03bd \u03bc\u03c0\u03cc\u03c1\u03b5\u03c3\u03b1\u03bd \u03bd\u03b1 \u03c6\u03bf\u03c1\u03c4\u03c9\u03b8\u03bf\u03cd\u03bd \u03c4\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1.' : 'The school classes could not be loaded.'}
