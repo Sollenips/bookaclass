@@ -585,6 +585,7 @@ const dict: Dict = {
   'form.invalidMapCoordinates': { en: 'Enter latitude and longitude separated by a comma.', el: 'Βάλε πλάτος και μήκος χωρισμένα με κόμμα.' },
   'map.schoolLocation': { en: 'School location', el: 'Τοποθεσία σχολής' },
   'map.schoolLocationPending': { en: 'The school’s location has not been placed on the map yet.', el: 'Η σχολή δεν έχει τοποθετηθεί ακόμα στον χάρτη.' },
+  'map.openInMaps': { en: 'Open in Maps', el: 'Άνοιγμα στους Χάρτες' },
   'admin.editSchool': { en: 'Edit school', el: 'Επεξεργασία σχολής' },
   'map.noClasses': { en: 'No classes listed yet', el: 'Δεν υπάρχουν μαθήματα ακόμα' },
 

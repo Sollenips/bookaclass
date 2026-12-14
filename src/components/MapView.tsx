@@ -258,7 +258,7 @@ export function SchoolLocationMap({ school }: { school: Store }) {
         center={point}
         zoom={16}
         scrollWheelZoom={false}
-        className="isolate h-56 w-full rounded-xl border border-stone-200"
+        className="isolate h-48 w-full rounded-xl border border-stone-200"
       >
         <SchoolMapTiles />
         <Marker position={point} icon={createMarkerIcon('marker-indigo')} alt={school.name}>

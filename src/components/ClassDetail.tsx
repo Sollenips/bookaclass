@@ -3,7 +3,7 @@ import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
-import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ImageIcon, ExternalLink } from 'lucide-react';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
@@ -11,6 +11,7 @@ import { TeamSection } from '@/components/TeamSection';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 import { SchoolReviews, type SchoolReview } from '@/components/SchoolReviews';
+import { SchoolLocationMap } from '@/components/MapView';
 
 type Props = {
   cls: ClassItem;
@@ -39,6 +40,13 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
   const schedule = formatWeeklyScheduleLines(cls.weekly_schedule, t)
     .map((line, index) => <span className="block" key={index}>{line}</span>);
   const photos = [store?.photo_url_1, store?.photo_url_2, store?.photo_url_3, store?.photo_url_4].filter(Boolean) as string[];
+  const schoolHasMapPoint = store?.latitude != null && store?.longitude != null;
+  const mapsQuery = schoolHasMapPoint
+    ? `${store.latitude},${store.longitude}`
+    : [store?.address, store?.area, 'Athens'].filter(Boolean).join(', ');
+  const mapsUrl = mapsQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
+    : null;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -143,8 +151,8 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
         </div>
 
         {/* Booking sidebar */}
-        <div className="lg:col-span-1">
-          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 shadow-sm p-6 lg:sticky lg:top-24">
+        <div className="self-start space-y-4 lg:col-span-1 lg:sticky lg:top-24">
+          <div className="bg-[#f7fcf9] rounded-2xl border border-teal-100 shadow-sm p-6">
             <div className="mb-4">
               <div className="flex items-baseline gap-1 mb-1">
                 <span className="text-3xl font-bold text-stone-900">
@@ -202,6 +210,28 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
               {t('detail.noPayment')}
             </p>
           </div>
+          {store && (schoolHasMapPoint || store.address) && (
+            <section className="rounded-2xl border border-teal-100 bg-[#f7fcf9] p-4 shadow-sm">
+              {schoolHasMapPoint ? (
+                <SchoolLocationMap school={store} />
+              ) : (
+                <>
+                  <h2 className="mb-2 text-sm font-semibold text-stone-800">{t('map.schoolLocation')}</h2>
+                  <p className="mb-3 text-sm text-stone-500">{t('map.schoolLocationPending')}</p>
+                </>
+              )}
+              {mapsUrl && (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                >
+                  {t('map.openInMaps')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </div>
