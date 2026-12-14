@@ -50,13 +50,13 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
       </button>
 
       {/* Hero image */}
-      <div className="relative min-h-56 rounded-2xl overflow-hidden bg-white mb-6 sm:min-h-72">
+      <div className="relative h-36 sm:h-48 md:h-64 rounded-2xl overflow-hidden bg-stone-100 mb-6">
         {favorite}
         {cover ? (
           <img
             src={cover}
             alt={cls.title}
-            className="block h-auto w-full object-contain"
+            className="block h-full w-full object-contain"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">
