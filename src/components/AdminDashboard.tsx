@@ -30,6 +30,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
   const [tab, setTab] = useState<'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity'>('classes');
+  const [unreadOwnerChanges, setUnreadOwnerChanges] = useState(0);
+  const ownerActivitySeenKey = `bookaclass-owner-activity-seen:${user?.id ?? user?.email ?? 'admin'}`;
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
@@ -110,6 +112,32 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     const timer = window.setInterval(() => { if (!document.hidden) void fetchRequests(); }, 30_000);
     return () => window.clearInterval(timer);
   }, [fetchRequests, tab]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshOwnerActivityCount = async () => {
+      const { data, error } = await supabase.rpc('admin_list_school_owner_activity');
+      if (cancelled || error || !Array.isArray(data)) return;
+      if (tab === 'activity') {
+        try { localStorage.setItem(ownerActivitySeenKey, new Date().toISOString()); } catch { /* storage may be unavailable */ }
+        setUnreadOwnerChanges(0);
+        return;
+      }
+      let seenAt: number | null = null;
+      try {
+        const stored = localStorage.getItem(ownerActivitySeenKey);
+        if (stored) seenAt = new Date(stored).getTime();
+      } catch { /* storage may be unavailable */ }
+      const unread = data.filter((row: { created_at?: string }) => {
+        const createdAt = row.created_at ? new Date(row.created_at).getTime() : Number.NaN;
+        return Number.isFinite(createdAt) && (seenAt === null || createdAt > seenAt);
+      }).length;
+      setUnreadOwnerChanges(unread);
+    };
+    void refreshOwnerActivityCount();
+    const timer = window.setInterval(() => { if (!document.hidden) void refreshOwnerActivityCount(); }, 30_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [ownerActivitySeenKey, tab]);
 
   const showFlash = (msg: string) => {
     setFlash(msg);
@@ -327,12 +355,20 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             ['members', lang === 'el' ? 'Μέλη' : 'Members'],
             ['owners', lang === 'el' ? 'Ιδιοκτήτες σχολών' : 'School owners'],
             ['activity', lang === 'el' ? '\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2 \u03b9\u03b4\u03b9\u03bf\u03ba\u03c4\u03b7\u03c4\u03ce\u03bd' : 'Owner changes'],
-          ] as const).map(([key, label, count]) => (
-            <button type="button" key={key} aria-pressed={tab === key} onClick={() => setTab(key)}
+          ] as const).map(([key, label, count]) => {
+            const badgeCount = key === 'activity' ? unreadOwnerChanges : count;
+            return <button type="button" key={key} aria-pressed={tab === key}
+              onClick={() => {
+                setTab(key);
+                if (key === 'activity') {
+                  try { localStorage.setItem(ownerActivitySeenKey, new Date().toISOString()); } catch { /* storage may be unavailable */ }
+                  setUnreadOwnerChanges(0);
+                }
+              }}
               className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
-              {label}{count !== undefined && ` (${count})`}
-            </button>
-          ))}
+              {label}{badgeCount !== undefined && <span className={`ms-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${badgeCount > 0 ? 'bg-rose-600 text-white' : 'bg-stone-100 text-stone-500'}`}>{badgeCount}</span>}
+            </button>;
+          })}
         </div>
 
         {flash && (
