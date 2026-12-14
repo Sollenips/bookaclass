@@ -243,14 +243,17 @@ export type ClassSlot = {
 };
 
 export type TeacherStatus = 'draft' | 'pending' | 'published';
+export type TeacherAvatarStyle = 'male' | 'female' | 'other';
 
 export type Teacher = {
   id: string;
   store_id: string;
   name: string;
   photo_url: string | null;
+  avatar_style: TeacherAvatarStyle | null;
   academic_status: string | null;
   other_qualification: string | null;
+  martial_arts_rank: string | null;
   experience_years: number;
   experience: string | null;
   age_min: number;
@@ -262,7 +265,7 @@ export type Teacher = {
 
 export type TeacherInput = Pick<
   Teacher,
-  'name' | 'photo_url' | 'academic_status' | 'other_qualification' | 'experience_years' | 'experience' | 'age_min' | 'age_max'
+  'name' | 'photo_url' | 'avatar_style' | 'academic_status' | 'other_qualification' | 'martial_arts_rank' | 'experience_years' | 'experience' | 'age_min' | 'age_max'
 >;
 
 export type WaitlistStatus = 'waiting' | 'contacted' | 'enrolled' | 'removed';

@@ -11,7 +11,7 @@ export function parseQualifications(stored: string | null): string[] {
     .filter((v) => known.includes(v));
 }
 
-export function formatQualifications(stored: string | null, t: Translate, other?: string | null): string {
+export function getQualificationLabels(stored: string | null, t: Translate, other?: string | null, martialArtsRank?: string | null): string[] {
   const known: readonly string[] = QUALIFICATIONS;
   const formatted = (stored ?? '')
     .split(',')
@@ -20,7 +20,13 @@ export function formatQualifications(stored: string | null, t: Translate, other?
     .map((v) => (known.includes(v) ? t(`qual.${v}`) : v))
   const custom = other?.trim();
   if (custom) formatted.push(`${t('teachers.other')}: ${custom}`);
-  return formatted.join(', ');
+  const rank = martialArtsRank?.trim();
+  if (rank) formatted.push(`${t('teachers.martialRankChip')}: ${rank}`);
+  return formatted;
+}
+
+export function formatQualifications(stored: string | null, t: Translate, other?: string | null, martialArtsRank?: string | null): string {
+  return getQualificationLabels(stored, t, other, martialArtsRank).join(', ');
 }
 
 export function ageGroupsFromRange(min: number, max: number | null): string[] {

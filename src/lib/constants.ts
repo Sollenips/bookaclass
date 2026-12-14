@@ -91,9 +91,15 @@ export const AGE_GROUPS = [
 export const QUALIFICATIONS = [
   'sports_science',
   'education',
-  'arts',
+  'conservatory',
+  'fine_arts',
+  'postgraduate',
+  'doctorate',
+  'martial_arts',
   'university',
   'certified_coach',
   'federation_license',
   'first_aid',
+  // Keep the old combined entry readable/editable for existing profiles only.
+  'arts',
 ] as const;

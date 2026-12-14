@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { supabase, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
-import { formatQualifications } from '@/lib/teacherFields';
+import { getQualificationLabels } from '@/lib/teacherFields';
+import { TeacherAvatar } from '@/components/TeacherAvatar';
 
 export function TeamSection({ storeId, teacherId }: { storeId: string; teacherId: string | null }) {
   const { t } = useI18n();
@@ -43,23 +44,22 @@ export function TeamSection({ storeId, teacherId }: { storeId: string; teacherId
         <GraduationCap className="w-5 h-5 text-stone-400" />
         {t('teachers.meetTeachers')}
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {teachers.map((teacher) => {
+          const qualifications = getQualificationLabels(teacher.academic_status, t, teacher.other_qualification, teacher.martial_arts_rank);
           return (
           <div key={teacher.id} className="bg-white rounded-2xl border border-stone-200 p-4 flex gap-4">
-            <div className="w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-stone-100">
-              {teacher.photo_url ? (
-                <img src={teacher.photo_url} alt={teacher.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-stone-300">
-                  <GraduationCap className="w-7 h-7" />
-                </div>
-              )}
-            </div>
+            <TeacherAvatar name={teacher.name} photoUrl={teacher.photo_url} style={teacher.avatar_style} className="h-14 w-14 flex-shrink-0" />
             <div className="min-w-0 flex-1">
               <h4 className="font-bold text-stone-900 truncate">{teacher.name}</h4>
-              {(teacher.academic_status || teacher.other_qualification) && (
-                <p className="text-sm text-teal-700 font-medium mt-0.5">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
+              {qualifications.length > 0 && (
+                <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label={t('teachers.qualifications')}>
+                  {qualifications.map((qualification, index) => (
+                    <li key={`${qualification}-${index}`} className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800">
+                      {qualification}
+                    </li>
+                  ))}
+                </ul>
               )}
               <p className="text-xs text-stone-500 mt-1">
                 {t('teachers.experienceYears', { n: teacher.experience_years })} · {teacher.age_max !== null ? t('teachers.ageRange', { min: teacher.age_min, max: teacher.age_max }) : t('teachers.agePlus', { min: teacher.age_min })}

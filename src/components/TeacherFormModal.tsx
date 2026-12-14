@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, AlertCircle, X, Check } from 'lucide-react';
+import { Loader2, AlertCircle, X, Check, UserRound } from 'lucide-react';
 import { supabase, type ClassItem, type Teacher, type TeacherInput } from '@/lib/supabase';
 import { AGE_GROUPS, QUALIFICATIONS } from '@/lib/constants';
 import { ImageUploadField } from '@/components/ImageUploadField';
@@ -27,10 +27,12 @@ function toggle(list: string[], value: string): string[] {
 }
 
 export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable, onClose, onSaved }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [form, setForm] = useState({
     name: teacher?.name ?? '',
     photo_url: teacher?.photo_url ?? '',
+    avatar_style: teacher?.avatar_style ?? null,
+    martial_arts_rank: teacher?.martial_arts_rank ?? '',
     experience_years: teacher?.experience_years?.toString() ?? '0',
     experience: teacher?.experience ?? '',
   });
@@ -54,8 +56,10 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
   const buildInput = (range: { min: number; max: number | null }): TeacherInput => ({
     name: form.name.trim(),
     photo_url: form.photo_url.trim() || null,
+    avatar_style: form.avatar_style,
     academic_status: qualifications.join(',') || null,
     other_qualification: otherQualificationEnabled ? otherQualification.trim() || null : null,
+    martial_arts_rank: qualifications.includes('martial_arts') ? form.martial_arts_rank.trim() || null : null,
     experience_years: Math.max(0, parseInt(form.experience_years, 10) || 0),
     experience: form.experience.trim() || null,
     age_min: range.min,
@@ -137,6 +141,31 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
           </div>
 
           <fieldset>
+            <legend className={labelCls}>{lang === 'el' ? '\u0395\u03b9\u03ba\u03bf\u03bd\u03af\u03b4\u03b9\u03bf \u03b1\u03bd \u03b4\u03b5\u03bd \u03c5\u03c0\u03ac\u03c1\u03c7\u03b5\u03b9 \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1' : 'Avatar if no photo is added'} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></legend>
+            <div className="flex flex-wrap gap-2">
+              {([
+                ['male', lang === 'el' ? '\u0391\u03bd\u03b4\u03c1\u03b9\u03ba\u03cc' : 'Masculine', 'bg-sky-100 text-sky-700'],
+                ['female', lang === 'el' ? '\u0393\u03c5\u03bd\u03b1\u03b9\u03ba\u03b5\u03af\u03bf' : 'Feminine', 'bg-pink-100 text-pink-700'],
+                ['other', lang === 'el' ? '\u0386\u03bb\u03bb\u03bf' : 'Other', 'bg-teal-100 text-teal-700'],
+              ] as const).map(([style, label, iconStyle]) => {
+                const selected = form.avatar_style === style;
+                return (
+                  <button
+                    key={style}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setForm((current) => ({ ...current, avatar_style: style }))}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${selected ? 'border-teal-500 bg-teal-50 text-teal-900 ring-2 ring-teal-100' : 'border-stone-200 bg-white text-stone-600 hover:border-teal-300'}`}
+                  >
+                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${iconStyle}`}><UserRound className="h-4 w-4" aria-hidden="true" /></span>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset>
             <legend className={labelCls}>{t('teachers.linkedClasses')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span></legend>
             {classesUnavailable ? (
               <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t('teachers.classesLoadError')}</p>
@@ -165,7 +194,7 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
           <div>
             <label className={labelCls}>{t('teachers.qualifications')}</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {QUALIFICATIONS.map((q) => {
+              {QUALIFICATIONS.filter((q) => q !== 'arts' || qualifications.includes('arts')).map((q) => {
                 const checked = qualifications.includes(q);
                 return (
                   <label
@@ -220,6 +249,24 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
                 placeholder={t('teachers.otherQualificationPh')}
                 className={`${inputCls} mt-2`}
               />
+            )}
+            {qualifications.includes('martial_arts') && (
+              <div className="mt-3">
+                <label className={labelCls} htmlFor="teacher-martial-arts-rank">
+                  {lang === 'el' ? '\u0396\u03ce\u03bd\u03b7 / \u03b2\u03b1\u03b8\u03bc\u03cc\u03c2 \u03c0\u03bf\u03bb\u03b5\u03bc\u03b9\u03ba\u03ce\u03bd \u03c4\u03b5\u03c7\u03bd\u03ce\u03bd' : 'Martial arts belt / rank'} <span className="font-normal text-stone-400">({t('teachers.optional')})</span>
+                </label>
+                <input
+                  id="teacher-martial-arts-rank"
+                  value={form.martial_arts_rank}
+                  onChange={(event) => setForm((current) => ({ ...current, martial_arts_rank: event.target.value }))}
+                  maxLength={120}
+                  placeholder={lang === 'el' ? '\u03c0.\u03c7. \u039a\u03b1\u03c1\u03ac\u03c4\u03b5 \u2014 \u03bc\u03b1\u03cd\u03c1\u03b7 \u03b6\u03ce\u03bd\u03b7, 1\u03bf Dan' : 'e.g. Karate — black belt, 1st Dan'}
+                  className={inputCls}
+                />
+                <p className="mt-1 text-xs text-stone-500">
+                  {lang === 'el' ? '\u039f\u03b9 \u03b2\u03b1\u03b8\u03bc\u03bf\u03af \u03b4\u03b9\u03b1\u03c6\u03ad\u03c1\u03bf\u03c5\u03bd \u03b1\u03bd\u03ac \u03ac\u03b8\u03bb\u03b7\u03bc\u03b1. \u0393\u03c1\u03ac\u03c8\u03b5 \u03c4\u03bf\u03bd \u03b2\u03b1\u03b8\u03bc\u03cc \u03cc\u03c0\u03c9\u03c2 \u03b1\u03c0\u03bf\u03bd\u03ad\u03bc\u03b5\u03c4\u03b1\u03b9.' : 'Ranking systems vary by martial art. Enter the rank as it is awarded in your discipline.'}
+                </p>
+              </div>
             )}
           </div>
 

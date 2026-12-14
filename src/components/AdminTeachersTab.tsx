@@ -4,6 +4,7 @@ import { supabase, type Teacher, type TeacherStatus } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
 import { formatQualifications } from '@/lib/teacherFields';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
+import { TeacherAvatar } from '@/components/TeacherAvatar';
 
 type TeacherWithStore = Teacher & { store: { name: string } | null };
 
@@ -93,11 +94,7 @@ export function AdminTeachersTab() {
             const busy = busyId === teacher.id;
             return (
               <div key={teacher.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex">
-                <div className="w-24 flex-shrink-0 bg-stone-100">
-                  {teacher.photo_url ? (
-                    <img src={teacher.photo_url} alt={teacher.name} className="w-full h-full object-cover" />
-                  ) : null}
-                </div>
+                <TeacherAvatar name={teacher.name} photoUrl={teacher.photo_url} style={teacher.avatar_style} className="m-3 h-16 w-16 flex-shrink-0" />
                 <div className="flex-1 p-3.5 flex flex-col justify-between min-w-0">
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -106,7 +103,7 @@ export function AdminTeachersTab() {
                     </div>
                     <p className="text-xs text-stone-400 mt-0.5 truncate">{teacher.store?.name}</p>
                     {(teacher.academic_status || teacher.other_qualification) && (
-                      <p className="text-xs text-stone-600 mt-1">{formatQualifications(teacher.academic_status, t, teacher.other_qualification)}</p>
+                      <p className="text-xs text-stone-600 mt-1">{formatQualifications(teacher.academic_status, t, teacher.other_qualification, teacher.martial_arts_rank)}</p>
                     )}
                     <p className="text-xs text-stone-500 mt-0.5">
                       {t('teachers.experienceYears', { n: teacher.experience_years })} · {teacher.age_max !== null ? t('teachers.ageRange', { min: teacher.age_min, max: teacher.age_max }) : t('teachers.agePlus', { min: teacher.age_min })}
