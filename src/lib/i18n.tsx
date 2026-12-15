@@ -380,7 +380,7 @@ const dict: Dict = {
   'req.trialTitle': { en: 'Free trial lesson', el: 'Δωρεάν δοκιμαστικό μάθημα' },
   'req.firstClassDiscount': { en: 'Get a discount on your first paid class by signing up for Book@Class.', el: 'Επωφελήσου από έκπτωση στο πρώτο πληρωμένο μάθημα κάνοντας εγγραφή στο Book@Class.' },
   'student.benefitsTitle': { en: 'Join Book@Class', el: 'Γίνε μέλος στο Book@Class' },
-  'student.benefits': { en: 'Get a discount on your first paid class and keep your favorite classes and schools in one place.', el: 'Κέρδισε έκπτωση στο πρώτο πληρωμένο μάθημά σου και κράτα τα αγαπημένα σου μαθήματα και σχολές σε ένα μέρος.' },
+  'student.benefits': { en: 'Get discounts and keep your favorite classes and schools in one place.', el: 'Κέρδισε εκπτώσεις και κράτα τα αγαπημένα σου μαθήματα και σχολές σε ένα μέρος.' },
   'student.memberPerk': { en: 'Member perk', el: 'Προνόμιο μέλους' },
   'student.firstClassOffer': { en: 'Discount on your first paid lesson.', el: 'Έκπτωση στο πρώτο πληρωμένο μάθημά σου.' },
   'student.join': { en: 'Join Us', el: '\u0395\u03b3\u03b3\u03c1\u03b1\u03c6\u03ae' },
