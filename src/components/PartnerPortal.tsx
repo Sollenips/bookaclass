@@ -138,7 +138,7 @@ export function PartnerPortal() {
                 {el ? 'Ο κωδικός ενημερώθηκε.' : 'Your password was updated.'}
               </p>
             )}
-            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} embedded />
+            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded />
               : section === 'account' && user.email ? (
                 <div className="px-4">
                   <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />

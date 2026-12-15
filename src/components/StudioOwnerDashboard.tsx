@@ -18,9 +18,10 @@ import { normalizeSchoolReviews, SchoolReviewRating, type SchoolReview } from '@
 type Props = {
   onBack: () => void;
   embedded?: boolean;
+  onOpenBookings?: () => void;
 };
 
-export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
+export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
@@ -159,15 +160,23 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
             </section>
 
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                [el ? 'Αιτήματα σε αναμονή' : 'Pending bookings', pendingBookings],
+              {([
+                [el ? 'Αιτήματα σε αναμονή' : 'Pending bookings', pendingBookings, onOpenBookings],
                 [el ? 'Δημοσιευμένα μαθήματα' : 'Published classes', classes?.filter((item) => item.published_at).length],
                 [el ? 'Διαθέσιμα μαθήματα' : 'Available classes', classes?.filter((item) => item.published_at && !isClassFull(item)).length],
-              ].map(([label, count]) => (
+              ] as const).map(([label, count, onOpen]) => (
+                typeof onOpen === 'function' ? (
+                  <button type="button" key={label} onClick={onOpen} className="rounded-2xl border border-teal-100 bg-teal-50 p-4 text-left hover:border-teal-300 focus-visible:outline focus-visible:outline-teal-700">
+                    <p className="text-2xl font-bold text-teal-800">{count ?? '—'}</p>
+                    <p className="mt-1 text-sm font-medium text-teal-950">{label}</p>
+                    <span className="mt-2 inline-block text-xs font-semibold text-teal-800 underline">{el ? 'Προβολή κρατήσεων' : 'View bookings'}</span>
+                  </button>
+                ) : (
                 <div key={label} className="rounded-2xl border border-teal-100 bg-teal-50 p-4">
                   <p className="text-2xl font-bold text-teal-800">{count ?? '—'}</p>
                   <p className="mt-1 text-sm font-medium text-teal-950">{label}</p>
                 </div>
+                )
               ))}
             </section>
 
