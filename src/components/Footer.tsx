@@ -24,7 +24,7 @@ export function Footer() {
               alt={t('hero.qrAlt')} className="h-20 w-20 rounded-lg bg-white" />
             <figcaption className="text-sm text-stone-300">{t('hero.qrCaption')}</figcaption>
           </figure>
-          <SocialLinks className="flex items-center gap-2 lg:hidden [&_a]:h-10 [&_a]:w-10" />
+          <SocialLinks className="flex items-center gap-2 self-center lg:hidden [&_a]:h-10 [&_a]:w-10" />
         </div>
 
         <div className="border-t border-stone-800 mt-8 pt-6">

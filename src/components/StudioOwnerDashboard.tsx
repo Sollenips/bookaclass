@@ -158,10 +158,6 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
               </button>
             </section>
 
-            <div className="text-center text-teal-800 sm:text-left">
-              <BookaclassShareButton label={el ? 'Πρότεινε το Book@Class' : 'Recommend Book@Class'} />
-            </div>
-
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {[
                 [el ? 'Αιτήματα σε αναμονή' : 'Pending bookings', pendingBookings],
@@ -371,6 +367,10 @@ export function StudioOwnerDashboard({ onBack, embedded = false }: Props) {
                 </div>
               )}
             </details>
+
+            <div className="text-center text-teal-800 sm:text-left">
+              <BookaclassShareButton label={el ? 'Πρότεινε το Book@Class' : 'Recommend Book@Class'} />
+            </div>
           </div>
         )}
       </div>
