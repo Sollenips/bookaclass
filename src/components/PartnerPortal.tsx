@@ -12,7 +12,19 @@ import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 
-type BookingRow = { id: string; class_title: string; status: string; preferred_date: string | null; preferred_time: string | null };
+type BookingRow = {
+  id: string;
+  class_title: string;
+  status: string;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  kind?: string;
+  participant_name?: string;
+  participant_age?: number | null;
+  guardian_name?: string | null;
+  booker_phone?: string;
+  booker_email?: string;
+};
 
 const statuses: Record<string, string> = {
   pending: 'Σε αναμονή', approved: 'Εγκρίθηκε', confirmed: 'Επιβεβαιώθηκε',
@@ -26,7 +38,11 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const { data, error } = await supabase.rpc('partner_list_bookings', { target_store: storeId });
+      const result = await supabase.rpc('partner_list_booking_details', { target_store: storeId });
+      if (cancelled) return;
+      const { data, error } = result.error?.code === 'PGRST202'
+        ? await supabase.rpc('partner_list_bookings', { target_store: storeId })
+        : result;
       if (cancelled) return;
       setFailed(Boolean(error));
       setRows(data ?? []);
@@ -38,15 +54,49 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
   if (failed) return <p role="alert">{el ? 'Η φόρτωση των κρατήσεων απέτυχε.' : 'Could not load bookings.'}</p>;
   if (!rows) return <p role="status">{el ? 'Φόρτωση…' : 'Loading…'}</p>;
   if (!rows.length) return <p>{el ? 'Δεν υπάρχουν αιτήματα κρατήσεων.' : 'No booking requests yet.'}</p>;
-  return <ul className="divide-y divide-stone-200">{rows.map((row) => (
-    <li key={row.id} className="flex flex-wrap justify-between gap-2 py-3">
-      <div>
-        <p className="font-semibold">{row.class_title}</p>
-        <p className="text-sm text-stone-600">{[row.preferred_date, row.preferred_time?.slice(0, 5)].filter(Boolean).join(' · ')}</p>
-      </div>
-      <span className="rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">{el ? statuses[row.status] ?? row.status : row.status}</span>
-    </li>
-  ))}</ul>;
+  return <ul className="divide-y divide-stone-200">{rows.map((row) => {
+    const minor = row.participant_age != null && row.participant_age < 18;
+    const fields = [
+      [el ? 'Μαθητής' : 'Student', row.participant_name],
+      [el ? 'Ηλικία' : 'Age', row.participant_age == null ? null
+        : `${row.participant_age} · ${minor ? (el ? 'Ανήλικος' : 'Minor') : (el ? 'Ενήλικος' : 'Adult')}`],
+      [el ? 'Κηδεμόνας' : 'Guardian', row.guardian_name],
+      [el ? 'Τηλέφωνο επικοινωνίας' : 'Contact phone', row.booker_phone],
+      ['Email', row.booker_email],
+      [el ? 'Τύπος κράτησης' : 'Booking type', row.kind === 'trial'
+        ? (el ? 'Δοκιμαστικό' : 'Trial') : row.kind === 'enrollment' ? (el ? 'Εγγραφή' : 'Enrollment') : row.kind],
+    ];
+    const schedule = [row.preferred_date, row.preferred_time?.slice(0, 5)].filter(Boolean).join(' · ');
+    return (
+      <li key={row.id} className="py-2">
+        <details>
+          <summary className="cursor-pointer rounded-lg py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
+            <span className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 align-middle">
+              <span className="font-semibold">{row.class_title}</span>
+              <span className="rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">
+                {el ? statuses[row.status] ?? row.status : row.status}
+              </span>
+              {schedule && <span className="text-sm text-stone-600">{schedule}</span>}
+            </span>
+          </summary>
+          {row.participant_name === undefined ? (
+            <p className="px-3 py-2 text-sm text-stone-600">{el
+              ? 'Οι λεπτομέρειες κράτησης δεν είναι ακόμη διαθέσιμες.'
+              : 'Booking details are not available yet.'}</p>
+          ) : (
+            <dl className="mt-1 grid gap-3 rounded-xl bg-stone-50 p-4 text-sm sm:grid-cols-2">
+              {fields.map(([label, value]) => value && (
+                <div key={label} className="min-w-0">
+                  <dt className="text-stone-600">{label}</dt>
+                  <dd className="break-words font-medium text-stone-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </details>
+      </li>
+    );
+  })}</ul>;
 }
 
 const homeUrl = 'https://bookaclass.gr/';
