@@ -1,5 +1,6 @@
 import { packageLabel, packagePrice, packagesForAge } from '@/lib/monthlyPackages';
-import { localizeLessonCost } from '@/lib/listingForm';
+import { isClassFull } from '@/lib/availability';
+import { localizeLessonCost, parseLessonCost } from '@/lib/listingForm';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle2, Home, Info } from 'lucide-react';
 import { supabase, type ClassItem, type ClassSlot, type RequestKind } from '@/lib/supabase';
@@ -45,6 +46,11 @@ function buildOptions(slots: ClassSlot[], locale: string): SlotOption[] {
 export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }: Props) {
   const { t, lang, tArea } = useI18n();
   const isTrial = kind === 'trial';
+  const demo = import.meta.env.DEV && !isTrial && new URLSearchParams(window.location.search).get('paymentDemo') === '1';
+  const el = lang === 'el';
+  const [checkout, setCheckout] = useState<{ amount: number; label: string; expiresAt: number } | null>(null);
+  const [demoPaid, setDemoPaid] = useState(false);
+  const [demoPaymentOpen, setDemoPaymentOpen] = useState(false);
   const [packageChoice, setPackageChoice] = useState('');
   const [studentName, setStudentName] = useState('');
   const [age, setAge] = useState('');
@@ -86,6 +92,23 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
   const hasPackages = !isTrial && Object.keys(packages).length > 0;
   const selectedPackage = packageKeys.find((key) => key === packageChoice);
 
+  const cost = parseLessonCost(cls.schedule_display_cost || cls.schedule_cost || String(price));
+  const demoBasePrice = cost.unit === 'legacy' ? Number.NaN : Number(cost.amount.replace(',', '.'));
+  const [demoOffer, setDemoOffer] = useState<'class' | 'package'>(() =>
+    cost.unit === 'class' && demoBasePrice > 0 ? 'class' : 'package');
+  const usePackage = hasPackages && (!demo || demoOffer === 'package');
+  const canChooseOffer = demo && hasPackages && cost.unit === 'class' && demoBasePrice > 0;
+  const demoTotal = usePackage && selectedPackage ? packages[selectedPackage]! : demoBasePrice;
+
+  useEffect(() => {
+    if (!checkout || demoPaid) return;
+    const timeout = window.setTimeout(() => {
+      setCheckout(null);
+      setError(el ? 'Ο χρόνος της δοκιμαστικής πληρωμής έληξε.' : 'The test payment expired.');
+    }, Math.max(0, checkout.expiresAt - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [checkout, demoPaid, el]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -99,8 +122,23 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError(t('booking.errorEmail'));
     if (phone.replace(/\D/g, '').length < 6) return setError(t('req.errPhone'));
     if (isTrial && !options.some((o) => o.value === slot)) return setError(t('req.errSlot'));
-    if (hasPackages && !selectedPackage) return setError(t('package.choose'));
+    if (usePackage && !selectedPackage) return setError(t('package.choose'));
     if (!consent) return setError(t('req.errConsent'));
+
+    if (demo) {
+      if (isClassFull(cls)) return setError(t('waitlist.full'));
+      if (!Number.isFinite(demoTotal) || demoTotal <= 0) {
+        return setError(el ? 'Δεν υπάρχει έγκυρη τιμή για δοκιμή πληρωμής.' : 'There is no valid price to test a payment.');
+      }
+      setDemoPaymentOpen(false);
+      setCheckout({
+        amount: demoTotal,
+        label: usePackage && selectedPackage ? packageLabel(selectedPackage, t)
+          : cost.unit === 'month' ? (el ? 'Ένας μήνας' : 'One month') : (el ? 'Ένα μάθημα' : 'One class'),
+        expiresAt: Date.now() + 5 * 60 * 1000,
+      });
+      return;
+    }
 
     const [date, time] = isTrial ? slot.split('|') : [null, null];
     setSubmitting(true);
@@ -131,6 +169,60 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
     onDone();
   };
 
+  if (checkout) {
+    return (
+      <section className="mx-auto my-6 max-w-lg rounded-2xl border border-teal-100 bg-white p-6 shadow-sm">
+        <p className="text-sm font-semibold text-teal-800">{el ? 'Δοκιμαστική πληρωμή' : 'Test payment'}</p>
+        <h1 className="mt-1 text-xl font-bold">{demoPaid ? (el ? 'Η δοκιμαστική κράτηση επιβεβαιώθηκε' : 'Test booking confirmed') : cls.title}</h1>
+        <p className="mt-2 text-sm text-stone-600">{checkout.label} · {packagePrice(checkout.amount, lang)}</p>
+        <p className="mt-2 text-sm text-stone-600">
+          {demoPaid ? (el ? 'Η προσομοίωση ολοκληρώθηκε. Καμία πραγματική χρέωση ή κράτηση.' : 'Simulation completed. No real charge or booking.')
+            : (el ? 'Προσομοίωση δέσμευσης θέσης για 5 λεπτά.' : 'Simulated seat hold for 5 minutes.')}
+        </p>
+        {demoPaymentOpen && !demoPaid && (
+          <div className="mt-4 space-y-3 rounded-xl border border-stone-200 p-4">
+            <h2 className="font-semibold">{el ? 'Στοιχεία δοκιμαστικής κάρτας' : 'Test card details'}</h2>
+            <p className="text-sm text-stone-600">{el
+              ? 'Η κάρτα είναι προσυμπληρωμένη για τη δοκιμή. Δεν χρειάζονται πραγματικά στοιχεία.'
+              : 'The card is prefilled for this demo. No real card details are needed.'}</p>
+            <ReadOnly label={el ? 'Αριθμός κάρτας' : 'Card number'} value="4242 4242 4242 4242" />
+            <div className="grid grid-cols-2 gap-3">
+              <ReadOnly label={el ? 'Λήξη' : 'Expiry'} value="12/30" />
+              <ReadOnly label="CVC" value="123" />
+            </div>
+          </div>
+        )}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {demoPaid ? (
+            <button type="button" className="rounded-xl bg-teal-700 px-4 py-2 text-white" onClick={onBack}>{t('booking.back')}</button>
+          ) : !demoPaymentOpen ? (
+            <>
+              <button type="button" className="rounded-xl bg-teal-700 px-4 py-2 text-white" onClick={() => setDemoPaymentOpen(true)}>
+                {el ? 'Πληρωμή' : 'Payment'}
+              </button>
+              <button type="button" className="rounded-xl border px-4 py-2" onClick={() => setCheckout(null)}>{t('form.cancel')}</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="rounded-xl bg-teal-700 px-4 py-2 text-white" onClick={() => {
+                if (Date.now() < checkout.expiresAt) setDemoPaid(true);
+                else {
+                  setCheckout(null);
+                  setError(el ? 'Ο χρόνος της δοκιμαστικής πληρωμής έληξε.' : 'The test payment expired.');
+                }
+              }}>{el ? 'Δοκιμαστική πληρωμή' : 'Test payment'} · {packagePrice(checkout.amount, lang)}</button>
+              <button type="button" className="rounded-xl border px-4 py-2" onClick={() => {
+                setCheckout(null);
+                setError(el ? 'Η δοκιμαστική πληρωμή απέτυχε. Μπορείς να δοκιμάσεις ξανά.' : 'The test payment failed. You can try again.');
+              }}>{el ? 'Προσομοίωση αποτυχίας' : 'Simulate failure'}</button>
+              <button type="button" className="rounded-xl border px-4 py-2" onClick={() => setCheckout(null)}>{t('form.cancel')}</button>
+            </>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <button
@@ -157,7 +249,17 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
             <ReadOnly label={t('req.class')} value={cls.title} />
           </div>
 
-          {hasPackages && (
+          {canChooseOffer && (
+            <Field label={el ? 'Τύπος κράτησης' : 'Booking type'}>
+              <select aria-label={el ? 'Τύπος κράτησης' : 'Booking type'} value={demoOffer} className={inputClass}
+                onChange={(event) => setDemoOffer(event.target.value === 'class' ? 'class' : 'package')}>
+                <option value="class">{el ? 'Ένα μάθημα' : 'One class'}</option>
+                <option value="package">{el ? 'Μηνιαίο πακέτο' : 'Monthly package'}</option>
+              </select>
+            </Field>
+          )}
+
+          {usePackage && (
             <Field label={t('package.select')} required>
               <select required disabled={!packageKeys.length} value={selectedPackage ?? ''} onChange={(event) => setPackageChoice(event.target.value)} className={inputClass}>
                 <option value="">{t(Number.isNaN(ageNum) ? 'package.enterAge' : packageKeys.length ? 'package.choose' : 'package.noAgeOptions')}</option>
@@ -174,9 +276,9 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
             <Info className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">
-                {isTrial ? t('req.trialPrice') : hasPackages ? (selectedPackage ? `${packagePrice(packages[selectedPackage]!, lang)} ${t('sched.cost.month')}` : t('package.choose')) : (cls.schedule_display_cost || cls.schedule_cost) ? localizeLessonCost(cls.schedule_display_cost || cls.schedule_cost || '', t) : `${t('req.firstMonth')}: €${price.toFixed(price % 1 === 0 ? 0 : 2)}`}
+                {isTrial ? t('req.trialPrice') : usePackage ? (selectedPackage ? `${packagePrice(packages[selectedPackage]!, lang)} ${t('sched.cost.month')}` : t('package.choose')) : (cls.schedule_display_cost || cls.schedule_cost) ? localizeLessonCost(cls.schedule_display_cost || cls.schedule_cost || '', t) : `${t('req.firstMonth')}: €${price.toFixed(price % 1 === 0 ? 0 : 2)}`}
               </p>
-              <p className="mt-0.5">{isTrial ? t('req.trialNote') : t('req.enrollNote')}</p>
+              <p className="mt-0.5">{isTrial ? t('req.trialNote') : demo ? (el ? 'Δοκιμαστική ροή πληρωμής χωρίς χρέωση.' : 'Test checkout with no charge.') : t('req.enrollNote')}</p>
               {!isTrial && onOpenStudentAccount && (
                 <button type="button" onClick={onOpenStudentAccount} className="mt-2 text-left font-semibold underline underline-offset-2 hover:text-teal-950">
                   {t('req.firstClassDiscount')}
@@ -304,7 +406,7 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
               </>
             ) : (
               <>
-                {isTrial ? t('req.submitTrial') : t('req.submitEnroll')} <ArrowRight className="w-5 h-5" />
+                {isTrial ? t('req.submitTrial') : demo ? (el ? 'Συνέχεια στη δοκιμαστική πληρωμή' : 'Continue to test payment') : t('req.submitEnroll')} <ArrowRight className="w-5 h-5" />
               </>
             )}
           </button>
