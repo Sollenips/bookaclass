@@ -378,7 +378,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
             </details>
 
             <div className="text-center text-teal-800 sm:text-left">
-              <BookaclassShareButton label={el ? 'Πρότεινε το Book@Class' : 'Recommend Book@Class'} />
+              <BookaclassShareButton label={el ? 'Πρότεινέ μας!' : 'Spread the word'} />
             </div>
           </div>
         )}
