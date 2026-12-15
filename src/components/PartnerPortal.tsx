@@ -24,6 +24,7 @@ type BookingRow = {
   guardian_name?: string | null;
   booker_phone?: string;
   booker_email?: string;
+  booking_code?: string | null;
 };
 
 const statuses: Record<string, string> = {
@@ -63,6 +64,7 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
       [el ? 'Κηδεμόνας' : 'Guardian', row.guardian_name],
       [el ? 'Τηλέφωνο επικοινωνίας' : 'Contact phone', row.booker_phone],
       ['Email', row.booker_email],
+      [el ? 'Κωδικός κράτησης' : 'Booking code', row.booking_code],
       [el ? 'Τύπος κράτησης' : 'Booking type', row.kind === 'trial'
         ? (el ? 'Δοκιμαστικό' : 'Trial') : row.kind === 'enrollment' ? (el ? 'Εγγραφή' : 'Enrollment') : row.kind],
     ];

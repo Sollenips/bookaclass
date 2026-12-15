@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle2, Home, Info } from 'lucide-react';
 import { supabase, type ClassItem, type ClassSlot, type RequestKind } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 
 type Props = {
@@ -51,11 +52,13 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
   const [checkout, setCheckout] = useState<{ amount: number; label: string; expiresAt: number } | null>(null);
   const [demoPaid, setDemoPaid] = useState(false);
   const [demoPaymentOpen, setDemoPaymentOpen] = useState(false);
+  const { user, session } = useAuth();
+  const [trialReceipt, setTrialReceipt] = useState<{ code: string; emailSent: boolean } | null>(null);
   const [packageChoice, setPackageChoice] = useState('');
   const [studentName, setStudentName] = useState('');
   const [age, setAge] = useState('');
   const [guardian, setGuardian] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => isTrial ? user?.email ?? '' : '');
   const [phone, setPhone] = useState('');
   const [slot, setSlot] = useState('');
   const [consent, setConsent] = useState(false);
@@ -141,6 +144,32 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
     }
 
     const [date, time] = isTrial ? slot.split('|') : [null, null];
+    if (isTrial && session?.access_token && user?.email_confirmed_at) {
+      if (email.trim().toLowerCase() !== user.email?.toLowerCase()) {
+        setError(el ? 'Χρησιμοποίησε το επιβεβαιωμένο email του λογαριασμού σου.' : 'Use your verified account email.');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const { data, error: invokeError } = await supabase.functions.invoke('book-free-trial', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          body: { class_id: cls.id, name: studentName.trim(), age: ageNum, guardian: isMinor ? guardian.trim() : null,
+            email: email.trim(), phone: phone.trim(), date, time, consent, lang },
+        });
+        if (typeof data?.code === 'string') {
+          setTrialReceipt({ code: data.code, emailSent: data.emailSent === true });
+        } else {
+          const failure = await invokeError?.context?.json?.().catch(() => null);
+          setError(t(failure?.error === 'duplicate' ? 'req.errDuplicate'
+            : failure?.error === 'slot_unavailable' ? 'req.errSlotGone' : 'req.errGeneric'));
+        }
+      } catch {
+        setError(t('req.errGeneric'));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     setSubmitting(true);
     const { error: err } = await supabase.from('bookings').insert({
       class_id: cls.id,
@@ -168,6 +197,28 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
     }
     onDone();
   };
+
+  if (trialReceipt) {
+    return (
+      <section className="mx-auto my-6 max-w-lg rounded-2xl border border-teal-100 bg-white p-6 text-center shadow-sm">
+        <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-teal-700" aria-hidden="true" />
+        <h1 className="text-xl font-bold">{el ? 'Το δωρεάν δοκιμαστικό επιβεβαιώθηκε' : 'Your free trial is confirmed'}</h1>
+        <p className="mt-2 text-sm text-stone-600">{cls.title} · {cls.store?.name}</p>
+        <p className="text-sm text-stone-600">{options.find((option) => option.value === slot)?.label ?? slot.replace('|', ' · ')}</p>
+        <div className="my-4 rounded-xl bg-teal-50 p-4 text-teal-900">
+          <p className="text-sm">{el ? 'Κωδικός κράτησης' : 'Booking code'}</p>
+          <strong className="block break-words text-xl tracking-wider">{trialReceipt.code}</strong>
+        </div>
+        <p className="text-sm text-stone-600">{el
+          ? 'Δείξε τον κωδικό όταν φτάσεις στη σχολή.'
+          : 'Show this code when you arrive at the school.'}</p>
+        <p className="mt-2 text-sm text-stone-600">{trialReceipt.emailSent
+          ? (el ? 'Ο κωδικός στάλθηκε και στο email σου.' : 'We also sent the code to your email.')
+          : (el ? 'Το email δεν στάλθηκε. Κράτησε τον κωδικό που βλέπεις εδώ.' : 'The email was not sent. Save the code shown here.')}</p>
+        <button type="button" className="mt-5 rounded-xl bg-teal-700 px-4 py-2 text-white" onClick={onBack}>{t('booking.back')}</button>
+      </section>
+    );
+  }
 
   if (checkout) {
     return (

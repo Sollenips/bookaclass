@@ -118,11 +118,6 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     const refreshOwnerActivityCount = async () => {
       const { data, error } = await supabase.rpc('admin_list_school_owner_activity');
       if (cancelled || error || !Array.isArray(data)) return;
-      if (tab === 'activity') {
-        try { localStorage.setItem(ownerActivitySeenKey, new Date().toISOString()); } catch { /* storage may be unavailable */ }
-        setUnreadOwnerChanges(0);
-        return;
-      }
       let seenAt: number | null = null;
       try {
         const stored = localStorage.getItem(ownerActivitySeenKey);
@@ -130,7 +125,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
       } catch { /* storage may be unavailable */ }
       const unread = data.filter((row: { created_at?: string }) => {
         const createdAt = row.created_at ? new Date(row.created_at).getTime() : Number.NaN;
-        return Number.isFinite(createdAt) && (seenAt === null || createdAt > seenAt);
+        return Number.isFinite(createdAt) && (seenAt === null || createdAt > seenAt) && createdAt >= Date.now() - 86_400_000;
       }).length;
       setUnreadOwnerChanges(unread);
     };
@@ -360,10 +355,6 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             return <button type="button" key={key} aria-pressed={tab === key}
               onClick={() => {
                 setTab(key);
-                if (key === 'activity') {
-                  try { localStorage.setItem(ownerActivitySeenKey, new Date().toISOString()); } catch { /* storage may be unavailable */ }
-                  setUnreadOwnerChanges(0);
-                }
               }}
               className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
               {label}{badgeCount !== undefined && <span className={`ms-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${badgeCount > 0 ? 'bg-rose-600 text-white' : 'bg-stone-100 text-stone-500'}`}>{badgeCount}</span>}
@@ -428,7 +419,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         ) : tab === 'owners' ? (
           <AdminSchoolOwnersTab schools={publishedSchoolGroups} storesError={storesError} onRetry={fetchData} />
         ) : tab === 'activity' ? (
-          <AdminOwnerActivityTab />
+          <AdminOwnerActivityTab seenKey={ownerActivitySeenKey} onRead={() => setUnreadOwnerChanges(0)} />
         ) : tab === 'members' ? (
           <AdminMembersTab />
         ) : tab === 'waitlist' ? (
