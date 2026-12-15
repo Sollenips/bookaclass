@@ -15,25 +15,16 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-/** Makes a header value safe for any characters (e.g. Greek) using RFC 2047 encoded words. */
-function encodeHeader(value: string): string {
-  const clean = value.replace(/[\r\n]+/g, " ").trim();
-  if (/^[\x20-\x7E]*$/.test(clean)) return clean;
-  const enc = new TextEncoder();
-  const words: string[] = [];
-  let chunk = "";
-  const flush = () => {
-    if (chunk) {
-      words.push(`=?UTF-8?B?${toBase64(enc.encode(chunk))}?=`);
-      chunk = "";
-    }
+function emailPart(mimeType: "text/plain" | "text/html", value: string) {
+  return {
+    mimeType: `${mimeType}; charset="utf-8"`,
+    transferEncoding: "base64",
+    content: toBase64(new TextEncoder().encode(value)).match(/.{1,76}/g)!.join("\r\n"),
   };
-  for (const ch of clean) {
-    if (enc.encode(chunk + ch).length > 30) flush();
-    chunk += ch;
-  }
-  flush();
-  return words.join(" ");
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 Deno.serve(async (req) => {
@@ -71,20 +62,21 @@ Deno.serve(async (req) => {
       const el = body.lang === "el";
       const date = new Intl.DateTimeFormat(el ? "el-GR" : "en-GB", { dateStyle: "long", timeZone: "Europe/Athens" })
         .format(new Date(body.date + "T12:00:00Z"));
+      const heading = el ? "Το δοκιμαστικό σου επιβεβαιώθηκε" : "Your free trial is confirmed";
+      const lesson = `${booking.class_title} · ${booking.school_name}`;
+      const schedule = `${date} · ${body.time}`;
+      const codeLabel = el ? "Κωδικός κράτησης" : "Booking code";
+      const instructions = el ? "Δείξε τον κωδικό όταν φτάσεις στη σχολή." : "Show this code when you arrive at the school.";
+      const farewell = el ? "Σε περιμένουμε!" : "See you there!";
+      const plain = [heading, "", lesson, schedule, "", `${codeLabel}: ${booking.code}`, "", instructions, farewell].join("\r\n");
+      const html = `<!doctype html><html lang="${el ? "el" : "en"}"><head><meta charset="utf-8"></head>
+        <body><h2>${heading}</h2><p>${escapeHtml(lesson)}<br>${escapeHtml(schedule)}</p>
+        <p>${codeLabel}: <strong>${escapeHtml(booking.code)}</strong></p><p>${instructions}<br>${farewell}</p></body></html>`;
       await client.send({
         from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
         to: user.email,
-        subject: encodeHeader(el ? "Book@Class · Το δοκιμαστικό σου επιβεβαιώθηκε" : "Book@Class · Your trial is confirmed"),
-        mimeContent: [{
-          mimeType: 'text/plain; charset="utf-8"',
-          transferEncoding: "base64",
-          content: toBase64(new TextEncoder().encode([
-            `${booking.class_title} · ${booking.school_name}`, `${date} · ${body.time}`, "",
-            `${el ? "Κωδικός κράτησης" : "Booking code"}: ${booking.code}`, "",
-            el ? "Δείξε τον κωδικό όταν φτάσεις στη σχολή." : "Show this code when you arrive at the school.",
-            "", el ? "Σε περιμένουμε!" : "See you there!",
-          ].join("\r\n"))).match(/.{1,76}/g)!.join("\r\n"),
-        }],
+        subject: "Book@Class - Booking confirmed",
+        mimeContent: [emailPart("text/plain", plain), emailPart("text/html", html)],
       });
       emailSent = true;
     } catch {
