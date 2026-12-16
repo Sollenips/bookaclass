@@ -197,11 +197,40 @@ function AccountDetails({ name, email }: Pick<Props, 'name' | 'email'>) {
   );
 }
 
+const athensBookingTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Athens', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23',
+});
+
+function canCancelTrial(request: MemberRequest) {
+  return request.kind === 'trial'
+    && ['pending', 'approved', 'confirmed'].includes(request.status)
+    && Boolean(request.preferred_date && request.preferred_time
+      && `${request.preferred_date} ${request.preferred_time.slice(0, 5)}` > athensBookingTime.format(new Date()));
+}
+
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [activeSection, setActiveSection] = useState<AccountSection>(initialSection);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  async function cancelTrial(request: MemberRequest) {
+    if (cancelling || !window.confirm(t('student.cancelTrialConfirm', { title: request.title }))) return;
+    setCancelling(request.id);
+    setCancelError(null);
+    try {
+      const { data, error } = await supabase.rpc('cancel_my_free_trial', { booking_id: request.id });
+      if (error || data !== true) throw error ?? new Error('Booking is no longer cancellable');
+      setRequests((current) => current?.map((row) => row.id === request.id ? { ...row, status: 'cancelled' } : row) ?? null);
+    } catch {
+      setCancelError(t('student.cancelTrialError'));
+    } finally {
+      setCancelling(null);
+    }
+  }
+
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
 
@@ -286,6 +315,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
             <section id="member-section" aria-labelledby="member-section-title" className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 id="member-section-title" className="text-xl font-bold">{t(currentSection.label)}</h2>
               {favoritesFailed && <p role="alert" className="text-sm text-rose-700">{t('student.favoriteError')}</p>}
+              {activeSection === 'requests' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
               {activeSection === 'requests' && <MemberCalendar requests={failed ? null : requests} />}
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
@@ -303,6 +333,12 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                                 {new Date(`${request.preferred_date}T00:00:00`).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB')}
                                 {request.preferred_time && ` \u00b7 ${request.preferred_time.slice(0, 5)}`}
                               </p>
+                            )}
+                            {canCancelTrial(request) && (
+                              <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
+                                className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+                                {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
+                              </button>
                             )}
                           </li>
                         ))}
