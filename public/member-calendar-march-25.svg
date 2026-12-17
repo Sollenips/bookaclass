@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.w{animation:w 2.4s ease-in-out infinite alternate}@keyframes w{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+.b{animation:b 1.6s ease-in-out infinite alternate}@keyframes b{from{transform:translateY(-3px)}to{transform:translateY(2px)}}
+.fl{transform-origin:31px 20px;animation:fl 1.2s ease-in-out infinite alternate}@keyframes fl{from{transform:skewY(-5deg)}to{transform:skewY(5deg)}}
+text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.w,.b,.fl{animation:none}}</style>
+<rect width="120" height="72" rx="4" fill="#eaf4ff"/><rect x="28" y="2" width="3" height="42" fill="#8a5a2b"/><circle cx="29.5" cy="3" r="2.5" fill="#e0a100"/>
+<g class="fl"><rect x="31" y="4" width="60" height="4" fill="#0d5eaf"/><rect x="31" y="8" width="60" height="4" fill="#fff"/><rect x="31" y="12" width="60" height="4" fill="#0d5eaf"/><rect x="31" y="16" width="60" height="4" fill="#fff"/><rect x="31" y="20" width="60" height="4" fill="#0d5eaf"/><rect x="31" y="24" width="60" height="4" fill="#fff"/><rect x="31" y="28" width="60" height="4" fill="#0d5eaf"/><rect x="31" y="32" width="60" height="4" fill="#fff"/><rect x="31" y="36" width="60" height="4" fill="#0d5eaf"/><rect x="31" y="4" width="20" height="20" fill="#0d5eaf"/><path fill="#fff" d="M39 4h4v8h8v4h-8v8h-4v-8h-8v-4h8z"/></g>
+<rect y="43" width="120" height="29" rx="3" fill="#0d3b7a"/>
+<text x="60" y="55" font-size="11" fill="#fff">ΖΗΤΩ Η</text><text x="60" y="68" font-size="12" fill="#ffd23f">25η ΜΑΡΤΙΟΥ</text></svg>

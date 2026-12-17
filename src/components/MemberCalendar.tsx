@@ -31,12 +31,40 @@ const festiveDays = {
     el: 'ΚΑΛΑ ΧΡΙΣΤΟΥΓΕΝΝΑ',
     en: 'MERRY CHRISTMAS',
   },
+  epiphany: {
+    image: '/member-calendar-epiphany.svg',
+    el: 'Θεοφάνεια',
+    en: 'Epiphany',
+  },
+  march25: {
+    image: '/member-calendar-march-25.svg',
+    el: '25η Μαρτίου',
+    en: 'Greek Independence Day',
+  },
+  holySaturday: {
+    image: '/member-calendar-holy-saturday.svg',
+    el: 'Μεγάλο Σάββατο',
+    en: 'Holy Saturday',
+  },
+  easter: {
+    image: '/member-calendar-easter-sunday.svg',
+    el: 'Κυριακή του Πάσχα',
+    en: 'Orthodox Easter Sunday',
+  },
   newYear: {
     image: '/member-calendar-new-year-2027.svg',
     el: 'ΕΥΤΥΧΙΣΜΕΝΟ ΤΟ 2027',
     en: 'HAPPY NEW YEAR 2027',
   },
 };
+
+function orthodoxEaster(year: number) {
+  const lunarOffset = (19 * (year % 19) + 15) % 30;
+  const weekdayOffset = (2 * (year % 4) + 4 * (year % 7) - lunarOffset + 34) % 7;
+  const julianDate = lunarOffset + weekdayOffset + 114;
+  const gregorianOffset = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+  return new Date(Date.UTC(year, Math.floor(julianDate / 31) - 1, julianDate % 31 + 1 + gregorianOffset));
+}
 
 function athensToday() {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -58,6 +86,11 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
   const locale = lang === 'el' ? 'el-GR' : 'en-GB';
   const yy = month.getUTCFullYear();
   const mm = month.getUTCMonth();
+  const easterSunday = orthodoxEaster(yy);
+  const holySaturday = new Date(easterSunday);
+  holySaturday.setUTCDate(holySaturday.getUTCDate() - 1);
+  const easterKey = easterSunday.toISOString().slice(0, 10);
+  const holySaturdayKey = holySaturday.toISOString().slice(0, 10);
   const monthLabel = month.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const leading = (month.getUTCDay() + 6) % 7;
   const dayCount = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
@@ -112,7 +145,13 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
           const entries = byDay.get(key) ?? [];
           const christmas = mm === 11 && day === 25;
           const newYear = key === '2027-01-01';
-          const celebration = christmas ? festiveDays.christmas : newYear ? festiveDays.newYear : null;
+          const celebration = christmas ? festiveDays.christmas
+            : newYear ? festiveDays.newYear
+            : mm === 0 && day === 6 ? festiveDays.epiphany
+            : mm === 2 && day === 25 ? festiveDays.march25
+            : key === holySaturdayKey ? festiveDays.holySaturday
+            : key === easterKey ? festiveDays.easter
+            : null;
           const dayLabel = [
             formatDay(date),
             celebration?.[lang],
@@ -126,7 +165,7 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
               <span className={`self-center rounded-full px-1.5 py-0.5 sm:self-start ${key === today ? 'bg-teal-800 font-bold text-white' : ''}`}>{day}</span>
               {celebration && (
                 <span className="relative z-10 flex min-w-0 flex-col items-center gap-0.5">
-                  <img src={celebration.image} alt=""
+                  <img src={celebration.image} alt={christmas ? '' : celebration[lang]}
                     className={christmas ? 'member-calendar-tree h-7 w-auto sm:h-12' : 'h-auto max-h-16 w-full max-w-28'} />
                   {christmas && <span className="text-center text-[8px] font-bold leading-tight text-amber-900 sm:text-[10px]">{celebration[lang]}</span>}
                 </span>

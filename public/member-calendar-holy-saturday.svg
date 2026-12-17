@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.f{opacity:0;animation:p 1.6s ease-out infinite}@keyframes p{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.l{animation:l 1.2s ease-in infinite alternate}.r{animation:r 1.2s ease-in infinite alternate}@keyframes l{from{transform:translateX(-10px)}to{transform:translateX(2px)}}@keyframes r{from{transform:translateX(10px)}to{transform:translateX(-2px)}}
+.s{animation:s 2.4s infinite}@keyframes s{0%,42%,58%,100%{opacity:0}50%{opacity:1}}text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.l,.r,.f,.s{animation:none}.f{opacity:1}.s{opacity:0}}</style>
+<rect width="120" height="72" rx="4" fill="#151a45"/><g transform="translate(20 18)"><path class="f" style="animation-delay:0s" stroke="#ff5d73" stroke-width="2.2" stroke-linecap="round" d="M0-5V-13M0 5V13M-5 0H-13M5 0H13M-4-4-9-9M4 4 9 9M-4 4-9 9M4-4 9-9"/></g><g transform="translate(100 18)"><path class="f" style="animation-delay:0.8s" stroke="#4cc9f0" stroke-width="2.2" stroke-linecap="round" d="M0-5V-13M0 5V13M-5 0H-13M5 0H13M-4-4-9-9M4 4 9 9M-4 4-9 9M4-4 9-9"/></g><g transform="translate(60 14)"><path class="f" style="animation-delay:0.4s" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" d="M0-5V-13M0 5V13M-5 0H-13M5 0H13M-4-4-9-9M4 4 9 9M-4 4-9 9M4-4 9-9"/></g>
+<rect x="56" y="27" width="8" height="14" rx="1" fill="#fff"/><path d="M60 16Q66 23 60 26Q54 23 60 16Z" fill="#ffb703"/>
+<text x="60" y="54" font-size="12" fill="#ffd23f" stroke="#3a1a00" stroke-width="2.5" paint-order="stroke">ΚΑΛΗ</text>
+<text x="60" y="68" font-size="13" fill="#ffd23f" stroke="#3a1a00" stroke-width="2.5" paint-order="stroke">ΑΝΑΣΤΑΣΗ</text></svg>

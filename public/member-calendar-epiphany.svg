@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.w{animation:w 2.4s ease-in-out infinite alternate}@keyframes w{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+.b{animation:b 1.6s ease-in-out infinite alternate}@keyframes b{from{transform:translateY(-3px)}to{transform:translateY(2px)}}
+.fl{transform-origin:31px 20px;animation:fl 1.2s ease-in-out infinite alternate}@keyframes fl{from{transform:skewY(-5deg)}to{transform:skewY(5deg)}}
+text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.w,.b,.fl{animation:none}}</style>
+<rect width="120" height="72" rx="4" fill="#d6efff"/><path class="b" fill="#e0a100" stroke="#7a5200" d="M57 9h6v8h8v6h-8v17h-6V23h-8v-6h8z"/>
+<path class="w" fill="#2f86d6" d="M-12 36q9-7 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0v12H-12z"/>
+<rect y="43" width="120" height="29" rx="3" fill="#0d3b7a"/>
+<text x="60" y="55" font-size="11" fill="#fff"></text><text x="60" y="68" font-size="12" fill="#ffd23f">ΘΕΟΦΑΝΕΙΑ</text></svg>

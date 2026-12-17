@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.f{opacity:0;animation:p 1.6s ease-out infinite}@keyframes p{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.l{animation:l 1.2s ease-in infinite alternate}.r{animation:r 1.2s ease-in infinite alternate}@keyframes l{from{transform:translateX(-10px)}to{transform:translateX(2px)}}@keyframes r{from{transform:translateX(10px)}to{transform:translateX(-2px)}}
+.s{animation:s 2.4s infinite}@keyframes s{0%,42%,58%,100%{opacity:0}50%{opacity:1}}text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.l,.r,.f,.s{animation:none}.f{opacity:1}.s{opacity:0}}</style>
+<rect width="120" height="72" rx="4" fill="#fff1c7"/><g class="l"><g transform="translate(42 23) rotate(75)"><path d="M0-17C7-17 12-6 12 3S7 16 0 16-12 12-12 3-7-17 0-17Z" fill="#c1121f"/><ellipse cx="-5" cy="1" rx="2.2" ry="5" fill="#fff" opacity=".45"/></g></g><g class="r"><g transform="translate(78 23) rotate(-75)"><path d="M0-17C7-17 12-6 12 3S7 16 0 16-12 12-12 3-7-17 0-17Z" fill="#c1121f"/><ellipse cx="-5" cy="1" rx="2.2" ry="5" fill="#fff" opacity=".45"/></g></g>
+<path class="s" stroke="#f4a300" stroke-width="2" d="M60 10V3M55 11 51 6M65 11 69 6M60 27v6"/>
+<text x="60" y="54" font-size="12" fill="#ffd23f" stroke="#3a1a00" stroke-width="2.5" paint-order="stroke">ΚΑΛΟ</text>
+<text x="60" y="68" font-size="13" fill="#ffd23f" stroke="#3a1a00" stroke-width="2.5" paint-order="stroke">ΠΑΣΧΑ</text></svg>
