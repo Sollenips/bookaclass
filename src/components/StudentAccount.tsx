@@ -410,10 +410,11 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   </>
                 ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
               )}
-              <aside className="member-booking-note" aria-label={t('student.bookings')}>
-                <ul>
+              <aside aria-label={t('student.bookings')}>
+                <ul className="member-booking-notes">
+                  {noteBookings.length === 0 && <li className="member-booking-note" aria-hidden="true" />}
                   {noteBookings.map((booking) => (
-                    <li key={booking.id}>
+                    <li key={booking.id} className="member-booking-note">
                       <strong>{booking.title}</strong>
                       {booking.preferred_date && (
                         <div>

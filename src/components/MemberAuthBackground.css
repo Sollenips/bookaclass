@@ -51,12 +51,22 @@
   }
 }
 
+.member-booking-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1rem 0.25rem 0.5rem;
+}
+
 .member-booking-note {
   position: relative;
   width: 200px;
   max-width: 100%;
-  height: 200px;
-  margin: 1.5rem 0 0.25rem 0.25rem;
+  min-height: 200px;
+  padding: 22px 14px 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: italic 1.125rem/1.35 "Comic Sans MS", system-ui, sans-serif;
   color: #2b2a55;
   background: linear-gradient(170deg, #ffe86b, #ffdf3d);
   box-shadow: 0 2px 3px #0003, 0 16px 22px -12px #0007;
@@ -76,25 +86,40 @@
   pointer-events: none;
 }
 
-.member-booking-note ul {
-  height: 100%;
-  overflow: auto;
-  padding: 22px 14px 14px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  font: italic 1.125rem/1.35 "Comic Sans MS", system-ui, sans-serif;
+.member-booking-note:nth-child(3n + 2) {
+  background: linear-gradient(170deg, #c8efff, #a4dffc);
 }
 
-.member-booking-note li + li {
-  margin-top: 0.75rem;
+.member-booking-note:nth-child(3n + 3) {
+  background: linear-gradient(170deg, #ffdced, #ffc4e0);
 }
 
 @media (min-width: 1720px) {
-  .member-booking-note {
+  #member-section:has(.member-booking-note) {
+    min-height: 19rem;
+  }
+
+  #member-section:has(.member-booking-note:nth-child(2)) {
+    min-height: 33rem;
+  }
+
+  #member-section:has(.member-booking-note:nth-child(3)) {
+    min-height: 47rem;
+  }
+
+  .member-booking-notes {
     position: absolute;
-    top: calc(5.25rem + 2px);
-    right: calc(100% + 19px);
-    margin: 0;
-    transform: rotate(-2deg);
+    top: calc(5.25rem - 14px);
+    right: calc(100% + 15px);
+    bottom: 0;
+    width: 218px;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    padding-inline: 5px;
+    overflow: auto;
+  }
+
+  .member-booking-note {
+    flex-shrink: 0;
   }
 }
