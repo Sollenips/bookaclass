@@ -426,6 +426,7 @@ const dict: Dict = {
   'student.favoriteToggle': { en: 'Favorite', el: 'Αγαπημένο' },
   'student.favoriteError': { en: 'Favorites could not be saved in this browser.', el: 'Δεν ήταν δυνατή η αποθήκευση αγαπημένων σε αυτό το πρόγραμμα περιήγησης.' },
   'student.schoolsEmpty': { en: 'No schools are available right now.', el: 'Δεν υπάρχουν διαθέσιμες σχολές αυτή τη στιγμή.' },
+  'student.bookingsMapHint': { en: 'Click to see your classes at each school', el: 'Κάνε κλικ για να δεις τα μαθήματά σου στις σχολές' },
   'student.bookings': { en: 'Bookings', el: 'Κρατήσεις' },
   'student.myClasses': { en: 'My classes', el: 'Τα μαθήματά μου' },
   'student.signOut': { en: 'Sign out', el: 'Αποσύνδεση' },

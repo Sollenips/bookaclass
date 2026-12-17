@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { locatedSchool } from '@/lib/schoolGroups';
 import { supabase, type ClassItem, type RequestKind, type RequestStatus, type Store } from '@/lib/supabase';
 
 const ACCOUNT_SECTIONS = [
@@ -44,7 +45,7 @@ type Props = {
   name?: string;
   email?: string;
   classes: ClassItem[];
-  schools: { key: string; school: Store; mapStore: Store | undefined; storeIds: Set<string> }[];
+  schools: { key: string; school: Store; storeIds: Set<string> }[];
   onClass: (lesson: ClassItem) => void;
   onSchool: (key: string, section: AccountSection) => void;
   onOpenSearch: () => void;
@@ -249,7 +250,27 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
 
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
-  const visibleRequests = requests?.filter((request) =>
+  const classesById = new Map(classes.map((lesson) => [lesson.id, lesson]));
+  const requestsWithAddress = requests?.map((request) => ({
+    ...request,
+    schoolAddress: classesById.get(request.class_id)?.store?.address,
+  }));
+  const bookedClassIds = new Set((requests ?? [])
+    .filter(({ status }) => status !== 'cancelled' && status !== 'rejected')
+    .map(({ class_id }) => class_id));
+  const bookedSchools = new Map<string, { key: string; store: Store; located: boolean; classes: ClassItem[] }>();
+  for (const id of bookedClassIds) {
+    const lesson = classesById.get(id);
+    if (!lesson?.store) continue;
+    const store = lesson.store;
+    const pin = bookedSchools.get(store.id);
+    if (pin) {
+      pin.classes.push(lesson);
+    } else {
+      bookedSchools.set(store.id, { key: store.id, store, located: Boolean(locatedSchool([store])), classes: [lesson] });
+    }
+  }
+  const visibleRequests = requestsWithAddress?.filter((request) =>
     BOOKING_FILTERS.some(({ key, statuses }) =>
       key === bookingFilter && statuses.some((status) => status === request.status),
     ),
@@ -360,7 +381,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : <MemberCalendar requests={requests} renderBookingAction={renderCancelTrial} />
+                  : <MemberCalendar requests={requestsWithAddress ?? null} renderBookingAction={renderCancelTrial} />
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
@@ -372,6 +393,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                           <li key={request.id} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm">
                             <p className="font-bold">{request.title}</p>
                             <p className="text-stone-600">{request.school}</p>
+                            {request.schoolAddress && <p className="text-stone-600">{t('detail.schoolAddress')} · {request.schoolAddress}</p>}
                             <p className="mt-2">{t(request.kind === 'trial' ? 'req.trialTitle' : 'req.enrollTitle')} &middot; {t(`booking.status.${request.status}`)}</p>
                             {request.preferred_date && (
                               <p className="mt-1 text-stone-600">
@@ -430,17 +452,15 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
           </div>
           <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mt-[calc(6.25rem-1px)]">
             <h2 className="mb-2 text-lg font-bold">{t('browse.viewMap')}</h2>
-            <p className="text-sm text-stone-600">{t('browse.mapHint')}</p>
+            <p className="text-sm text-stone-600">{t('student.bookingsMapHint')}</p>
             <MapView
               compact
-              schools={schools.map(({ key, school, mapStore, storeIds }) => ({
-                key,
-                store: mapStore ?? school,
-                classes: classes.filter((lesson) => storeIds.has(lesson.store_id)),
-                located: Boolean(mapStore),
-              }))}
+              schools={[...bookedSchools.values()]}
               onSelectClass={onClass}
-              onSelectSchool={(key) => onSchool(key, activeSection)}
+              onSelectSchool={(storeId) => {
+                const group = schools.find(({ storeIds }) => storeIds.has(storeId));
+                if (group) onSchool(group.key, activeSection);
+              }}
             />
           </aside>
         </div>

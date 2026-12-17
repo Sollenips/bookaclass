@@ -893,7 +893,7 @@ function AppContent() {
       name={typeof user.user_metadata.full_name === 'string' ? user.user_metadata.full_name : undefined}
       email={user.email}
       classes={classes}
-      schools={[...schoolGroups].map(([key, { school, stores, storeIds }]) => ({ key, school, storeIds, mapStore: locatedSchool(stores) }))}
+      schools={[...schoolGroups].map(([key, { school, storeIds }]) => ({ key, school, storeIds }))}
       onClass={handleSelectClass}
       onSchool={(key, section) => {
         handleSelectSchool(key);

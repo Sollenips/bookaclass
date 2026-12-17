@@ -7,6 +7,7 @@ type CalendarRequest = {
   id: string;
   title: string;
   school: string | null;
+  schoolAddress?: string;
   status: RequestStatus;
   preferred_date: string | null;
   preferred_time: string | null;
@@ -141,6 +142,7 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
                       : null,
                     entry.preferred_time?.slice(0, 5),
                     entry.school,
+                    entry.schoolAddress,
                   ].filter(Boolean).join(' · ')}</p>
                   {entry.booking_code && (entry.status === 'confirmed' || entry.status === 'approved') && (
                     <p className="text-xs text-stone-600">
