@@ -1,3 +1,4 @@
+import QRCode from "npm:qrcode@1.5.4";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.4.0/mod.ts";
 
@@ -33,7 +34,46 @@ Deno.serve(async (req) => {
   const port = Number(Deno.env.get("SMTP_PORT") ?? "465");
   const { data: job, error } = await db.rpc("claim_booking_review_delivery", { p_secret: secret }).maybeSingle();
   if (error) return new Response(null, { status: error.message === "forbidden" ? 403 : 500 });
-  if (!job) return new Response(null, { status: 204 });
+  if (!job) {
+    const { data: enrollment, error: enrollmentError } = await db
+      .rpc("claim_enrollment_confirmation", { p_secret: secret }).maybeSingle();
+    if (enrollmentError) return new Response(null, { status: 500 });
+    if (!enrollment) return new Response(null, { status: 204 });
+    const row = enrollment as { id: string; email: string; title: string; school: string; attempt: number };
+    const smtp = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username, password } } });
+    try {
+      const url = new URL("https://schools.bookaclass.gr/");
+      url.searchParams.set("check-in", row.id);
+      const qr = await QRCode.toBuffer(url.href, { width: 256, margin: 4 });
+      const heading = "Η εγγραφή σου επιβεβαιώθηκε";
+      const instructions = "Δείξε το QR παρουσίας όταν φτάσεις στη σχολή.";
+      const lesson = `${row.title} · ${row.school}`;
+      const plain = [heading, lesson, instructions].join("\r\n");
+      const html = `<!doctype html><html lang="el"><meta charset="utf-8">
+        <h2>${heading}</h2><p>${escapeHtml(lesson)}</p><p>${instructions}</p>
+        <img src="cid:bookaclass-check-in" width="256" height="256" alt="Check-in QR"></html>`;
+      await smtp.send({
+        from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
+        to: row.email,
+        subject: "Book@Class - Enrollment confirmed",
+        mimeContent: [emailPart("text/plain", plain), emailPart("text/html", html)],
+        attachments: [{
+          filename: "bookaclass-check-in.png", contentType: "image/png", contentID: "bookaclass-check-in",
+          encoding: "base64", content: toBase64(qr).match(/.{1,76}/g)!.join("\r\n"),
+        }],
+      });
+      const { error: completionError } = await db.rpc("complete_enrollment_confirmation", {
+        p_booking_id: row.id, p_attempt: row.attempt,
+      });
+      if (completionError) throw completionError;
+      return new Response(null, { status: 204 });
+    } catch {
+      console.error("Could not complete enrollment confirmation delivery");
+      return new Response(null, { status: 502 });
+    } finally {
+      await smtp.close().catch(() => undefined);
+    }
+  }
   const review = job as { id: string; code: string; email: string; title: string; school: string; attempt: number };
   const url = new URL(reviewOrigin);
   url.hash = new URLSearchParams({ "school-review": review.code }).toString();

@@ -1,3 +1,4 @@
+import QRCode from "npm:qrcode@1.5.4";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.4.0/mod.ts";
 
@@ -59,6 +60,12 @@ Deno.serve(async (req) => {
     const port = Number(Deno.env.get("SMTP_PORT") ?? "465");
     const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username, password } } });
     try {
+      const { data: bookedRow, error: lookupError } = await admin.from("bookings")
+        .select("id").eq("booking_code", booking.code).eq("member_id", user.id).single();
+      if (lookupError || !bookedRow?.id) throw new Error("Could not locate booking QR");
+      const checkInUrl = new URL("https://schools.bookaclass.gr/");
+      checkInUrl.searchParams.set("check-in", bookedRow.id);
+      const qr = await QRCode.toBuffer(checkInUrl.href, { width: 256, margin: 4 });
       const el = body.lang === "el";
       const date = new Intl.DateTimeFormat(el ? "el-GR" : "en-GB", { dateStyle: "long", timeZone: "Europe/Athens" })
         .format(new Date(body.date + "T12:00:00Z"));
@@ -66,16 +73,24 @@ Deno.serve(async (req) => {
       const lesson = `${booking.class_title} · ${booking.school_name}`;
       const schedule = `${date} · ${body.time}`;
       const codeLabel = el ? "Κωδικός κράτησης" : "Booking code";
-      const instructions = el ? "Δείξε τον κωδικό όταν φτάσεις στη σχολή." : "Show this code when you arrive at the school.";
+      const instructions = el ? "Δείξε το QR παρουσίας όταν φτάσεις στη σχολή." : "Show the attached check-in QR code when you arrive at the school.";
       const farewell = el ? "Σε περιμένουμε!" : "See you there!";
       const plain = [heading, "", lesson, schedule, "", `${codeLabel}: ${booking.code}`, "", instructions, farewell].join("\r\n");
       const html = `<!doctype html><html lang="${el ? "el" : "en"}"><head><meta charset="utf-8"></head>
         <body><h2>${heading}</h2><p>${escapeHtml(lesson)}<br>${escapeHtml(schedule)}</p>
+        <p><img src="cid:bookaclass-check-in" width="256" height="256" alt="Check-in QR"></p>
         <p>${codeLabel}: <strong>${escapeHtml(booking.code)}</strong></p><p>${instructions}<br>${farewell}</p></body></html>`;
       await client.send({
         from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
         to: user.email,
         subject: "Book@Class - Booking confirmed",
+        attachments: [{
+          filename: "bookaclass-check-in.png",
+          contentType: "image/png",
+          contentID: "bookaclass-check-in",
+          encoding: "base64",
+          content: toBase64(qr).match(/.{1,76}/g)!.join("\r\n"),
+        }],
         mimeContent: [emailPart("text/plain", plain), emailPart("text/html", html)],
       });
       emailSent = true;
