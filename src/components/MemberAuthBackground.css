@@ -123,3 +123,23 @@
     flex-shrink: 0;
   }
 }
+
+.xm-cell{position:relative;overflow:hidden}
+.xm-cell::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 8px 6px,#fff 1.6px,#8fb8de 2.4px,transparent 3.2px),radial-gradient(circle at 30px 28px,#fff 1.1px,#8fb8de 1.9px,transparent 2.7px),radial-gradient(circle at 18px 40px,#fff 1.3px,#8fb8de 2.1px,transparent 2.9px);background-size:46px 50px,38px 40px,62px 60px;animation:xm-snow 6s linear infinite}
+@keyframes xm-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes xm-snow{to{background-position:0 100px,38px 80px,-62px 60px}}
+.ny-cell{position:relative;overflow:hidden}
+.ny-cell::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 8px 6px,#e63946 1.4px,transparent 2.4px),radial-gradient(circle at 30px 28px,#f4a300 1.4px,transparent 2.4px),radial-gradient(circle at 18px 40px,#2a9d8f 1.4px,transparent 2.4px);background-size:46px 50px,38px 40px,62px 60px;animation:ny-fall 6s linear infinite}
+@keyframes ny-fall{to{background-position:0 100px,38px 80px,-62px 60px}}
+.member-calendar-tree {
+  transform-origin: 50% 100%;
+  animation: xm-sway 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-calendar-tree,
+  .xm-cell::after,
+  .ny-cell::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.f{animation:p 1.6s ease-out infinite;opacity:0}@keyframes p{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.f{animation:none;opacity:1}}</style>
+<g transform="translate(20 17)"><path class="f" style="animation-delay:0s" stroke="#e63946" stroke-width="2.2" stroke-linecap="round" d="M0-5V-13M0 5V13M-5 0H-13M5 0H13M-4-4-9-9M4 4 9 9M-4 4-9 9M4-4 9-9"/></g><g transform="translate(100 17)"><path class="f" style="animation-delay:0.8s" stroke="#4361ee" stroke-width="2.2" stroke-linecap="round" d="M0-5V-13M0 5V13M-5 0H-13M5 0H13M-4-4-9-9M4 4 9 9M-4 4-9 9M4-4 9-9"/></g>
+<g transform="translate(52 8) rotate(14)"><path d="M-6 0H6L4 17Q0 21-4 17Z" fill="#ffe08a" stroke="#b8860b"/><path d="M0 20V30M-5 30H5" stroke="#b8860b" stroke-width="1.6"/></g><g transform="translate(68 8) rotate(-14)"><path d="M-6 0H6L4 17Q0 21-4 17Z" fill="#ffe08a" stroke="#b8860b"/><path d="M0 20V30M-5 30H5" stroke="#b8860b" stroke-width="1.6"/></g>
+<rect y="42" width="120" height="30" rx="3" fill="#1d2259"/>
+<text x="60" y="54" font-size="10" fill="#fff">ΕΥΤΥΧΙΣΜΕΝΟ</text>
+<text x="60" y="68" font-size="13" fill="#ffd23f">ΤΟ 2027</text>
+</svg>

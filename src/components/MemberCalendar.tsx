@@ -25,6 +25,19 @@ const statusStyles: Record<RequestStatus, string> = {
   rejected: 'bg-stone-200 text-stone-700',
 };
 
+const festiveDays = {
+  christmas: {
+    image: '/member-calendar-christmas.svg',
+    el: 'ΚΑΛΑ ΧΡΙΣΤΟΥΓΕΝΝΑ',
+    en: 'MERRY CHRISTMAS',
+  },
+  newYear: {
+    image: '/member-calendar-new-year-2027.svg',
+    el: 'ΕΥΤΥΧΙΣΜΕΝΟ ΤΟ 2027',
+    en: 'HAPPY NEW YEAR 2027',
+  },
+};
+
 function athensToday() {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -97,12 +110,27 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
           const date = new Date(Date.UTC(yy, mm, day));
           const key = date.toISOString().slice(0, 10);
           const entries = byDay.get(key) ?? [];
+          const christmas = mm === 11 && day === 25;
+          const newYear = key === '2027-01-01';
+          const celebration = christmas ? festiveDays.christmas : newYear ? festiveDays.newYear : null;
+          const dayLabel = [
+            formatDay(date),
+            celebration?.[lang],
+            entries.length ? t('student.calendarCount', { count: entries.length }) : null,
+          ].filter(Boolean).join(', ');
           return (
             <button type="button" key={index} onClick={() => { setSelected(key); setSelectedStatus(null); }}
-              aria-label={entries.length ? `${formatDay(date)}, ${t('student.calendarCount', { count: entries.length })}` : formatDay(date)}
+              aria-label={dayLabel}
               aria-current={key === today ? 'date' : undefined} aria-pressed={selectedStatus === null && key === selected}
-              className="relative flex min-h-11 min-w-0 flex-col items-center gap-1 bg-white p-1 text-xs hover:bg-teal-50 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-800 aria-pressed:bg-teal-50 sm:min-h-16 sm:items-stretch sm:p-1.5">
+              className={`relative flex min-h-11 min-w-0 flex-col items-center gap-1 bg-white p-1 text-xs hover:bg-teal-50 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-800 aria-pressed:bg-teal-50 sm:min-h-16 sm:items-stretch sm:p-1.5 ${christmas ? 'xm-cell bg-amber-50' : newYear ? 'ny-cell bg-amber-50' : ''}`}>
               <span className={`self-center rounded-full px-1.5 py-0.5 sm:self-start ${key === today ? 'bg-teal-800 font-bold text-white' : ''}`}>{day}</span>
+              {celebration && (
+                <span className="relative z-10 flex min-w-0 flex-col items-center gap-0.5">
+                  <img src={celebration.image} alt=""
+                    className={christmas ? 'member-calendar-tree h-7 w-auto sm:h-12' : 'h-auto max-h-16 w-full max-w-28'} />
+                  {christmas && <span className="text-center text-[8px] font-bold leading-tight text-amber-900 sm:text-[10px]">{celebration[lang]}</span>}
+                </span>
+              )}
               {entries.length > 0 && (
                 <span aria-hidden="true" className="flex max-w-full items-center gap-0.5 sm:flex-col sm:items-stretch">
                   {entries.slice(0, 2).map(entry => (
