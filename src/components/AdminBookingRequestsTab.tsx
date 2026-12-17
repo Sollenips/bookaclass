@@ -149,33 +149,37 @@ export function AdminBookingRequestsTab({ kind, bookings, classes, onChanged, on
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-stone-100">
-                  <ActionButton disabled={busy || status === 'approved'} onClick={() => setStatus(b, 'approved')} tone="ok">
-                    {t('admin.reqApprove')}
-                  </ActionButton>
-                  <ActionButton disabled={busy || status === 'rejected'} onClick={() => setStatus(b, 'rejected')} tone="bad">
-                    {t('admin.reqReject')}
-                  </ActionButton>
-                  <ActionButton disabled={busy || status === 'cancelled'} onClick={() => setStatus(b, 'cancelled')} tone="muted">
-                    {t('admin.reqCancel')}
-                  </ActionButton>
-                  {status === 'approved' && (
-                    <ActionButton disabled={busy} onClick={() => void confirmVisit(b)} tone="muted">
-                      {t('reviews.invite')}
-                    </ActionButton>
-                  )}
-                  {busy && <Loader2 className="w-4 h-4 animate-spin text-stone-400" />}
-                </div>
-                {reviewLink?.bookingId === b.id && (
-                  <div className="mt-3 space-y-2">
-                    <input readOnly aria-label={t('reviews.link')} value={reviewLink.url}
-                      onFocus={(event) => event.target.select()}
-                      className="w-full rounded-lg border border-stone-300 px-2 py-1 text-sm" />
-                    <a className="text-sm font-semibold text-teal-800 underline"
-                      href={'mailto:' + encodeURIComponent(b.booker_email) + '?subject=' + encodeURIComponent(t('reviews.emailSubject')) + '&body=' + encodeURIComponent(t('reviews.emailBody') + '\n\n' + reviewLink.url)}>
-                      {t('reviews.openEmail')}
-                    </a>
-                  </div>
+                {kind === 'trial' && (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-stone-100">
+                      <ActionButton disabled={busy || status === 'approved'} onClick={() => setStatus(b, 'approved')} tone="ok">
+                        {t('admin.reqApprove')}
+                      </ActionButton>
+                      <ActionButton disabled={busy || status === 'rejected'} onClick={() => setStatus(b, 'rejected')} tone="bad">
+                        {t('admin.reqReject')}
+                      </ActionButton>
+                      <ActionButton disabled={busy || status === 'cancelled'} onClick={() => setStatus(b, 'cancelled')} tone="muted">
+                        {t('admin.reqCancel')}
+                      </ActionButton>
+                      {status === 'approved' && (
+                        <ActionButton disabled={busy} onClick={() => void confirmVisit(b)} tone="muted">
+                          {t('reviews.invite')}
+                        </ActionButton>
+                      )}
+                      {busy && <Loader2 className="w-4 h-4 animate-spin text-stone-400" />}
+                    </div>
+                    {reviewLink?.bookingId === b.id && (
+                      <div className="mt-3 space-y-2">
+                        <input readOnly aria-label={t('reviews.link')} value={reviewLink.url}
+                          onFocus={(event) => event.target.select()}
+                          className="w-full rounded-lg border border-stone-300 px-2 py-1 text-sm" />
+                        <a className="text-sm font-semibold text-teal-800 underline"
+                          href={'mailto:' + encodeURIComponent(b.booker_email) + '?subject=' + encodeURIComponent(t('reviews.emailSubject')) + '&body=' + encodeURIComponent(t('reviews.emailBody') + '\n\n' + reviewLink.url)}>
+                          {t('reviews.openEmail')}
+                        </a>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             );
