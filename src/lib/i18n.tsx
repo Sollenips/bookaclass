@@ -429,7 +429,7 @@ const dict: Dict = {
   'student.bookings': { en: 'Bookings', el: 'Κρατήσεις' },
   'student.myClasses': { en: 'My classes', el: 'Τα μαθήματά μου' },
   'student.signOut': { en: 'Sign out', el: 'Αποσύνδεση' },
-  'student.cancelTrial': { en: 'Cancel free trial', el: 'Ακύρωση δοκιμαστικού' },
+  'student.cancelTrial': { en: 'Cancel', el: 'Ακύρωση' },
   'student.cancellingTrial': { en: 'Cancelling…', el: 'Ακύρωση…' },
   'student.cancelTrialConfirm': { en: 'Cancel your free trial for {title}?', el: 'Θέλεις να ακυρώσεις το δωρεάν δοκιμαστικό για το μάθημα «{title}»;' },
   'student.cancelTrialError': { en: 'Could not cancel this trial. Refresh the page and try again.', el: 'Δεν ήταν δυνατή η ακύρωση. Ανανέωσε τη σελίδα και δοκίμασε ξανά.' },

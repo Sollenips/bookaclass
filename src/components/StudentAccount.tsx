@@ -242,7 +242,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
 
   const renderCancelTrial = (request: MemberRequest) => canCancelTrial(request) && (
     <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
-      className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+      className="mt-1 rounded bg-rose-100 px-2 py-1 text-xs text-rose-900 hover:bg-rose-200 disabled:opacity-60">
       {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
     </button>
   );

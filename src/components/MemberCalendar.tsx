@@ -148,7 +148,7 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
                     </p>
                   )}
                 </div>
-                <div className="flex flex-col items-start sm:items-end">
+                <div className="flex flex-col items-stretch text-center">
                   <span className={`rounded px-2 py-1 text-xs ${statusStyles[entry.status]}`}>{t(`booking.status.${entry.status}`)}</span>
                   {renderBookingAction(entry)}
                 </div>
