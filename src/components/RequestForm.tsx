@@ -1,3 +1,4 @@
+import { BookingQr } from '@/components/BookingCheckIn';
 import { packageLabel, packagePrice, packagesForAge } from '@/lib/monthlyPackages';
 import { isClassFull } from '@/lib/availability';
 import { localizeLessonCost, parseLessonCost } from '@/lib/listingForm';
@@ -53,7 +54,7 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
   const [demoPaid, setDemoPaid] = useState(false);
   const [demoPaymentOpen, setDemoPaymentOpen] = useState(false);
   const { user, session } = useAuth();
-  const [trialReceipt, setTrialReceipt] = useState<{ code: string; emailSent: boolean } | null>(null);
+  const [trialReceipt, setTrialReceipt] = useState<{ code: string; bookingId?: string; emailSent: boolean } | null>(null);
   const [packageChoice, setPackageChoice] = useState('');
   const [studentName, setStudentName] = useState('');
   const [age, setAge] = useState('');
@@ -157,7 +158,12 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
             email: email.trim(), phone: phone.trim(), date, time, consent, lang },
         });
         if (typeof data?.code === 'string') {
-          setTrialReceipt({ code: data.code, emailSent: data.emailSent === true });
+          const receipt = { code: data.code, emailSent: data.emailSent === true };
+          setTrialReceipt(receipt);
+          void supabase.rpc('my_booking_requests').eq('booking_code', receipt.code).maybeSingle().returns<{ id: string }>()
+            .then(({ data: booking }) => {
+              if (typeof booking?.id === 'string') setTrialReceipt({ ...receipt, bookingId: booking.id });
+            });
         } else {
           const failure = await invokeError?.context?.json?.().catch(() => null);
           setError(t(failure?.error === 'duplicate' ? 'req.errDuplicate'
@@ -205,16 +211,27 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
         <h1 className="text-xl font-bold">{el ? 'Το δωρεάν δοκιμαστικό επιβεβαιώθηκε' : 'Your free trial is confirmed'}</h1>
         <p className="mt-2 text-sm text-stone-600">{cls.title} · {cls.store?.name}</p>
         <p className="text-sm text-stone-600">{options.find((option) => option.value === slot)?.label ?? slot.replace('|', ' · ')}</p>
-        <div className="my-4 rounded-xl bg-teal-50 p-4 text-teal-900">
-          <p className="text-sm">{el ? 'Κωδικός κράτησης' : 'Booking code'}</p>
-          <strong className="block break-words text-xl tracking-wider">{trialReceipt.code}</strong>
-        </div>
-        <p className="text-sm text-stone-600">{el
-          ? 'Δείξε τον κωδικό όταν φτάσεις στη σχολή.'
-          : 'Show this code when you arrive at the school.'}</p>
+        {trialReceipt.bookingId ? (
+          <div className="my-4 flex flex-col items-center gap-2 rounded-xl bg-teal-50 p-4 text-teal-900">
+            <BookingQr bookingId={trialReceipt.bookingId} el={el} />
+            <p className="text-sm">{el ? 'Δείξε το QR στη σχολή.' : 'Show this QR code when you arrive.'}</p>
+          </div>
+        ) : (
+          <>
+            <div className="my-4 rounded-xl bg-teal-50 p-4 text-teal-900">
+              <p className="text-sm">{el ? 'Κωδικός κράτησης' : 'Booking code'}</p>
+              <strong className="block break-words text-xl tracking-wider">{trialReceipt.code}</strong>
+            </div>
+            <p className="text-sm text-stone-600">{el
+              ? 'Δείξε τον κωδικό όταν φτάσεις στη σχολή.'
+              : 'Show this code when you arrive at the school.'}</p>
+          </>
+        )}
         <p className="mt-2 text-sm text-stone-600">{trialReceipt.emailSent
           ? (el ? 'Ο κωδικός στάλθηκε και στο email σου.' : 'We also sent the code to your email.')
-          : (el ? 'Το email δεν στάλθηκε. Κράτησε τον κωδικό που βλέπεις εδώ.' : 'The email was not sent. Save the code shown here.')}</p>
+          : trialReceipt.bookingId
+            ? (el ? 'Θα βρεις το QR στις Κρατήσεις σου.' : 'You can find this QR code in your bookings.')
+            : (el ? 'Το email δεν στάλθηκε. Κράτησε τον κωδικό που βλέπεις εδώ.' : 'The email was not sent. Save the code shown here.')}</p>
         <button type="button" className="mt-5 rounded-xl bg-teal-700 px-4 py-2 text-white" onClick={onBack}>{t('booking.back')}</button>
       </section>
     );

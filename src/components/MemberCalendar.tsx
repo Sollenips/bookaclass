@@ -1,3 +1,4 @@
+import { BookingQr } from '@/components/BookingCheckIn';
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -11,7 +12,6 @@ type CalendarRequest = {
   status: RequestStatus;
   preferred_date: string | null;
   preferred_time: string | null;
-  booking_code?: string | null;
 };
 
 const calendarStatuses = ['confirmed', 'pending', 'cancelled'] as const;
@@ -227,10 +227,8 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
                     entry.school,
                     entry.schoolAddress,
                   ].filter(Boolean).join(' · ')}</p>
-                  {entry.booking_code && (entry.status === 'confirmed' || entry.status === 'approved') && (
-                    <p className="text-xs text-stone-600">
-                      {lang === 'el' ? 'Κωδικός κράτησης' : 'Booking code'} <code className="font-semibold">{entry.booking_code}</code>
-                    </p>
+                  {(entry.status === 'confirmed' || entry.status === 'approved') && (
+                    <div className="mt-2"><BookingQr key={entry.id} bookingId={entry.id} el={lang === 'el'} /></div>
                   )}
                 </div>
                 <div className="flex flex-col items-stretch text-center">

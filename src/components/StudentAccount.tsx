@@ -37,7 +37,6 @@ type MemberRequest = {
   status: RequestStatus;
   preferred_date: string | null;
   preferred_time: string | null;
-  booking_code?: string | null;
 };
 
 type Props = {
@@ -221,7 +220,6 @@ function canCancelTrial(request: MemberRequest) {
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
   const [attendance, setAttendance] = useState(new Map<string, string>());
-  const [openQr, setOpenQr] = useState<string | null>(null);
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [bookingFilter, setBookingFilter] = useState<RequestStatus>('confirmed');
   const [failed, setFailed] = useState(false);
@@ -421,23 +419,12 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                                 {request.preferred_time && ` \u00b7 ${request.preferred_time.slice(0, 5)}`}
                               </p>
                             )}
-                            {request.booking_code && (request.status === 'confirmed' || request.status === 'approved') && (
-                              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg bg-teal-50 px-3 py-2 text-teal-900">
-                                <span>{lang === 'el' ? 'Κωδικός κράτησης' : 'Booking code'}</span>
-                                <code className="font-semibold">{request.booking_code}</code>
-                              </p>
-                            )}
                             {attendance.has(request.id) && <p className="mt-2 text-xs font-semibold text-teal-800">
                               {lang === 'el' ? 'Παρουσία καταγεγραμμένη' : 'Attendance recorded'}
                             </p>}
                             {(request.status === 'confirmed' || request.status === 'approved') && (
                               <div className="mt-2">
-                                <button type="button" aria-expanded={openQr === request.id}
-                                  onClick={() => setOpenQr((current) => current === request.id ? null : request.id)}
-                                  className="rounded bg-teal-50 px-2 py-1 text-sm font-semibold text-teal-800">
-                                  {lang === 'el' ? 'QR παρουσίας' : 'Check-in QR'}
-                                </button>
-                                {openQr === request.id && <BookingQr key={request.id} bookingId={request.id} el={lang === 'el'} />}
+                                <BookingQr key={request.id} bookingId={request.id} el={lang === 'el'} />
                               </div>
                             )}
                             {renderCancelTrial(request)}
