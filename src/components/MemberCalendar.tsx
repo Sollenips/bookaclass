@@ -51,7 +51,7 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
     new Date(Date.UTC(2024, 0, index + 1)).toLocaleDateString(locale, { weekday: 'short', timeZone: 'UTC' }));
   const byDay = new Map<string, T[]>();
   for (const request of requests ?? []) {
-    if (!request.preferred_date) continue;
+    if (!request.preferred_date || request.status === 'cancelled' || request.status === 'rejected') continue;
     const entries = byDay.get(request.preferred_date) ?? [];
     entries.push(request);
     byDay.set(request.preferred_date, entries);

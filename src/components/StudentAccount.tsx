@@ -271,7 +271,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
 
   const [today] = athensBookingTime.format(new Date()).split(' ');
   const noteBookings = requests?.filter(({ status, preferred_date }) =>
-    (status === 'confirmed' || status === 'approved' || status === 'pending')
+    (status === 'confirmed' || status === 'approved')
     && (!preferred_date || preferred_date >= today),
   ) ?? [];
   const noteDateFormat = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', {
