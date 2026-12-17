@@ -262,6 +262,15 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     return () => { active = false; };
   }, []);
 
+  const [today] = athensBookingTime.format(new Date()).split(' ');
+  const noteBookings = requests?.filter(({ status, preferred_date }) =>
+    (status === 'confirmed' || status === 'approved' || status === 'pending')
+    && (!preferred_date || preferred_date >= today),
+  ) ?? [];
+  const noteDateFormat = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', {
+    day: 'numeric', month: 'long',
+  });
+
   const classCard = (lesson: ClassItem) => (
     <FavoriteCard key={lesson.id} title={lesson.title}
       subtitle={[lesson.store?.name, tArea(lesson.store?.area ?? '')].filter(Boolean).join(' · ')}
@@ -344,7 +353,26 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : <MemberCalendar requests={requests} />
+                  : (
+                    <div className="relative">
+                      <MemberCalendar requests={requests} />
+                      <aside className="member-booking-note" aria-label={t('student.bookings')}>
+                        <ul>
+                          {noteBookings.map((booking) => (
+                            <li key={booking.id}>
+                              <strong>{booking.title}</strong>
+                              {booking.preferred_date && (
+                                <div>
+                                  {noteDateFormat.format(new Date(`${booking.preferred_date}T12:00:00`))}
+                                  {booking.preferred_time && ` · ${booking.preferred_time.slice(0, 5)}`}
+                                </div>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </aside>
+                    </div>
+                  )
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
