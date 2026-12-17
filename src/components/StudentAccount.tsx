@@ -435,17 +435,21 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               <aside aria-label={t('student.bookings')}>
                 <ul className="member-booking-notes">
                   {noteBookings.length === 0 && <li className="member-booking-note" aria-hidden="true" />}
-                  {noteBookings.map((booking) => (
-                    <li key={booking.id} className="member-booking-note">
-                      <strong>{booking.title}</strong>
-                      {booking.preferred_date && (
-                        <div>
-                          {noteDateFormat.format(new Date(`${booking.preferred_date}T12:00:00`))}
-                          {booking.preferred_time && ` · ${booking.preferred_time.slice(0, 5)}`}
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                  {noteBookings.map((booking) => {
+                    const description = classesById.get(booking.class_id)?.description?.trim();
+                    return (
+                      <li key={booking.id} className="member-booking-note">
+                        <strong>{booking.title}</strong>
+                        {booking.preferred_date && (
+                          <div>
+                            {noteDateFormat.format(new Date(`${booking.preferred_date}T12:00:00`))}
+                            {booking.preferred_time && ` · ${booking.preferred_time.slice(0, 5)}`}
+                          </div>
+                        )}
+                        {description && <p className="mt-2 line-clamp-4 text-sm leading-snug">{description}</p>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </aside>
             </section>
