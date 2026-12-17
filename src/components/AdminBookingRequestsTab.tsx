@@ -23,7 +23,7 @@ const STATUS_COLORS: Record<string, string> = {
 const FILTERS: Array<RequestStatus | 'all'> = ['all', 'pending', 'approved', 'rejected', 'cancelled'];
 
 export function AdminBookingRequestsTab({ kind, bookings, classes, onChanged, onFlash }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [filter, setFilter] = useState<RequestStatus | 'all'>('all');
   const [reviewLink, setReviewLink] = useState<{ bookingId: string; url: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -48,6 +48,21 @@ export function AdminBookingRequestsTab({ kind, bookings, classes, onChanged, on
   const confirmVisit = async (booking: Booking) => {
     if (!window.confirm(t('reviews.confirmVisit'))) return;
     setBusyId(booking.id);
+    if (booking.kind === 'trial') {
+      const { data, error } = await supabase.functions.invoke('send-trial-review', {
+        body: { booking_id: booking.id, lang },
+      });
+      setBusyId(null);
+      if (error || typeof data?.url !== 'string') {
+        onFlash(t('reviews.issueError'));
+        return;
+      }
+      setReviewLink({ bookingId: booking.id, url: data.url });
+      onFlash(data.emailSent
+        ? (lang === 'el' ? 'Το email αξιολόγησης στάλθηκε.' : 'Review email sent.')
+        : (lang === 'el' ? 'Η αυτόματη αποστολή απέτυχε. Ο σύνδεσμος είναι διαθέσιμος για χειροκίνητη αποστολή.' : 'Automatic send failed. The link is available to send manually.'));
+      return;
+    }
     const { data, error } = await supabase.rpc('issue_school_review_invite', { target_booking: booking.id });
     setBusyId(null);
     if (error || typeof data !== 'string') {

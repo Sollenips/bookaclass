@@ -126,14 +126,21 @@ export function SchoolReviewForm({ code }: { code: string }) {
         <h1 className="text-xl font-bold">{t('reviews.write')}</h1>
         {status === 'saved' ? <p role="status">{t('reviews.thanks')}</p> : (
           <>
-            <label className="grid gap-1 text-sm font-medium">
-              {t('reviews.rating')}
-              <select required value={rating} onChange={(event) => setRating(event.target.value)}
-                className="rounded-lg border border-stone-300 p-2">
-                <option value="">{t('reviews.chooseRating')}</option>
-                {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value} / 5</option>)}
-              </select>
-            </label>
+            <fieldset>
+              <legend className="mb-1 text-sm font-medium">{t('reviews.rating')}</legend>
+              <div className="flex flex-wrap gap-1">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <label key={value} className="cursor-pointer">
+                    <input type="radio" name="review-rating" required value={value}
+                      checked={Number(rating) === value} onChange={(event) => setRating(event.target.value)}
+                      aria-label={`${value} / 5`} className="peer sr-only" />
+                    <span className="grid h-10 w-10 place-items-center rounded-lg peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700">
+                      <Star aria-hidden="true" className={`h-6 w-6 ${value <= Number(rating) ? 'fill-amber-400 text-amber-600' : 'text-stone-500'}`} />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="grid gap-1 text-sm font-medium">
               {t('reviews.comment')}
               <textarea rows={4} maxLength={600} value={comment} onChange={(event) => setComment(event.target.value)}
