@@ -86,7 +86,25 @@ function AppContent() {
     && user.user_metadata.full_name.trim() ? user.id : undefined;
   const memberFavorites = useMemberFavorites(isMember ? user?.id : undefined);
   const { reviews, setReviews, failed: reviewsFailed } = useSchoolReviews(isAdmin);
-  const reviewCode = new URLSearchParams(window.location.hash.slice(1)).get('school-review');
+  const [reviewCode, setReviewCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get('school-review'));
+  const [reviewContext, setReviewContext] = useState<{ store_id: string; class_title: string } | null>();
+  const reviewOpened = useRef(false);
+
+  useEffect(() => {
+    if (!reviewCode) return;
+    let active = true;
+    void supabase.rpc('booking_review_school', { p_code: reviewCode }).maybeSingle().then(({ data }) => {
+      if (active) setReviewContext(data as { store_id: string; class_title: string } | null);
+    });
+    return () => { active = false; };
+  }, [reviewCode]);
+
+  function closeReview() {
+    const url = new URL(location.href);
+    url.hash = '';
+    history.replaceState(null, '', url.href);
+    setReviewCode(null);
+  }
 
   const moderateReview = async (id: string, hidden: boolean) => {
     const { data, error } = await supabase.from('school_reviews').update({ hidden }).eq('id', id).select('id').maybeSingle();
@@ -206,6 +224,19 @@ function AppContent() {
 
   const schoolGroups = useMemo(() => groupSchools(schools), [schools]);
   const selectedSchool = filterSchool === null ? undefined : schoolGroups.get(filterSchool);
+  const reviewSchoolKey = reviewContext && [...schoolGroups].find(([, school]) =>
+    school.storeIds.has(reviewContext.store_id))?.[0];
+  const embeddedReview = Boolean(reviewCode && reviewSchoolKey && filterSchool === reviewSchoolKey && view === 'browse');
+
+  useEffect(() => {
+    if (!reviewCode || !reviewSchoolKey || reviewOpened.current) return;
+    reviewOpened.current = true;
+    setFilterSchool(reviewSchoolKey);
+    setBrowseMode('classes');
+    setLayout('list');
+    goTo('browse');
+  }, [reviewCode, reviewSchoolKey, goTo]);
+
   const selectedLocation = selectedSchool ? locatedSchool(selectedSchool.stores) : undefined;
   const schoolDescription = selectedSchool?.school.description?.trim()
     || selectedSchool?.stores.find((store) => store.description?.trim())?.description?.trim();
@@ -871,6 +902,9 @@ function AppContent() {
                 )}
               </>
             )}
+            {embeddedReview && reviewCode && (
+              <SchoolReviewForm code={reviewCode} classTitle={reviewContext?.class_title} onBack={closeReview} />
+            )}
             {layout === 'list' && selectedSchool && (
               <SchoolReviews reviews={reviews.filter((review) => selectedSchool.storeIds.has(review.store_id) && (isAdmin || !review.hidden))}
                 failed={reviewsFailed} admin={isAdmin} onModerate={moderateReview} />
@@ -1024,7 +1058,12 @@ function AppContent() {
         }}
         onListSchool={openListing}
       />
-      <main className={`flex-1 ${!reviewCode && view === 'detail' ? detailBackground : ''}`}>{reviewCode ? <SchoolReviewForm code={reviewCode} /> : renderView()}</main>
+      <main className={`flex-1 ${!reviewCode && view === 'detail' ? detailBackground : ''}`}>{reviewCode && !reviewOpened.current ? (reviewContext === undefined || reviewSchoolKey
+        ? <p role="status" className="p-6 text-center">{t('student.loading')}</p>
+        : <div className="mx-auto my-12 max-w-lg space-y-3 rounded-2xl border bg-white p-6">
+          <p role="alert">{t('reviews.linkError')}</p>
+          <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={closeReview}>{t('reviews.back')}</button>
+        </div>) : renderView()}</main>
       <Footer />
       <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
     </div>

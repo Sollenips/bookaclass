@@ -1,3 +1,4 @@
+import { BookingCheckIn, loadAttendance } from '@/components/BookingCheckIn';
 import './MemberAuthBackground.css';
 import { LayoutDashboard } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -33,6 +34,7 @@ const statuses: Record<string, string> = {
 };
 
 function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
+  const [attendance, setAttendance] = useState(new Map<string, string>());
   const [rows, setRows] = useState<BookingRow[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -46,7 +48,10 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
         : result;
       if (cancelled) return;
       setFailed(Boolean(error));
-      setRows(data ?? []);
+      const bookings = (data ?? []) as BookingRow[];
+      setRows(bookings);
+      const visits = await loadAttendance(bookings.map(({ id }) => id));
+      if (!cancelled) setAttendance(visits);
     }
     void load();
     return () => { cancelled = true; };
@@ -57,7 +62,12 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
   if (!rows.length) return <p>{el ? 'Δεν υπάρχουν αιτήματα κρατήσεων.' : 'No booking requests yet.'}</p>;
   return <ul className="divide-y divide-stone-200">{rows.map((row) => {
     const minor = row.participant_age != null && row.participant_age < 18;
+    const lastVisit = attendance.get(row.id);
     const fields = [
+      [el ? 'Τελευταία παρουσία' : 'Last attendance', lastVisit
+        ? new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB', {
+          dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Athens',
+        }).format(new Date(lastVisit)) : null],
       [el ? 'Μαθητής' : 'Student', row.participant_name],
       [el ? 'Ηλικία' : 'Age', row.participant_age == null ? null
         : `${row.participant_age} · ${minor ? (el ? 'Ανήλικος' : 'Minor') : (el ? 'Ενήλικος' : 'Adult')}`],
@@ -78,6 +88,9 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
               <span className="rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">
                 {el ? statuses[row.status] ?? row.status : row.status}
               </span>
+              {lastVisit && <span className="rounded-full bg-teal-100 px-2 py-1 text-xs text-teal-900">
+                {el ? 'Παρευρέθηκε' : 'Attended'}
+              </span>}
               {schedule && <span className="text-sm text-stone-600">{schedule}</span>}
             </span>
           </summary>
@@ -109,6 +122,7 @@ export function PartnerPortal() {
   const { lang, t } = useI18n();
   const el = lang === 'el';
   const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account'>('schedule');
+  const [checkInId, setCheckInId] = useState(() => new URLSearchParams(location.search).get('check-in'));
   const [adminLogin, setAdminLogin] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
@@ -176,7 +190,16 @@ export function PartnerPortal() {
           : !user ? recoveryEmail !== null
             ? <OwnerPasswordRecovery el={el} email={recoveryEmail} onBack={() => setRecoveryEmail(null)} />
             : <AuthPage key="partner" partnerOnly onBack={goHome} onForgotPassword={setRecoveryEmail} />
-          : ownedStoreId ? <>
+          : ownedStoreId && checkInId ? (
+            <BookingCheckIn key={checkInId} bookingId={checkInId} el={el}
+              onBack={() => {
+                const url = new URL(location.href);
+                url.searchParams.delete('check-in');
+                history.replaceState(null, '', url.href);
+                setCheckInId(null);
+                setSection('bookings');
+              }} />
+          ) : ownedStoreId ? <>
             <nav aria-label={el ? 'Ενότητες συνεργατών' : 'Partner sections'} className="mx-auto flex max-w-5xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
               {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (
                 <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}

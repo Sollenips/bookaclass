@@ -1,3 +1,4 @@
+import { BookingQr, loadAttendance } from '@/components/BookingCheckIn';
 import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
@@ -219,6 +220,8 @@ function canCancelTrial(request: MemberRequest) {
 
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
+  const [attendance, setAttendance] = useState(new Map<string, string>());
+  const [openQr, setOpenQr] = useState<string | null>(null);
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [bookingFilter, setBookingFilter] = useState<RequestStatus>('confirmed');
   const [failed, setFailed] = useState(false);
@@ -241,7 +244,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     }
   }
 
-  const renderCancelTrial = (request: MemberRequest) => canCancelTrial(request) && (
+  const renderCancelTrial = (request: MemberRequest) => !attendance.has(request.id) && canCancelTrial(request) && (
     <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
       className="mt-1 rounded bg-rose-100 px-2 py-1 text-xs text-rose-900 hover:bg-rose-200 disabled:opacity-60">
       {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
@@ -289,7 +292,9 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     void Promise.resolve(supabase.rpc('my_booking_requests')).then(({ data, error }) => {
       if (!active) return;
       setFailed(Boolean(error));
-      setRequests((data ?? []) as MemberRequest[]);
+      const bookings = (data ?? []) as MemberRequest[];
+      setRequests(bookings);
+      void loadAttendance(bookings.map(({ id }) => id)).then((visits) => { if (active) setAttendance(visits); });
     }, () => {
       if (!active) return;
       setFailed(true);
@@ -421,6 +426,19 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                                 <span>{lang === 'el' ? 'Κωδικός κράτησης' : 'Booking code'}</span>
                                 <code className="font-semibold">{request.booking_code}</code>
                               </p>
+                            )}
+                            {attendance.has(request.id) && <p className="mt-2 text-xs font-semibold text-teal-800">
+                              {lang === 'el' ? 'Παρουσία καταγεγραμμένη' : 'Attendance recorded'}
+                            </p>}
+                            {(request.status === 'confirmed' || request.status === 'approved') && (
+                              <div className="mt-2">
+                                <button type="button" aria-expanded={openQr === request.id}
+                                  onClick={() => setOpenQr((current) => current === request.id ? null : request.id)}
+                                  className="rounded bg-teal-50 px-2 py-1 text-sm font-semibold text-teal-800">
+                                  {lang === 'el' ? 'QR παρουσίας' : 'Check-in QR'}
+                                </button>
+                                {openQr === request.id && <BookingQr key={request.id} bookingId={request.id} el={lang === 'el'} />}
+                              </div>
                             )}
                             {renderCancelTrial(request)}
                           </li>

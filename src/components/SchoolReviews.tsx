@@ -106,13 +106,16 @@ export function SchoolReviews({ reviews, failed, admin, onModerate, heading }: {
   );
 }
 
-export function SchoolReviewForm({ code }: { code: string }) {
+export function SchoolReviewForm({ code, classTitle, onBack }: { code: string; classTitle?: string; onBack: () => void }) {
   const { t } = useI18n();
   const [rating, setRating] = useState('');
   const [comment, setComment] = useState('');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  useEffect(() => {
+    if (classTitle) document.getElementById('booking-school-review')?.scrollIntoView({ block: 'center' });
+  }, [classTitle]);
   return (
-    <div className="mx-auto my-12 max-w-lg px-4">
+    <div id="booking-school-review" className="mx-auto my-12 max-w-lg px-4">
       <form className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6"
         onSubmit={async (event) => {
           event.preventDefault();
@@ -124,6 +127,7 @@ export function SchoolReviewForm({ code }: { code: string }) {
           setStatus(error ? 'error' : 'saved');
         }}>
         <h1 className="text-xl font-bold">{t('reviews.write')}</h1>
+        {classTitle && <p className="text-sm text-stone-700">{classTitle}</p>}
         {status === 'saved' ? <p role="status">{t('reviews.thanks')}</p> : (
           <>
             <fieldset>
@@ -153,7 +157,7 @@ export function SchoolReviewForm({ code }: { code: string }) {
             </button>
           </>
         )}
-        <a className="block text-sm text-teal-800 underline" href={window.location.pathname}>{t('reviews.back')}</a>
+        <button type="button" className="block text-sm text-teal-800 underline" onClick={onBack}>{t('reviews.back')}</button>
       </form>
     </div>
   );
