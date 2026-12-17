@@ -434,6 +434,7 @@ const dict: Dict = {
   'student.cancelTrialError': { en: 'Could not cancel this trial. Refresh the page and try again.', el: 'Δεν ήταν δυνατή η ακύρωση. Ανανέωσε τη σελίδα και δοκίμασε ξανά.' },
   'student.requestsError': { en: 'Your requests could not be loaded.', el: 'Δεν ήταν δυνατή η φόρτωση των αιτημάτων σου.' },
   'student.loading': { en: 'Loading your requests…', el: 'Φόρτωση των αιτημάτων σου…' },
+  'student.emptyBookingStatus': { en: 'There are no bookings in this tab.', el: 'Δεν υπάρχουν κρατήσεις σε αυτή την καρτέλα.' },
   'student.empty': { en: 'Requests you send while signed in will appear here.', el: 'Τα αιτήματα που υποβάλλεις ενώ είσαι συνδεδεμένος θα εμφανίζονται εδώ.' },
   'student.recommendations': { en: 'Recommended for you', el: 'Προτεινόμενα για σένα' },
   'student.area': { en: 'Preferred area', el: 'Περιοχή που σε βολεύει' },

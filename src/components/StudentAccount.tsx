@@ -15,6 +15,12 @@ const ACCOUNT_SECTIONS = [
   { key: 'details', label: 'student.details', Icon: UserRound },
 ] as const;
 
+const BOOKING_FILTERS = [
+  { key: 'confirmed', statuses: ['confirmed', 'approved'], color: 'bg-teal-100 text-teal-900 ring-teal-700' },
+  { key: 'pending', statuses: ['pending'], color: 'bg-amber-100 text-amber-900 ring-amber-700' },
+  { key: 'cancelled', statuses: ['cancelled', 'rejected'], color: 'bg-rose-100 text-rose-900 ring-rose-700' },
+] as const satisfies readonly { key: RequestStatus; statuses: readonly RequestStatus[]; color: string }[];
+
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]['key'];
 
 type MemberRequest = {
@@ -211,6 +217,7 @@ function canCancelTrial(request: MemberRequest) {
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
+  const [bookingFilter, setBookingFilter] = useState<RequestStatus>('confirmed');
   const [failed, setFailed] = useState(false);
   const [activeSection, setActiveSection] = useState<AccountSection>(initialSection);
   const [cancelling, setCancelling] = useState<string | null>(null);
@@ -233,6 +240,11 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
 
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
+  const visibleRequests = requests?.filter((request) =>
+    BOOKING_FILTERS.some(({ key, statuses }) =>
+      key === bookingFilter && statuses.some((status) => status === request.status),
+    ),
+  ) ?? [];
 
   useEffect(() => {
     let active = true;
@@ -290,7 +302,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
           </div>
         </div>
 
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)]">
+        <div className="grid items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)]">
           <div className="min-w-0">
             <button type="button" onClick={onOpenSearch}
               className="mb-3 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
@@ -312,61 +324,77 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                 </button>
               ))}
             </nav>
-            <section id="member-section" aria-labelledby="member-section-title" className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-              <h2 id="member-section-title" className="text-xl font-bold">{t(currentSection.label)}</h2>
-              {favoritesFailed && <p role="alert" className="text-sm text-rose-700">{t('student.favoriteError')}</p>}
-              {activeSection === 'requests' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
-              {activeSection === 'requests' && <MemberCalendar requests={failed ? null : requests} />}
-              {activeSection === 'requests' ? (
-                failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
-                    : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                    : requests.length === 0 ? <p className="text-sm text-stone-600">{t('student.empty')}</p>
-                    : (
-                      <ul className="grid gap-3 sm:grid-cols-2">
-                        {requests.map((request) => (
-                          <li key={request.id} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm">
-                            <p className="font-bold">{request.title}</p>
-                            <p className="text-stone-600">{request.school}</p>
-                            <p className="mt-2">{t(request.kind === 'trial' ? 'req.trialTitle' : 'req.enrollTitle')} &middot; {t(`booking.status.${request.status}`)}</p>
-                            {request.preferred_date && (
-                              <p className="mt-1 text-stone-600">
-                                {new Date(`${request.preferred_date}T00:00:00`).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB')}
-                                {request.preferred_time && ` \u00b7 ${request.preferred_time.slice(0, 5)}`}
-                              </p>
-                            )}
-                            {canCancelTrial(request) && (
-                              <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
-                                className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
-                                {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
-                              </button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )
-              ) : activeSection === 'details' ? (
-                <AccountDetails name={name} email={email} />
-              ) : (
-                savedClasses.length || savedSchools.length ? (
-                  <>
-                    {savedClasses.length > 0 && (
-                      <div>
-                        <h3 className="mb-2 font-semibold">{t('nav.browse')}</h3>
-                        <ul className="grid gap-3 sm:grid-cols-2">{savedClasses.map(classCard)}</ul>
-                      </div>
-                    )}
-                    {savedSchools.length > 0 && (
-                      <div>
-                        <h3 className="mb-2 font-semibold">{t('nav.schools')}</h3>
-                        <ul className="grid gap-3 sm:grid-cols-2">{savedSchools.map(schoolCard)}</ul>
-                      </div>
-                    )}
-                  </>
-                ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
-              )}
-            </section>
           </div>
-          <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:mt-12">
+          <section id="member-section" aria-labelledby="member-section-title" className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 id="member-section-title" className="text-xl font-bold">{t(currentSection.label)}</h2>
+            {favoritesFailed && <p role="alert" className="text-sm text-rose-700">{t('student.favoriteError')}</p>}
+            {activeSection === 'requests' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
+            {activeSection === 'requests' && (
+              <MemberCalendar
+                requests={failed || requests === null ? null : visibleRequests}
+                bookingFilters={!failed && requests !== null && requests.length > 0 && (
+                  <div role="group" aria-label={t('student.myClasses')} className="flex flex-wrap gap-2">
+                    {BOOKING_FILTERS.map(({ key, color }) => (
+                      <button key={key} type="button" aria-pressed={bookingFilter === key}
+                        onClick={() => setBookingFilter(key)}
+                        className={`min-h-10 rounded-lg px-3 py-1.5 text-sm font-semibold ${color} ${bookingFilter === key ? 'ring-2 ring-inset' : 'hover:ring-1 hover:ring-inset'}`}>
+                        {t(`booking.status.${key}`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              />
+            )}
+            {activeSection === 'requests' ? (
+              failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
+                  : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
+                  : requests.length === 0 ? <p className="text-sm text-stone-600">{t('student.empty')}</p>
+                  : visibleRequests.length === 0 ? <p className="text-sm text-stone-600">{t('student.emptyBookingStatus')}</p>
+                  : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {visibleRequests.map((request) => (
+                        <li key={request.id} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm">
+                          <p className="font-bold">{request.title}</p>
+                          <p className="text-stone-600">{request.school}</p>
+                          <p className="mt-2">{t(request.kind === 'trial' ? 'req.trialTitle' : 'req.enrollTitle')} &middot; {t(`booking.status.${request.status}`)}</p>
+                          {request.preferred_date && (
+                            <p className="mt-1 text-stone-600">
+                              {new Date(`${request.preferred_date}T00:00:00`).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB')}
+                              {request.preferred_time && ` \u00b7 ${request.preferred_time.slice(0, 5)}`}
+                            </p>
+                          )}
+                          {canCancelTrial(request) && (
+                            <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
+                              className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+                              {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )
+            ) : activeSection === 'details' ? (
+              <AccountDetails name={name} email={email} />
+            ) : (
+              savedClasses.length || savedSchools.length ? (
+                <>
+                  {savedClasses.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 font-semibold">{t('nav.browse')}</h3>
+                      <ul className="grid gap-3 sm:grid-cols-2">{savedClasses.map(classCard)}</ul>
+                    </div>
+                  )}
+                  {savedSchools.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 font-semibold">{t('nav.schools')}</h3>
+                      <ul className="grid gap-3 sm:grid-cols-2">{savedSchools.map(schoolCard)}</ul>
+                    </div>
+                  )}
+                </>
+              ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
+            )}
+          </section>
+          <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm mt-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:mt-0">
             <h2 className="mb-2 text-lg font-bold">{t('browse.viewMap')}</h2>
             <p className="text-sm text-stone-600">{t('browse.mapHint')}</p>
             <MapView
