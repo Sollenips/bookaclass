@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">
+<style>.f{transform-box:fill-box;transform-origin:50% 100%;animation:f .7s ease-in-out infinite alternate}@keyframes f{to{transform:scale(.85,1.15)}}
+.g{animation:g 2s ease-in-out infinite alternate}@keyframes g{to{opacity:.3}}.w{animation:w 2.4s ease-in-out infinite alternate}@keyframes w{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+text{font-family:sans-serif;font-weight:bold;text-anchor:middle}@media(prefers-reduced-motion:reduce){.f,.g,.w{animation:none}}</style>
+<rect width="120" height="72" rx="4" fill="#fff1c7"/><path class="g" stroke="#f4a300" stroke-width="2" stroke-linecap="round" d="M60 3v9M42 6l6 9M78 6l-6 9M26 14l12 7M94 14l-12 7M14 27h18M106 27H88"/>
+<g transform="translate(40 31)"><g class="f" style="animation-delay:-0s"><path fill="#e8590c" d="M0-11Q9 0 6 6Q0 12-6 6Q-9 0 0-11Z"/><path fill="#ffd23f" d="M0-2Q5 4 3 7Q0 9-3 7Q-5 4 0-2Z"/></g></g><g transform="translate(60 28)"><g class="f" style="animation-delay:-0.35s"><path fill="#e8590c" d="M0-11Q9 0 6 6Q0 12-6 6Q-9 0 0-11Z"/><path fill="#ffd23f" d="M0-2Q5 4 3 7Q0 9-3 7Q-5 4 0-2Z"/></g></g><g transform="translate(80 31)"><g class="f" style="animation-delay:-0.5s"><path fill="#e8590c" d="M0-11Q9 0 6 6Q0 12-6 6Q-9 0 0-11Z"/><path fill="#ffd23f" d="M0-2Q5 4 3 7Q0 9-3 7Q-5 4 0-2Z"/></g></g>
+<rect y="43" width="120" height="29" rx="3" fill="#0d3b7a"/>
+<text x="60" y="55" font-size="11" fill="#fff">ΑΓΙΟΥ</text><text x="60" y="68" font-size="11" fill="#ffd23f">ΠΝΕΥΜΑΤΟΣ</text></svg>

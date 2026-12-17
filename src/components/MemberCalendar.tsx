@@ -41,6 +41,16 @@ const festiveDays = {
     el: '25η Μαρτίου',
     en: 'Greek Independence Day',
   },
+  holySpirit: {
+    image: '/member-calendar-holy-spirit.svg',
+    el: 'Αγίου Πνεύματος',
+    en: 'Holy Spirit Monday',
+  },
+  august15: {
+    image: '/member-calendar-august-15.svg',
+    el: 'Δεκαπενταύγουστος',
+    en: 'Dormition of the Virgin Mary',
+  },
   holySaturday: {
     image: '/member-calendar-holy-saturday.svg',
     el: 'Μεγάλο Σάββατο',
@@ -91,6 +101,10 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
   holySaturday.setUTCDate(holySaturday.getUTCDate() - 1);
   const easterKey = easterSunday.toISOString().slice(0, 10);
   const holySaturdayKey = holySaturday.toISOString().slice(0, 10);
+
+  const holySpirit = new Date(easterSunday);
+  holySpirit.setUTCDate(holySpirit.getUTCDate() + 50);
+  const holySpiritKey = holySpirit.toISOString().slice(0, 10);
   const monthLabel = month.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const leading = (month.getUTCDay() + 6) % 7;
   const dayCount = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
@@ -151,6 +165,8 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
             : mm === 2 && day === 25 ? festiveDays.march25
             : key === holySaturdayKey ? festiveDays.holySaturday
             : key === easterKey ? festiveDays.easter
+            : key === holySpiritKey ? festiveDays.holySpirit
+            : mm === 7 && day === 15 ? festiveDays.august15
             : null;
           const dayLabel = [
             formatDay(date),
