@@ -34,6 +34,7 @@ type MemberRequest = {
   status: RequestStatus;
   preferred_date: string | null;
   preferred_time: string | null;
+  booking_code?: string | null;
 };
 
 type Props = {
@@ -360,6 +361,12 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                               <p className="mt-1 text-stone-600">
                                 {new Date(`${request.preferred_date}T00:00:00`).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB')}
                                 {request.preferred_time && ` \u00b7 ${request.preferred_time.slice(0, 5)}`}
+                              </p>
+                            )}
+                            {request.booking_code && (request.status === 'confirmed' || request.status === 'approved') && (
+                              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg bg-teal-50 px-3 py-2 text-teal-900">
+                                <span>{lang === 'el' ? 'Κωδικός κράτησης' : 'Booking code'}</span>
+                                <code className="font-semibold">{request.booking_code}</code>
                               </p>
                             )}
                             {canCancelTrial(request) && (
