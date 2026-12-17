@@ -2,7 +2,7 @@ import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
-import { CalendarCheck, ChevronDown, Heart, ListChecks, LockKeyhole, Search, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ChevronDown, Heart, ListChecks, LockKeyhole, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
@@ -251,10 +251,18 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
   const classesById = new Map(classes.map((lesson) => [lesson.id, lesson]));
-  const requestsWithAddress = requests?.map((request) => ({
-    ...request,
-    schoolAddress: classesById.get(request.class_id)?.store?.address,
-  }));
+  const schoolKeysByStore = new Map<string, string>();
+  for (const { key, storeIds } of schools) {
+    for (const storeId of storeIds) schoolKeysByStore.set(storeId, key);
+  }
+  const requestsWithSchool = requests?.map((request) => {
+    const lesson = classesById.get(request.class_id);
+    return {
+      ...request,
+      schoolAddress: lesson?.store?.address,
+      schoolKey: lesson && schoolKeysByStore.get(lesson.store_id),
+    };
+  });
   const bookedClassIds = new Set((requests ?? [])
     .filter(({ status }) => status !== 'cancelled' && status !== 'rejected')
     .map(({ class_id }) => class_id));
@@ -270,7 +278,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
       bookedSchools.set(store.id, { key: store.id, store, located: Boolean(locatedSchool([store])), classes: [lesson] });
     }
   }
-  const visibleRequests = requestsWithAddress?.filter((request) =>
+  const visibleRequests = requestsWithSchool?.filter((request) =>
     BOOKING_FILTERS.some(({ key, statuses }) =>
       key === bookingFilter && statuses.some((status) => status === request.status),
     ),
@@ -381,7 +389,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : <MemberCalendar requests={requestsWithAddress ?? null} renderBookingAction={renderCancelTrial} />
+                  : <MemberCalendar requests={requestsWithSchool ?? null} renderBookingAction={renderCancelTrial} />
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
@@ -389,11 +397,18 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                     : visibleRequests.length === 0 ? <p className="text-sm text-stone-600">{t('student.emptyBookingStatus')}</p>
                     : (
                       <ul className="grid gap-3 sm:grid-cols-2">
-                        {visibleRequests.map((request) => (
+                        {visibleRequests.map(({ schoolKey, ...request }) => (
                           <li key={request.id} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm">
                             <p className="font-bold">{request.title}</p>
                             <p className="text-stone-600">{request.school}</p>
                             {request.schoolAddress && <p className="text-stone-600">{t('detail.schoolAddress')} · {request.schoolAddress}</p>}
+                            {schoolKey && (
+                              <button type="button" onClick={() => onSchool(schoolKey, activeSection)}
+                                className="mt-1 inline-flex min-h-9 items-center gap-1.5 rounded text-sm font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950">
+                                {t('browse.schoolInfo')}
+                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            )}
                             <p className="mt-2">{t(request.kind === 'trial' ? 'req.trialTitle' : 'req.enrollTitle')} &middot; {t(`booking.status.${request.status}`)}</p>
                             {request.preferred_date && (
                               <p className="mt-1 text-stone-600">
@@ -462,8 +477,8 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               schools={[...bookedSchools.values()]}
               onSelectClass={onClass}
               onSelectSchool={(storeId) => {
-                const group = schools.find(({ storeIds }) => storeIds.has(storeId));
-                if (group) onSchool(group.key, activeSection);
+                const key = schoolKeysByStore.get(storeId);
+                if (key) onSchool(key, activeSection);
               }}
             />
           </aside>
