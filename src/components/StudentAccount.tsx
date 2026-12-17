@@ -240,6 +240,13 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     }
   }
 
+  const renderCancelTrial = (request: MemberRequest) => canCancelTrial(request) && (
+    <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
+      className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+      {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
+    </button>
+  );
+
   const currentSection = ACCOUNT_SECTIONS.find(({ key }) => key === activeSection)!;
   const { favorites, favoritesFailed, toggleFavorite } = memberFavorites;
   const visibleRequests = requests?.filter((request) =>
@@ -335,10 +342,10 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                 </button>
               ))}
             </nav>
-            <section id="member-section" aria-labelledby="member-section-title" className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <section id="member-section" aria-labelledby="member-section-title" className="relative min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 id="member-section-title" className="text-xl font-bold">{t(currentSection.label)}</h2>
               {favoritesFailed && <p role="alert" className="text-sm text-rose-700">{t('student.favoriteError')}</p>}
-              {activeSection === 'bookings' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
+              {(activeSection === 'bookings' || activeSection === 'requests') && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
               {activeSection === 'bookings' && !failed && requests !== null && requests.length > 0 && (
                   <div role="group" aria-label={t('student.bookings')} className="flex flex-wrap gap-2">
                     {BOOKING_FILTERS.map(({ key, color }) => (
@@ -353,26 +360,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : (
-                    <div className="relative">
-                      <MemberCalendar requests={requests} />
-                      <aside className="member-booking-note" aria-label={t('student.bookings')}>
-                        <ul>
-                          {noteBookings.map((booking) => (
-                            <li key={booking.id}>
-                              <strong>{booking.title}</strong>
-                              {booking.preferred_date && (
-                                <div>
-                                  {noteDateFormat.format(new Date(`${booking.preferred_date}T12:00:00`))}
-                                  {booking.preferred_time && ` · ${booking.preferred_time.slice(0, 5)}`}
-                                </div>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </aside>
-                    </div>
-                  )
+                  : <MemberCalendar requests={requests} renderBookingAction={renderCancelTrial} />
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
@@ -397,12 +385,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                                 <code className="font-semibold">{request.booking_code}</code>
                               </p>
                             )}
-                            {canCancelTrial(request) && (
-                              <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
-                                className="mt-3 min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
-                                {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
-                              </button>
-                            )}
+                            {renderCancelTrial(request)}
                           </li>
                         ))}
                       </ul>
@@ -427,6 +410,21 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   </>
                 ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
               )}
+              <aside className="member-booking-note" aria-label={t('student.bookings')}>
+                <ul>
+                  {noteBookings.map((booking) => (
+                    <li key={booking.id}>
+                      <strong>{booking.title}</strong>
+                      {booking.preferred_date && (
+                        <div>
+                          {noteDateFormat.format(new Date(`${booking.preferred_date}T12:00:00`))}
+                          {booking.preferred_time && ` · ${booking.preferred_time.slice(0, 5)}`}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
             </section>
           </div>
           <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mt-[calc(6.25rem-1px)]">

@@ -92,8 +92,8 @@
 @media (min-width: 1720px) {
   .member-booking-note {
     position: absolute;
-    top: calc(1rem + 1px);
-    right: calc(100% + 44px);
+    top: calc(5.25rem + 2px);
+    right: calc(100% + 19px);
     margin: 0;
     transform: rotate(-2deg);
   }
