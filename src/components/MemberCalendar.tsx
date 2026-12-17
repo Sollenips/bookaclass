@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import type { RequestStatus } from '@/lib/supabase';
@@ -27,7 +27,7 @@ function athensToday() {
   return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)?.value).join('-');
 }
 
-export function MemberCalendar({ requests, bookingFilters }: { requests: CalendarRequest[] | null; bookingFilters: ReactNode }) {
+export function MemberCalendar({ requests }: { requests: CalendarRequest[] | null }) {
   const { t, lang } = useI18n();
   const headingId = useId();
   const today = athensToday();
@@ -102,7 +102,11 @@ export function MemberCalendar({ requests, bookingFilters }: { requests: Calenda
           );
         })}
       </div>
-      {bookingFilters}
+      <ul className="flex flex-wrap gap-2 text-xs">
+        {(['confirmed', 'pending', 'cancelled'] as const).map(status => (
+          <li key={status} className={`rounded px-2 py-1 ${statusStyles[status]}`}>{t(`booking.status.${status}`)}</li>
+        ))}
+      </ul>
       <div aria-live="polite" className="border-t border-stone-200 pt-3">
         <h4 className="mb-2 text-sm font-semibold capitalize">{formatDay(new Date(selected + 'T00:00:00Z'))}</h4>
         {selectedRequests.length ? (

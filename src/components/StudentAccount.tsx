@@ -2,7 +2,7 @@ import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
-import { CalendarCheck, ChevronDown, Heart, LockKeyhole, Search, UserRound } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Heart, ListChecks, LockKeyhole, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { MapView } from '@/components/MapView';
 import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
@@ -11,6 +11,7 @@ import { supabase, type ClassItem, type RequestKind, type RequestStatus, type St
 
 const ACCOUNT_SECTIONS = [
   { key: 'requests', label: 'student.myClasses', Icon: CalendarCheck },
+  { key: 'bookings', label: 'student.bookings', Icon: ListChecks },
   { key: 'favorites', label: 'student.favorites', Icon: Heart },
   { key: 'details', label: 'student.details', Icon: UserRound },
 ] as const;
@@ -328,24 +329,23 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
             <section id="member-section" aria-labelledby="member-section-title" className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 id="member-section-title" className="text-xl font-bold">{t(currentSection.label)}</h2>
               {favoritesFailed && <p role="alert" className="text-sm text-rose-700">{t('student.favoriteError')}</p>}
-              {activeSection === 'requests' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
-              {activeSection === 'requests' && (
-                <MemberCalendar
-                  requests={failed || requests === null ? null : requests}
-                  bookingFilters={!failed && requests !== null && requests.length > 0 && (
-                    <div role="group" aria-label={t('student.myClasses')} className="flex flex-wrap gap-2">
-                      {BOOKING_FILTERS.map(({ key, color }) => (
-                        <button key={key} type="button" aria-pressed={bookingFilter === key}
-                          onClick={() => setBookingFilter(key)}
-                          className={`min-h-10 rounded-lg px-3 py-1.5 text-sm font-semibold ${color} ${bookingFilter === key ? 'ring-2 ring-inset' : 'hover:ring-1 hover:ring-inset'}`}>
-                          {t(`booking.status.${key}`)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                />
+              {activeSection === 'bookings' && cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
+              {activeSection === 'bookings' && !failed && requests !== null && requests.length > 0 && (
+                  <div role="group" aria-label={t('student.bookings')} className="flex flex-wrap gap-2">
+                    {BOOKING_FILTERS.map(({ key, color }) => (
+                      <button key={key} type="button" aria-pressed={bookingFilter === key}
+                        onClick={() => setBookingFilter(key)}
+                        className={`min-h-10 rounded-lg px-3 py-1.5 text-sm font-semibold ${color} ${bookingFilter === key ? 'ring-2 ring-inset' : 'hover:ring-1 hover:ring-inset'}`}>
+                        {t(`booking.status.${key}`)}
+                      </button>
+                    ))}
+                  </div>
               )}
               {activeSection === 'requests' ? (
+                failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
+                  : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
+                  : <MemberCalendar requests={requests} />
+              ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
                     : requests.length === 0 ? <p className="text-sm text-stone-600">{t('student.empty')}</p>
@@ -401,7 +401,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               )}
             </section>
           </div>
-          <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:mt-12">
+          <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mt-[calc(6.25rem-1px)]">
             <h2 className="mb-2 text-lg font-bold">{t('browse.viewMap')}</h2>
             <p className="text-sm text-stone-600">{t('browse.mapHint')}</p>
             <MapView
