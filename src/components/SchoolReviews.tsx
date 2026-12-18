@@ -29,6 +29,7 @@ export function normalizeSchoolReviews(data: unknown): SchoolReview[] {
 export function useSchoolReviews(admin: boolean) {
   const [reviews, setReviews] = useState<SchoolReview[]>([]);
   const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let current = true;
     void supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)')
@@ -38,8 +39,8 @@ export function useSchoolReviews(admin: boolean) {
         setReviews(normalizeSchoolReviews(data));
       });
     return () => { current = false; };
-  }, [admin]);
-  return { reviews, setReviews, failed };
+  }, [admin, refresh]);
+  return { reviews, setReviews, failed, refreshReviews: () => setRefresh((value) => value + 1) };
 }
 
 export function SchoolReviewRating({ ratings }: { ratings: number[] }) {
@@ -106,7 +107,7 @@ export function SchoolReviews({ reviews, failed, admin, onModerate, heading }: {
   );
 }
 
-export function SchoolReviewForm({ code, classTitle, onBack }: { code: string; classTitle?: string; onBack: () => void }) {
+export function SchoolReviewForm({ code, classTitle, onBack, onSaved }: { code: string; classTitle?: string; onBack: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [rating, setRating] = useState('');
   const [comment, setComment] = useState('');
@@ -125,6 +126,7 @@ export function SchoolReviewForm({ code, classTitle, onBack }: { code: string; c
             invite: code, stars: Number(rating), review_comment: comment,
           });
           setStatus(error ? 'error' : 'saved');
+          if (!error) onSaved();
         }}>
         <h1 className="text-xl font-bold">{t('reviews.write')}</h1>
         {classTitle && <p className="text-sm text-stone-700">{classTitle}</p>}

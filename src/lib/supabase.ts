@@ -69,6 +69,7 @@ export async function signInAsAdmin(email: string, password: string, allowOwner 
 export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,area,address,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4,school_manager,offers_free_trial,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
 
 export type Store = {
+  parent_store_id?: string | null;
   id: string;
   published_at: string | null;
   name: string;

@@ -47,12 +47,11 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     if (!ownedStoreId) return;
     setLoading(true);
     setError(null);
-    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes, branchesRes, branchLessonsRes] = await Promise.all([
+    const [storeRes, classesRes, teachersRes, bookingsRes, branchesRes, branchLessonsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
       supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
-      supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
       supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
       supabase.rpc('owner_list_branch_lessons', { target_store: ownedStoreId }),
     ]);
@@ -63,6 +62,10 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     setClasses(classesRes.error ? null : classesRes.data);
     setTeachersUnavailable(Boolean(teachersRes.error));
     setTeachers((teachersRes.data ?? []) as Teacher[]);
+    const reviewStoreIds = [ownedStoreId, ...(branchesRes.data ?? []).map((branch: { id: string }) => branch.id)];
+    const reviewsRes = await supabase.from('school_reviews')
+      .select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)')
+      .in('store_id', reviewStoreIds).eq('hidden', false).order('created_at', { ascending: false });
     setOwnerReviews(reviewsRes.error ? null : normalizeSchoolReviews(reviewsRes.data));
     setPendingBookings(bookingsRes.error ? null : (bookingsRes.data ?? []).filter((row: { status: string }) => row.status === 'pending').length);
     setLoading(false);

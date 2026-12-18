@@ -85,7 +85,7 @@ function AppContent() {
   const memberId = isMember && typeof user?.user_metadata.full_name === 'string'
     && user.user_metadata.full_name.trim() ? user.id : undefined;
   const memberFavorites = useMemberFavorites(isMember ? user?.id : undefined);
-  const { reviews, setReviews, failed: reviewsFailed } = useSchoolReviews(isAdmin);
+  const { reviews, setReviews, failed: reviewsFailed, refreshReviews } = useSchoolReviews(isAdmin);
   const [reviewCode, setReviewCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get('school-review'));
   const [reviewContext, setReviewContext] = useState<{ store_id: string; class_title: string } | null>();
   const reviewOpened = useRef(false);
@@ -170,7 +170,7 @@ function AppContent() {
     }
     const [classesRes, storesRes] = await Promise.all([
       supabase.from('classes').select(`*, store:stores!inner(${STORE_DISPLAY_FIELDS})`).not('published_at', 'is', null).not('store.published_at', 'is', null).order('created_at', { ascending: false }),
-      supabase.from('stores').select(STORE_DISPLAY_FIELDS).not('published_at', 'is', null).order('name', { ascending: true }),
+      supabase.from('stores').select(`${STORE_DISPLAY_FIELDS},parent_store_id`).not('published_at', 'is', null).order('name', { ascending: true }),
     ]);
     if (classesRes.error || !Array.isArray(classesRes.data) || storesRes.error || !Array.isArray(storesRes.data)) {
       if (!silent) setLoadError(true);
@@ -224,6 +224,11 @@ function AppContent() {
 
   const schoolGroups = useMemo(() => groupSchools(schools), [schools]);
   const selectedSchool = filterSchool === null ? undefined : schoolGroups.get(filterSchool);
+  const schoolReviewIds = (ids: Set<string>) => new Set([
+    ...ids,
+    ...schools.filter((school) => school.parent_store_id && ids.has(school.parent_store_id)).map((school) => school.id),
+  ]);
+  const selectedSchoolReviews = selectedSchool ? schoolReviewIds(selectedSchool.storeIds) : null;
   const reviewSchoolKey = reviewContext && [...schoolGroups].find(([, school]) =>
     school.storeIds.has(reviewContext.store_id))?.[0];
   const embeddedReview = Boolean(reviewCode && reviewSchoolKey && filterSchool === reviewSchoolKey && view === 'browse');
@@ -903,10 +908,10 @@ function AppContent() {
               </>
             )}
             {embeddedReview && reviewCode && (
-              <SchoolReviewForm code={reviewCode} classTitle={reviewContext?.class_title} onBack={closeReview} />
+              <SchoolReviewForm code={reviewCode} classTitle={reviewContext?.class_title} onBack={closeReview} onSaved={refreshReviews} />
             )}
             {layout === 'list' && selectedSchool && (
-              <SchoolReviews reviews={reviews.filter((review) => selectedSchool.storeIds.has(review.store_id) && (isAdmin || !review.hidden))}
+              <SchoolReviews reviews={reviews.filter((review) => selectedSchoolReviews?.has(review.store_id) && (isAdmin || !review.hidden))}
                 failed={reviewsFailed} admin={isAdmin} onModerate={moderateReview} />
             )}
           </section>
