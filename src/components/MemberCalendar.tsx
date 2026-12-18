@@ -193,8 +193,13 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
               {entries.length > 0 && (
                 <span aria-hidden="true" className="flex max-w-full items-center gap-0.5 sm:flex-col sm:items-stretch">
                   {entries.slice(0, 2).map(entry => (
-                    <span key={entry.id} className={`h-2 w-2 truncate rounded-full sm:h-auto sm:w-auto sm:rounded sm:px-1 sm:py-0.5 ${statusStyles[entry.completed ? 'completed' : entry.status]}`}>
-                      <span className="hidden sm:inline">{entry.title}</span>
+                    <span key={entry.id} className={`relative h-2 w-2 overflow-hidden rounded-full sm:h-auto sm:w-auto sm:rounded sm:px-1 sm:py-0.5 ${entry.completed ? 'bg-green-600 sm:bg-indigo-100 sm:pb-4 sm:text-indigo-900' : statusStyles[entry.status]}`}>
+                      <span className="hidden truncate sm:block">{entry.title}</span>
+                      {entry.completed && (
+                        <span className="pointer-events-none absolute -left-[10%] bottom-0 hidden w-[120%] -rotate-[10deg] border-y border-green-800 bg-green-700 text-center text-[8px] font-bold leading-3 tracking-wide text-white sm:block">
+                          {lang === 'el' ? 'ΕΠΙΤΥΧΙΑ' : 'SUCCESS'}
+                        </span>
+                      )}
                     </span>
                   ))}
                   {entries.length > 2 && <span className="hidden text-[10px] sm:inline">+{entries.length - 2}</span>}
