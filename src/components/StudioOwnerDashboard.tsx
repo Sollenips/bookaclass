@@ -21,6 +21,12 @@ type Props = {
   onOpenBookings?: () => void;
 };
 
+type BranchLesson = Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedule' | 'published_at'> & {
+  last_attended_start: string | null;
+  completed: boolean;
+  reviewed: boolean;
+};
+
 export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
@@ -29,7 +35,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
-  const [branchLessons, setBranchLessons] = useState<Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedule'>[] | null>(null);
+  const [branchLessons, setBranchLessons] = useState<BranchLesson[] | null>(null);
   const [branches, setBranches] = useState<Pick<Store, 'id' | 'name' | 'area' | 'address' | 'published_at'>[] | null>(null);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [ownerReviews, setOwnerReviews] = useState<SchoolReview[] | null>(null);
@@ -53,7 +59,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
       supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
-      supabase.rpc('owner_list_branch_lessons', { target_store: ownedStoreId }),
+      supabase.rpc('owner_list_branch_lesson_activity', { target_store: ownedStoreId }),
     ]);
     if (storeRes.error) setError(t('owner.loadError'));
     setStore(storeRes.data as Store | null);
@@ -192,10 +198,30 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                           <ul className="mt-3 space-y-2 border-t border-stone-100 pt-2">
                             {lessons.map((lesson) => (
                               <li key={lesson.id} className="text-sm">
-                                <p className="font-medium">{lesson.title}</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="font-medium">{lesson.title}</p>
+                                  <span className={`rounded px-2 py-0.5 text-xs ${lesson.published_at ? 'bg-teal-100 text-teal-900' : 'bg-stone-100 text-stone-700'}`}>
+                                    {lesson.published_at ? (el ? 'Δημοσιευμένο μάθημα' : 'Published class') : (el ? 'Αδημοσίευτο μάθημα' : 'Unpublished class')}
+                                  </span>
+                                </div>
                                 {formatWeeklyScheduleLines(lesson.weekly_schedule ?? '', t).map((line, index) => (
                                   <p key={index} className="text-stone-600">{line}</p>
                                 ))}
+                                {lesson.last_attended_start ? (
+                                  <div className="mt-2">
+                                    <p className="text-xs text-stone-600">
+                                      {el ? 'Τελευταία καταγεγραμμένη παρουσία' : 'Last recorded attendance'} ·{' '}
+                                      {new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB', {
+                                        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Athens',
+                                      }).format(new Date(lesson.last_attended_start))}
+                                    </p>
+                                    <div className="mt-1 flex flex-wrap gap-1">
+                                      <span className="rounded bg-teal-100 px-2 py-0.5 text-xs text-teal-900">{el ? 'Παρευρέθηκε' : 'Attended'}</span>
+                                      {lesson.completed && <span className="rounded bg-teal-100 px-2 py-0.5 text-xs text-teal-900">{el ? 'Ολοκληρώθηκε' : 'Completed'}</span>}
+                                      {lesson.reviewed && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{el ? 'Υποβλήθηκε αξιολόγηση' : 'Review submitted'}</span>}
+                                    </div>
+                                  </div>
+                                ) : <p className="mt-1 text-xs text-stone-600">{el ? 'Καμία καταγεγραμμένη παρουσία ακόμα' : 'No attendance recorded yet'}</p>}
                               </li>
                             ))}
                           </ul>
