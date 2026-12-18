@@ -339,6 +339,8 @@ const dict: Dict = {
 
   // Admin bookings table
   'booking.status.pending': { en: 'Pending', el: 'Εκκρεμής' },
+  'booking.status.completed': { en: 'Completed', el: 'Ολοκληρωμένα' },
+  'student.myLessonReview': { en: 'My review', el: 'Η αξιολόγησή μου' },
   'booking.status.confirmed': { en: 'Confirmed', el: 'Επιβεβαιωμένη' },
   'booking.status.cancelled': { en: 'Cancelled', el: 'Ακυρωμένη' },
   'booking.status.approved': { en: 'Approved', el: 'Εγκεκριμένο' },

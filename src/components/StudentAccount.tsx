@@ -26,6 +26,14 @@ const BOOKING_FILTERS = [
 
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]['key'];
 
+type CompletedLesson = {
+  booking_id: string;
+  lesson_date: string;
+  lesson_time: string;
+  rating: number | null;
+  comment: string | null;
+};
+
 type MemberRequest = {
   id: string;
   class_id: string;
@@ -219,6 +227,7 @@ function canCancelTrial(request: MemberRequest) {
 
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
+  const [completedLessons, setCompletedLessons] = useState<CompletedLesson[]>([]);
   const [attendance, setAttendance] = useState(new Map<string, string>());
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
   const [bookingFilter, setBookingFilter] = useState<RequestStatus>('confirmed');
@@ -264,6 +273,23 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
       schoolKey: lesson && schoolKeysByStore.get(lesson.store_id),
     };
   });
+  const completedBookingIds = new Set(completedLessons.map(({ booking_id }) => booking_id));
+  const requestsById = new Map(requestsWithSchool?.map((request) => [request.id, request]));
+  const calendarRequests = requestsWithSchool ? [
+    ...requestsWithSchool.filter((request) => request.kind !== 'trial' || !completedBookingIds.has(request.id)),
+    ...completedLessons.flatMap((lesson) => {
+      const request = requestsById.get(lesson.booking_id);
+      if (!request) return [];
+      return [{
+        ...request,
+        id: `${request.id}-${lesson.lesson_date}-${lesson.lesson_time}`,
+        preferred_date: lesson.lesson_date,
+        preferred_time: lesson.lesson_time,
+        completed: true,
+        review: lesson.rating === null ? undefined : { rating: lesson.rating, comment: lesson.comment },
+      }];
+    }),
+  ] : null;
   const bookedClassIds = new Set((requests ?? [])
     .filter(({ status }) => status !== 'cancelled' && status !== 'rejected')
     .map(({ class_id }) => class_id));
@@ -301,9 +327,27 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void supabase.rpc('my_completed_lessons').then(({ data, error }) => {
+        if (active && !error) setCompletedLessons(data ?? []);
+      });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
   const [today] = athensBookingTime.format(new Date()).split(' ');
-  const noteBookings = requests?.filter(({ status, preferred_date }) =>
-    (status === 'confirmed' || status === 'approved')
+  const noteBookings = requests?.filter(({ id, kind, status, preferred_date }) =>
+    (kind !== 'trial' || !completedBookingIds.has(id))
+    && (status === 'confirmed' || status === 'approved')
     && (!preferred_date || preferred_date >= today),
   ) ?? [];
   const noteDateFormat = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', {
@@ -392,7 +436,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : <MemberCalendar requests={requestsWithSchool ?? null} renderBookingAction={renderCancelTrial} />
+                  : <MemberCalendar requests={calendarRequests} renderBookingAction={renderCancelTrial} />
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
@@ -422,7 +466,8 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                             {attendance.has(request.id) && <p className="mt-2 text-xs font-semibold text-teal-800">
                               {lang === 'el' ? 'Παρουσία καταγεγραμμένη' : 'Attendance recorded'}
                             </p>}
-                            {(request.status === 'confirmed' || request.status === 'approved') && (
+                            {(request.kind !== 'trial' || !completedBookingIds.has(request.id)) &&
+                              (request.status === 'confirmed' || request.status === 'approved') && (
                               <div className="mt-2">
                                 <BookingQr key={request.id} bookingId={request.id} el={lang === 'el'} />
                               </div>

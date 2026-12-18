@@ -9,20 +9,23 @@ type CalendarRequest = {
   title: string;
   school: string | null;
   schoolAddress?: string;
+  completed?: boolean;
+  review?: { rating: number; comment: string | null };
   status: RequestStatus;
   preferred_date: string | null;
   preferred_time: string | null;
 };
 
-const calendarStatuses = ['confirmed', 'pending', 'cancelled'] as const;
+const calendarStatuses = ['confirmed', 'pending', 'cancelled', 'completed'] as const;
 type CalendarStatus = (typeof calendarStatuses)[number];
 
-const statusStyles: Record<RequestStatus, string> = {
+const statusStyles: Record<RequestStatus | 'completed', string> = {
   confirmed: 'bg-teal-100 text-teal-900',
   approved: 'bg-teal-100 text-teal-900',
   pending: 'bg-amber-100 text-amber-900',
   cancelled: 'bg-rose-100 text-rose-900',
   rejected: 'bg-stone-200 text-stone-700',
+  completed: 'bg-indigo-100 text-indigo-900',
 };
 
 const festiveDays = {
@@ -119,10 +122,11 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
   }
   const selectedRequests = [...(byDay.get(selected) ?? [])].sort((a, b) =>
     (a.preferred_time ?? '').localeCompare(b.preferred_time ?? ''));
-  const displayedRequests = selectedStatus === null ? selectedRequests : (requests ?? []).filter(({ status }) =>
-    status === selectedStatus
-    || (selectedStatus === 'confirmed' && status === 'approved')
-    || (selectedStatus === 'cancelled' && status === 'rejected'),
+  const displayedRequests = selectedStatus === null ? selectedRequests : (requests ?? []).filter(({ status, completed }) =>
+    completed ? selectedStatus === 'completed'
+      : status === selectedStatus
+        || (selectedStatus === 'confirmed' && status === 'approved')
+        || (selectedStatus === 'cancelled' && status === 'rejected'),
   );
   const formatDay = (date: Date) => date.toLocaleDateString(locale, {
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
@@ -189,7 +193,7 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
               {entries.length > 0 && (
                 <span aria-hidden="true" className="flex max-w-full items-center gap-0.5 sm:flex-col sm:items-stretch">
                   {entries.slice(0, 2).map(entry => (
-                    <span key={entry.id} className={`h-2 w-2 truncate rounded-full sm:h-auto sm:w-auto sm:rounded sm:px-1 sm:py-0.5 ${statusStyles[entry.status]}`}>
+                    <span key={entry.id} className={`h-2 w-2 truncate rounded-full sm:h-auto sm:w-auto sm:rounded sm:px-1 sm:py-0.5 ${statusStyles[entry.completed ? 'completed' : entry.status]}`}>
                       <span className="hidden sm:inline">{entry.title}</span>
                     </span>
                   ))}
@@ -227,13 +231,19 @@ export function MemberCalendar<T extends CalendarRequest>({ requests, renderBook
                     entry.school,
                     entry.schoolAddress,
                   ].filter(Boolean).join(' · ')}</p>
-                  {(entry.status === 'confirmed' || entry.status === 'approved') && (
+                  {!entry.completed && (entry.status === 'confirmed' || entry.status === 'approved') && (
                     <div className="mt-2"><BookingQr key={entry.id} bookingId={entry.id} el={lang === 'el'} /></div>
+                  )}
+                  {entry.review && (
+                    <div className="mt-2 rounded-lg bg-stone-50 p-2">
+                      <p className="font-medium">{t('student.myLessonReview')} · <span className="text-amber-800">★ {entry.review.rating} / 5</span></p>
+                      {entry.review.comment && <p className="mt-1 whitespace-pre-wrap break-words text-stone-700">{entry.review.comment}</p>}
+                    </div>
                   )}
                 </div>
                 <div className="flex flex-col items-stretch text-center">
-                  <span className={`rounded px-2 py-1 text-xs ${statusStyles[entry.status]}`}>{t(`booking.status.${entry.status}`)}</span>
-                  {renderBookingAction(entry)}
+                  <span className={`rounded px-2 py-1 text-xs ${statusStyles[entry.completed ? 'completed' : entry.status]}`}>{t(entry.completed ? 'booking.status.completed' : `booking.status.${entry.status}`)}</span>
+                  {!entry.completed && renderBookingAction(entry)}
                 </div>
               </li>
             ))}
