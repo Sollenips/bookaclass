@@ -46,19 +46,18 @@ Deno.serve(async (req) => {
       url.searchParams.set("check-in", row.id);
       const qr = await QRCode.toBuffer(url.href, { width: 256, margin: 4 });
       const heading = "Η εγγραφή σου επιβεβαιώθηκε";
-      const instructions = "Δείξε το QR παρουσίας όταν φτάσεις στη σχολή.";
+      const instructions = "Άνοιξε τη συνημμένη εικόνα και δείξε το QR όταν φτάσεις στη σχολή.";
       const lesson = `${row.title} · ${row.school}`;
       const plain = [heading, lesson, instructions].join("\r\n");
       const html = `<!doctype html><html lang="el"><meta charset="utf-8">
-        <h2>${heading}</h2><p>${escapeHtml(lesson)}</p><p>${instructions}</p>
-        <img src="cid:bookaclass-check-in" width="256" height="256" alt="Check-in QR"></html>`;
+        <h2>${heading}</h2><p>${escapeHtml(lesson)}</p><p>${instructions}</p></html>`;
       await smtp.send({
         from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
         to: row.email,
         subject: "Book@Class - Enrollment confirmed",
         mimeContent: [emailPart("text/plain", plain), emailPart("text/html", html)],
         attachments: [{
-          filename: "bookaclass-check-in.png", contentType: "image/png", contentID: "bookaclass-check-in",
+          filename: "bookaclass-check-in.png", contentType: "image/png",
           encoding: "base64", content: toBase64(qr).match(/.{1,76}/g)!.join("\r\n"),
         }],
       });
