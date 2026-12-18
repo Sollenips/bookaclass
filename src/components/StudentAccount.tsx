@@ -497,7 +497,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   </>
                 ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
               )}
-              <aside aria-label={t('student.bookings')}>
+              <aside className="hidden lg:block" aria-label={t('student.bookings')}>
                 <ul className="member-booking-notes">
                   {noteBookings.length === 0 && <li className="member-booking-note" aria-hidden="true" />}
                   {noteBookings.map((booking) => {
