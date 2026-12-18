@@ -29,6 +29,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
+  const [branchLessons, setBranchLessons] = useState<Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedule'>[] | null>(null);
   const [branches, setBranches] = useState<Pick<Store, 'id' | 'name' | 'area' | 'address' | 'published_at'>[] | null>(null);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [ownerReviews, setOwnerReviews] = useState<SchoolReview[] | null>(null);
@@ -46,16 +47,18 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     if (!ownedStoreId) return;
     setLoading(true);
     setError(null);
-    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes, branchesRes] = await Promise.all([
+    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes, branchesRes, branchLessonsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
       supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
       supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
       supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
+      supabase.rpc('owner_list_branch_lessons', { target_store: ownedStoreId }),
     ]);
     if (storeRes.error) setError(t('owner.loadError'));
     setStore(storeRes.data as Store | null);
+    setBranchLessons(branchLessonsRes.error ? null : branchLessonsRes.data ?? []);
     setBranches(branchesRes.error ? null : branchesRes.data ?? []);
     setClasses(classesRes.error ? null : classesRes.data);
     setTeachersUnavailable(Boolean(teachersRes.error));
@@ -171,7 +174,9 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                     : 'Could not load school branches.'}</p>
                 ) : (
                   <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {branches.map((branch) => (
+                    {branches.map((branch) => {
+                      const lessons = branchLessons?.filter((lesson) => lesson.store_id === branch.id);
+                      return (
                       <li key={branch.id} className="rounded-xl border border-stone-200 p-3">
                         <p className="font-semibold">{branch.name}</p>
                         <p className="mt-1 break-words text-sm text-stone-600">
@@ -180,8 +185,23 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                         <p className="mt-1 text-xs text-stone-600">{branch.published_at
                           ? (el ? 'Δημοσιευμένο' : 'Published')
                           : (el ? 'Αδημοσίευτο' : 'Unpublished')}</p>
+                        {lessons?.length ? (
+                          <ul className="mt-3 space-y-2 border-t border-stone-100 pt-2">
+                            {lessons.map((lesson) => (
+                              <li key={lesson.id} className="text-sm">
+                                <p className="font-medium">{lesson.title}</p>
+                                {formatWeeklyScheduleLines(lesson.weekly_schedule ?? '', t).map((line, index) => (
+                                  <p key={index} className="text-stone-600">{line}</p>
+                                ))}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : <p className="mt-2 text-sm text-stone-600">{lessons
+                          ? (el ? 'Δεν έχουν καταχωριστεί μαθήματα.' : 'No classes listed.')
+                          : (el ? 'Δεν φορτώθηκαν τα μαθήματα.' : 'Could not load classes.')}</p>}
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 )}
               </section>

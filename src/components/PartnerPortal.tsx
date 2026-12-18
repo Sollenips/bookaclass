@@ -33,7 +33,7 @@ const statuses: Record<string, string> = {
   rejected: 'Απορρίφθηκε', cancelled: 'Ακυρώθηκε',
 };
 
-function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
+function BookingList({ storeId, el }: { storeId: string; el: boolean }) {
   const [attendance, setAttendance] = useState(new Map<string, string>());
   const [rows, setRows] = useState<BookingRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -112,6 +112,38 @@ function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
       </li>
     );
   })}</ul>;
+}
+
+function Bookings({ storeId, el }: { storeId: string; el: boolean }) {
+  const { tArea } = useI18n();
+  const [branches, setBranches] = useState<{ id: string; area: string; address: string }[]>([]);
+  const [selectedStore, setSelectedStore] = useState(storeId);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc('owner_list_school_branches', { target_store: storeId }).then(({ data, error }) => {
+      if (active && !error) setBranches(data ?? []);
+    });
+    return () => { active = false; };
+  }, [storeId]);
+
+  return (
+    <>
+      {branches.length > 0 && (
+        <label className="mb-4 grid max-w-sm gap-1 text-sm font-medium">
+          {el ? 'Τοποθεσία σχολής' : 'School location'}
+          <select value={selectedStore} onChange={(event) => setSelectedStore(event.target.value)}
+            className="rounded-lg border border-stone-200 bg-white p-2">
+            <option value={storeId}>{el ? 'Κεντρική σχολή' : 'Main school'}</option>
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>{[tArea(branch.area), branch.address].filter(Boolean).join(' · ')}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <BookingList key={selectedStore} storeId={selectedStore} el={el} />
+    </>
+  );
 }
 
 const homeUrl = 'https://bookaclass.gr/';
