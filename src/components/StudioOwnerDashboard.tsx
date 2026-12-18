@@ -29,6 +29,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
+  const [branches, setBranches] = useState<Pick<Store, 'id' | 'name' | 'area' | 'address' | 'published_at'>[] | null>(null);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [ownerReviews, setOwnerReviews] = useState<SchoolReview[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,15 +46,17 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     if (!ownedStoreId) return;
     setLoading(true);
     setError(null);
-    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes] = await Promise.all([
+    const [storeRes, classesRes, teachersRes, bookingsRes, reviewsRes, branchesRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
       supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
       supabase.from('school_reviews').select('id,store_id,class_id,author_name,rating,comment,hidden,created_at,class:classes!school_reviews_class_id_fkey(title)').eq('store_id', ownedStoreId).eq('hidden', false).order('created_at', { ascending: false }),
+      supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
     ]);
     if (storeRes.error) setError(t('owner.loadError'));
     setStore(storeRes.data as Store | null);
+    setBranches(branchesRes.error ? null : branchesRes.data ?? []);
     setClasses(classesRes.error ? null : classesRes.data);
     setTeachersUnavailable(Boolean(teachersRes.error));
     setTeachers((teachersRes.data ?? []) as Teacher[]);
@@ -158,6 +161,31 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
             </section>
+
+            {(branches === null || branches.length > 0) && (
+              <section className="rounded-2xl border border-teal-100 bg-white p-4 sm:p-5" aria-labelledby="owner-branches-title">
+                <h2 id="owner-branches-title" className="text-lg font-bold">{el ? 'Παραρτήματα' : 'Branches'}</h2>
+                {branches === null ? (
+                  <p role="status" className="mt-2 text-sm text-stone-600">{el
+                    ? 'Δεν φορτώθηκαν τα παραρτήματα της σχολής.'
+                    : 'Could not load school branches.'}</p>
+                ) : (
+                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {branches.map((branch) => (
+                      <li key={branch.id} className="rounded-xl border border-stone-200 p-3">
+                        <p className="font-semibold">{branch.name}</p>
+                        <p className="mt-1 break-words text-sm text-stone-600">
+                          {[tArea(branch.area), branch.address].filter(Boolean).join(' · ')}
+                        </p>
+                        <p className="mt-1 text-xs text-stone-600">{branch.published_at
+                          ? (el ? 'Δημοσιευμένο' : 'Published')
+                          : (el ? 'Αδημοσίευτο' : 'Unpublished')}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
 
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {([
