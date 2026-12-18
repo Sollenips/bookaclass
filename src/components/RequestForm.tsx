@@ -159,11 +159,8 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
         });
         if (typeof data?.code === 'string') {
           const receipt = { code: data.code, emailSent: data.emailSent === true };
-          setTrialReceipt(receipt);
-          void supabase.rpc('my_booking_requests').eq('booking_code', receipt.code).maybeSingle().returns<{ id: string }>()
-            .then(({ data: booking }) => {
-              if (typeof booking?.id === 'string') setTrialReceipt({ ...receipt, bookingId: booking.id });
-            });
+          const bookingId = typeof data.bookingId === 'string' ? data.bookingId : undefined;
+          setTrialReceipt({ ...receipt, bookingId });
         } else {
           const failure = await invokeError?.context?.json?.().catch(() => null);
           setError(t(failure?.error === 'duplicate' ? 'req.errDuplicate'

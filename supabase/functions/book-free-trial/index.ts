@@ -52,19 +52,19 @@ Deno.serve(async (req) => {
       ? "slot_unavailable" : message.includes("trial_rate_limit") ? "trial_rate_limit" : "booking_failed" }, 400);
   }
   const booking = data as { code: string; class_title: string; school_name: string };
+  const { data: bookedRow } = await admin.from("bookings")
+    .select("id").eq("booking_code", booking.code).eq("member_id", user.id).maybeSingle();
+  const bookingId = bookedRow?.id ?? null;
   let emailSent = false;
   const host = Deno.env.get("SMTP_HOST");
   const username = Deno.env.get("SMTP_USER");
   const password = Deno.env.get("SMTP_PASS");
-  if (host && username && password) {
+  if (bookingId && host && username && password) {
     const port = Number(Deno.env.get("SMTP_PORT") ?? "465");
     const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username, password } } });
     try {
-      const { data: bookedRow, error: lookupError } = await admin.from("bookings")
-        .select("id").eq("booking_code", booking.code).eq("member_id", user.id).single();
-      if (lookupError || !bookedRow?.id) throw new Error("Could not locate booking QR");
       const checkInUrl = new URL("https://schools.bookaclass.gr/");
-      checkInUrl.searchParams.set("check-in", bookedRow.id);
+      checkInUrl.searchParams.set("check-in", bookingId);
       const qr = await QRCode.toBuffer(checkInUrl.href, { width: 256, margin: 4 });
       const el = body.lang === "el";
       const date = new Intl.DateTimeFormat(el ? "el-GR" : "en-GB", { dateStyle: "long", timeZone: "Europe/Athens" })
@@ -100,5 +100,5 @@ Deno.serve(async (req) => {
       await client.close().catch(() => undefined);
     }
   }
-  return json({ code: booking.code, emailSent });
+  return json({ code: booking.code, bookingId, emailSent });
 });
