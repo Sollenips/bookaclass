@@ -12,7 +12,7 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule }: { school: Store; cover?: string; schedule?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
+export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary }: { school: Store; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -60,6 +60,7 @@ export function ScheduledClassCard({ school, cover, lesson, classDescription, mo
           </button>
           <DescriptionInfo description={getClassSpecificDescription(classDescription, school.description)} name={lesson.title} subject="class" />
         </h3>
+        {reviewSummary}
         <p className="mt-2 flex items-center gap-1 text-xs text-stone-500">
           <MapPin aria-hidden="true" className="h-3.5 w-3.5" />{tArea(school.area)}
         </p>

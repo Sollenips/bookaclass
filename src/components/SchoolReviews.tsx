@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18n';
@@ -29,6 +29,7 @@ export function normalizeSchoolReviews(data: unknown): SchoolReview[] {
 export function useSchoolReviews(admin: boolean) {
   const [reviews, setReviews] = useState<SchoolReview[]>([]);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let current = true;
@@ -36,16 +37,51 @@ export function useSchoolReviews(admin: boolean) {
       .order('created_at', { ascending: false }).then(({ data, error }) => {
         if (!current) return;
         setFailed(Boolean(error));
+        setLoaded(true);
         setReviews(normalizeSchoolReviews(data));
       });
     return () => { current = false; };
   }, [admin, refresh]);
-  return { reviews, setReviews, failed, refreshReviews: () => setRefresh((value) => value + 1) };
+  return { reviews, setReviews, failed, loaded, refreshReviews: () => setRefresh((value) => value + 1) };
 }
 
-export function SchoolReviewRating({ ratings }: { ratings: number[] }) {
+export function ClassReviewSummary({ title, reviews }: { title: string; reviews: SchoolReview[] }) {
   const { t, lang } = useI18n();
-  if (!ratings.length) return null;
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  if (!reviews.length) return <p className="my-1 text-xs text-stone-500">{t('reviews.cardEmpty')}</p>;
+
+  const average = reviews.reduce((total, review) => total + review.rating, 0) / reviews.length;
+  return (
+    <div className="my-1 flex flex-wrap items-center gap-1.5 text-xs">
+      <Star className="h-4 w-4 fill-amber-400 text-amber-700" aria-hidden="true" />
+      <strong>{average.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+      <span aria-hidden="true">·</span>
+      <button type="button" aria-haspopup="dialog"
+        className="font-semibold text-teal-800 underline underline-offset-2"
+        onClick={(event) => {
+          event.stopPropagation();
+          dialog.current?.showModal();
+        }}>
+        {reviews.length} {t(reviews.length === 1 ? 'reviews.cardOne' : 'reviews.cardMany')}
+      </button>
+      <dialog ref={dialog} aria-label={`${t('reviews.title')} · ${title}`}
+        className="w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-4 text-left shadow-xl backdrop:bg-stone-950/50"
+        onClick={(event) => event.stopPropagation()}>
+        <form method="dialog" className="flex justify-end">
+          <button type="submit" className="rounded-lg border border-stone-200 px-3 py-1 text-sm text-teal-800">
+            {t('listing.close')}
+          </button>
+        </form>
+        <SchoolReviews reviews={reviews} failed={false} admin={false} heading={title} />
+      </dialog>
+    </div>
+  );
+}
+
+export function SchoolReviewRating({ ratings, showEmpty = false }: { ratings: number[]; showEmpty?: boolean }) {
+  const { t, lang } = useI18n();
+  if (!ratings.length) return showEmpty ? <span className="text-xs text-stone-500">{t('reviews.cardEmpty')}</span> : null;
   const average = ratings.reduce((sum, item) => sum + item, 0) / ratings.length;
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-stone-700">

@@ -1,7 +1,7 @@
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
-import { SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
+import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
@@ -85,7 +85,7 @@ function AppContent() {
   const memberId = isMember && typeof user?.user_metadata.full_name === 'string'
     && user.user_metadata.full_name.trim() ? user.id : undefined;
   const memberFavorites = useMemberFavorites(isMember ? user?.id : undefined);
-  const { reviews, setReviews, failed: reviewsFailed, refreshReviews } = useSchoolReviews(isAdmin);
+  const { reviews, setReviews, failed: reviewsFailed, loaded: reviewsLoaded, refreshReviews } = useSchoolReviews(isAdmin);
   const [reviewCode, setReviewCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get('school-review'));
   const [reviewContext, setReviewContext] = useState<{ store_id: string; class_title: string } | null>();
   const reviewOpened = useRef(false);
@@ -474,7 +474,11 @@ function AppContent() {
     setScrollToResults('class-search');
   };
 
-  const renderClassCard = (cls: ClassItem, schedule?: ReactNode) => {
+  const renderClassCard = (cls: ClassItem, options: ClassItem[], schedule?: ReactNode) => {
+    const ids = new Set(options.map(({ id }) => id));
+    const reviewSummary = reviewsLoaded && !reviewsFailed ? (
+      <ClassReviewSummary title={cls.title} reviews={reviews.filter(({ class_id, hidden }) => !hidden && class_id !== null && ids.has(class_id))} />
+    ) : null;
     const scheduled = scheduledCards.get(cls.id);
     if (scheduled) {
       const { school, lesson } = scheduled;
@@ -485,6 +489,7 @@ function AppContent() {
         school={school}
         cover={classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
+        reviewSummary={reviewSummary}
         classDescription={cls.description}
         onSelect={() => handleSelectClass(cls)}
         monthlyPackages={cls.monthly_packages}
@@ -504,7 +509,7 @@ function AppContent() {
         key={cls.id}
         schedule={schedule}
         cls={cls}
-        ratings={reviews.filter((review) => review.class_id === cls.id && !review.hidden).map((review) => review.rating)}
+        reviewSummary={reviewSummary}
         cover={classSchoolCovers.get(cls.store_id)}
         onSelect={handleSelectClass}
         onTrial={(c) => handleStartRequest(c, 'trial')}
@@ -582,7 +587,7 @@ function AppContent() {
     );
     return (
       <div key={first.id} className="relative flex flex-col gap-2">
-        {renderClassCard(lesson, schedule)}
+        {renderClassCard(lesson, options, schedule)}
         {renderFavorite('classes', lesson.id, lesson.title, 'absolute right-2 top-2 z-10')}
         {renderCompareButton(lesson.id)}
       </div>
@@ -730,7 +735,7 @@ function AppContent() {
                     )}
                     <span className="block p-5">
                       <span className="block text-lg font-bold text-stone-900">{school.name}</span>
-                      <SchoolReviewRating ratings={reviews.filter((review) => !review.hidden && storeIds.has(review.store_id)).map((review) => review.rating)} />
+                      <SchoolReviewRating showEmpty={reviewsLoaded && !reviewsFailed} ratings={reviews.filter((review) => !review.hidden && schoolReviewIds(storeIds).has(review.store_id)).map((review) => review.rating)} />
                       <span className="mt-2 flex items-start gap-1.5 text-sm text-stone-500">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>
