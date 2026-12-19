@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAdminNotifications } from '@/components/useAdminNotifications';
-import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
+import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 
 export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews';
@@ -81,24 +81,19 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
             </details>
           </nav>
           <div className="mx-5 border-t border-teal-200/30 py-4">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></div>
-            <div className="mb-4 text-center">
-              <button type="button" onClick={onBack} title={tr('Επιστροφή στο site', 'Return to site')}
-                className="text-sm font-bold tracking-wide text-teal-100 hover:text-white">Book@Class</button>
-            </div>
             <AdminWorldClocks greek={greek} />
           </div>
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="flex flex-wrap items-center justify-end gap-3 border-b border-[#d9d8d0] bg-[#faf8f2] px-4 py-3 sm:px-6">
-          <button type="button" className="rounded-lg p-2 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /></button>
-          <span className="mr-auto flex items-center gap-2 text-sm font-medium"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></span>
-          <button type="button" onClick={() => navigate('settings')} aria-label={tr('Ρυθμίσεις', 'Settings')}
-            title={tr('Ρυθμίσεις', 'Settings')} aria-current={tab === 'settings' ? 'page' : undefined}
-            className="rounded-lg p-2 hover:bg-emerald-100 aria-[current=page]:bg-emerald-100">
-            <Settings className="h-5 w-5" />
-          </button>
+        <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-[#d9d8d0] bg-[#faf8f2] px-4 py-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 text-xs font-medium sm:text-sm">
+            <button type="button" className="rounded-lg p-2 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /></button>
+            <CalendarDays className="hidden h-5 w-5 shrink-0 sm:block" /><span><AdminDate greek={greek} /></span>
+          </div>
+          <button type="button" onClick={onBack} title={tr('Αρχική σελίδα', 'Home page')}
+            className="justify-self-center whitespace-nowrap text-lg font-bold tracking-tight text-teal-800 hover:text-teal-600">Book@Class</button>
+          <div className="flex items-center justify-end gap-1">
           <details ref={bell} className="relative" onKeyDown={e => { if (e.key === 'Escape' && bell.current) { bell.current.open = false; bell.current.querySelector('summary')?.focus(); } }}>
             <summary aria-label={tr('Ειδοποιήσεις', 'Notifications')} className="relative flex cursor-pointer list-none items-center gap-1 rounded-lg p-2 hover:bg-emerald-100 [&::-webkit-details-marker]:hidden">
               <Bell className="h-5 w-5" />
@@ -117,10 +112,12 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-2 font-semibold"><UserCircle className="h-6 w-6" />{tr('Διαχειριστής', 'Admin')}<ChevronDown className="h-4 w-4" /></summary>
             <div className="absolute right-0 z-30 mt-1 min-w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
               <p className="break-all px-2 py-1 text-xs text-stone-500">{email}</p>
+              <button onClick={() => navigate('settings')} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-teal-50">{tr('Ρυθμίσεις λογαριασμού', 'Account settings')}</button>
               <button onClick={onBack} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-teal-50">{tr('Επιστροφή στο site', 'Return to site')}</button>
               <button onClick={onSignOut} disabled={signingOut} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-teal-50"><LogOut className="h-4 w-4" />{tr('Αποσύνδεση', 'Sign out')}</button>
             </div>
           </details>
+          </div>
         </header>
         <div className="space-y-5 p-4 sm:p-6">{children}</div>
       </div>
