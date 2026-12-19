@@ -347,7 +347,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         )}
 
         {tab === 'overview' || tab === 'reports' ? (
-          <AdminOverview greek={lang === 'el'} onNavigate={setTab} reports={tab === 'reports'} />
+          <AdminOverview greek={lang === 'el'} onNavigate={setTab} publishedSchoolCount={loading || storesError ? undefined : publishedSchoolGroups.length} reports={tab === 'reports'} />
         ) : tab === 'bookings' ? (
           <section className="space-y-4">
             <h1 className="text-2xl font-bold">{lang === 'el' ? 'Κρατήσεις' : 'Bookings'}</h1>

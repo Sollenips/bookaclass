@@ -11,7 +11,6 @@ type Overview = {
   confirmed: number;
   pending: number;
   cancelled: number;
-  schools: number;
   changes: Activity[];
 };
 type Destination = 'live' | 'trials' | 'enrollments' | 'activity' | 'studios';
@@ -41,8 +40,8 @@ function monthBounds() {
     athensMidnight(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1, 1).toISOString()];
 }
 
-export function AdminOverview({ greek, onNavigate, reports = false }: {
-  greek: boolean; onNavigate: (tab: Destination) => void; reports?: boolean;
+export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports = false }: {
+  greek: boolean; onNavigate: (tab: Destination) => void; publishedSchoolCount: number | undefined; reports?: boolean;
 }) {
   const tr = (el: string, en: string) => greek ? el : en;
   const [data, setData] = useState<Overview | null>(null);
@@ -56,19 +55,18 @@ export function AdminOverview({ greek, onNavigate, reports = false }: {
     const next = new Date(Date.UTC(p('year'), p('month') - 1, p('day') + 1));
     const dayEnd = athensMidnight(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
     try {
-      const [live, all, confirmed, pending, cancelled, today, schools, activity] = await Promise.all([
+      const [live, all, confirmed, pending, cancelled, today, activity] = await Promise.all([
         supabase.rpc('admin_live_activity'), count(),
         count().in('status', ['approved', 'confirmed']), count().eq('status', 'pending'),
         count().eq('status', 'cancelled'),
         supabase.from('bookings').select('id', { count: 'exact', head: true }).gte('created_at', dayStart.toISOString()).lt('created_at', dayEnd.toISOString()),
-        supabase.from('stores').select('id', { count: 'exact', head: true }).not('published_at', 'is', null),
         supabase.rpc('admin_list_school_owner_activity'),
       ]);
-      if ([live, all, confirmed, pending, cancelled, today, schools, activity].some(r => r.error) || !live.data || !Array.isArray(activity.data)) throw new Error('Overview unavailable');
+      if ([live, all, confirmed, pending, cancelled, today, activity].some(r => r.error) || !live.data || !Array.isArray(activity.data)) throw new Error('Overview unavailable');
       setData({
         sessions: (live.data as { sessions: Session[] }).sessions ?? [],
         today: today.count ?? 0, total: all.count ?? 0, confirmed: confirmed.count ?? 0,
-        pending: pending.count ?? 0, cancelled: cancelled.count ?? 0, schools: schools.count ?? 0,
+        pending: pending.count ?? 0, cancelled: cancelled.count ?? 0,
         changes: (activity.data as Activity[]).filter(a => Date.parse(a.created_at) >= Date.now() - 86400000),
       });
       setError(false);
@@ -106,7 +104,7 @@ export function AdminOverview({ greek, onNavigate, reports = false }: {
         { label: tr('Σήμερα', 'Today'), value: data?.today, sub: tr('νέα αιτήματα', 'new requests'), icon: CalendarDays, tab: 'live' as const },
         { label: tr('Κρατήσεις', 'Bookings'), value: data?.total, sub: tr('σύνολο μήνα', 'monthly total'), icon: CalendarDays, tab: 'trials' as const },
         { label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), value: changeCount, sub: tr('τελευταίες 24 ώρες', 'last 24 hours'), icon: ArrowLeftRight, tab: 'activity' as const },
-        { label: tr('Σχολές', 'Schools'), value: data?.schools, sub: tr('δημοσιευμένες', 'published'), icon: Monitor, tab: 'studios' as const },
+        { label: tr('Σχολές', 'Schools'), value: publishedSchoolCount, sub: tr('δημοσιευμένες', 'published'), icon: Monitor, tab: 'studios' as const },
       ].map(({ label, value, sub, icon: Icon, tab }) => <button key={label} type="button" onClick={() => onNavigate(tab)}
         className={card + ' text-left transition-colors hover:border-emerald-500 focus-visible:outline-2 focus-visible:outline-teal-700'}>
         <div className="flex items-center gap-2 font-bold text-[#124a43]"><Icon className="h-5 w-5" />{label}</div>
