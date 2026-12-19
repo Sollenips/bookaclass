@@ -163,7 +163,8 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
           setTrialReceipt({ ...receipt, bookingId });
         } else {
           const failure = await invokeError?.context?.json?.().catch(() => null);
-          setError(t(failure?.error === 'duplicate' ? 'req.errDuplicate'
+          setError(t(failure?.error === 'trial_rate_limit' ? 'req.errRateLimit'
+            : failure?.error === 'duplicate' ? 'req.errDuplicate'
             : failure?.error === 'slot_unavailable' ? 'req.errSlotGone' : 'req.errGeneric'));
         }
       } catch {
@@ -192,7 +193,8 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
     setSubmitting(false);
 
     if (err) {
-      if (err.code === '23505') setError(t('req.errDuplicate'));
+      if (err.message?.includes('booking_rate_limit')) setError(t('req.errRateLimit'));
+      else if (err.code === '23505') setError(t('req.errDuplicate'));
       else if (err.message?.includes('monthly_package_')) setError(t('package.changed'));
       else if (err.message?.includes('slot_')) setError(t('req.errSlotGone'));
       else setError(t('req.errGeneric'));

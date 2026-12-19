@@ -43,7 +43,8 @@ export function WaitlistForm({ cls, onBack, onHome }: Props) {
     // The same email can only join a class once. Showing the normal confirmation for a repeat
     // keeps other people's entries private (nobody can test whether an email is on a list).
     if (err && err.code !== '23505') {
-      setError(err.message?.includes('class_not_full') ? t('waitlist.errNotFull') : t('req.errGeneric'));
+      setError(err.message?.includes('booking_rate_limit') ? t('req.errRateLimit')
+        : err.message?.includes('class_not_full') ? t('waitlist.errNotFull') : t('req.errGeneric'));
       return;
     }
     setDone(true);

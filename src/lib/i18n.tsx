@@ -5,6 +5,7 @@ export type Lang = 'en' | 'el';
 type Dict = Record<string, { en: string; el: string }>;
 
 const dict: Dict = {
+  'req.errRateLimit': { en: 'Too many requests. Please try again later.', el: '\u03a0\u03bf\u03bb\u03bb\u03ac \u03b1\u03b9\u03c4\u03ae\u03bc\u03b1\u03c4\u03b1. \u0394\u03bf\u03ba\u03af\u03bc\u03b1\u03c3\u03b5 \u03be\u03b1\u03bd\u03ac \u03b1\u03c1\u03b3\u03cc\u03c4\u03b5\u03c1\u03b1.' },
   'detail.schoolAddress': { en: 'School address', el: '\u0394\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 \u03c3\u03c7\u03bf\u03bb\u03ae\u03c2' },
   'info.readMore': { en: 'Read more', el: '\u03a0\u03b5\u03c1\u03b9\u03c3\u03c3\u03cc\u03c4\u03b5\u03c1\u03b1' },
   'info.readLess': { en: 'Read less', el: '\u039b\u03b9\u03b3\u03cc\u03c4\u03b5\u03c1\u03b1' },
