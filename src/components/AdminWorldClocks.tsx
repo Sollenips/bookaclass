@@ -5,7 +5,6 @@ const cities = [
   { el: 'Λονδίνο', en: 'London', zone: 'Europe/London', landmark: 'london' },
   { el: 'Νέα Υόρκη', en: 'New York', zone: 'America/New_York', landmark: 'newyork' },
   { el: 'Ντουμπάι', en: 'Dubai', zone: 'Asia/Dubai', landmark: 'dubai' },
-  { el: 'Σενζέν', en: 'Shenzhen', zone: 'Asia/Shanghai', landmark: 'shenzhen' },
 ] as const;
 
 function useClock() {
@@ -34,8 +33,6 @@ function Landmark({ city }: { city: typeof cities[number]['landmark'] }) {
       return <g><path d="M32 71h73m-61-3h29l-4-5H48l-4 5Zm7-5 3-17-4-9 3-3 6 8 9 2 4-5 4 3-6 10 2 11M53 36l-3-10-4-6 3-3 6 7 3 10m-9-17 1-5 4-3 2 5-4 4m5 17 2-5 6 1 3 5-5 4-6-2m0-7-4-5m9 4 1-6m3 9 5-4m8 36V53h7v15m3 0V47h8v21m3 0V56h7v12" /></g>;
     case 'dubai':
       return <g><path d="M28 71h77M49 69V52h8V39h5V26h3V10h2v25h4v11h4v23m-18-9h16m-13-9h10m-8-9h6m-4-9h4M36 69V57h9v12m35 0V55h9v14m4 0V61h8v8" /></g>;
-    case 'shenzhen':
-      return <g><path d="M26 71h80M38 69V47h9v22m3 0V38h10v31m3 0V26l6-9 6 9v43m-12-39h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m3 11V39h10v30m3 0V48h9v21M41 51h4m-4 6h4m8-15h5m-5 7h5m23-5h5m-5 7h5" /></g>;
   }
 }
 
