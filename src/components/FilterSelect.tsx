@@ -124,14 +124,14 @@ export function FilterSelect({ label, value, options, onChange, icon, category =
         <div ref={menu} id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}
           style={{ ...position, position: 'fixed' }}
           onMouseDown={(event) => event.preventDefault()}
-          className="z-[100] overflow-y-auto overscroll-contain rounded-2xl border border-emerald-200/60 bg-[#07584e]/95 p-1.5 text-white shadow-xl shadow-teal-950/30 backdrop-blur-xl">
+          className="z-[100] overflow-y-auto overscroll-contain rounded-2xl border border-emerald-200/60 bg-[#287568]/95 p-1.5 text-white shadow-xl shadow-teal-950/30 backdrop-blur-xl">
           {options.map((option, index) => {
             const Icon = category ? categoryIcons[option.value] : icon;
             return (
               <div key={option.value} id={id + '-option-' + index} role="option" aria-selected={value === option.value}
                 onMouseEnter={() => setActive(index)} onClick={() => choose(index)}
                 className={'flex min-h-[38px] cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ' +
-                  (index === active ? 'bg-emerald-200/25' : value === option.value ? 'bg-white/10' : '')}>
+                  (index === active ? 'bg-white/10' : value === option.value ? 'bg-white/10' : '')}>
                 {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-100" />}
                 <span className="flex-1">{option.label}</span>
                 {value === option.value && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-100" />}
