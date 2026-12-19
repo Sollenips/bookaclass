@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAdminNotifications } from '@/components/useAdminNotifications';
-import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
+import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 
 export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews';
@@ -13,7 +13,6 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const tr = (el: string, en: string) => greek ? el : en;
   const { counts, markSeen } = useAdminNotifications(email);
   const bell = useRef<HTMLDetailsElement>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const close = (e: PointerEvent) => { if (e.target instanceof Node && !bell.current?.contains(e.target) && bell.current) bell.current.open = false; };
     document.addEventListener('pointerdown', close);
@@ -29,12 +28,15 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
   ] as const;
   const extra = [
+    { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
-    { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
+    { key: 'trials', label: tr('Δωρεάν δοκιμαστικά', 'Free trials'), icon: CalendarDays },
+    { key: 'enrollments', label: tr('Εγγραφές', 'Enrollments'), icon: ClipboardList },
+    { key: 'settings', label: tr('Ρυθμίσεις λογαριασμού', 'Account settings'), icon: Settings },
   ] as const;
   const noticeItems: { key: AdminTab; label: string; count: number }[] = [
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), count: counts.requests },
@@ -48,10 +50,8 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), count: counts.teachers },
   ];
   const total = noticeItems.reduce((sum, item) => sum + item.count, 0);
-  const moreCount = noticeItems.filter(n => extra.some(x => x.key === n.key)).reduce((sum, n) => sum + n.count, 0);
   useEffect(() => {
     markSeen(tab);
-    if (extra.some(x => x.key === tab)) setMoreOpen(true);
     // Navigation changes mark the destination as seen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, markSeen]);
@@ -59,7 +59,6 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const navigate = (key: AdminTab) => {
     markSeen(key); onTab(key); setMenu(false);
     if (bell.current) bell.current.open = false;
-    if (extra.some(x => x.key === key)) setMoreOpen(true);
   };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
     <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => navigate(key)}
@@ -73,12 +72,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
         <div className={menu ? 'block' : 'hidden lg:block'}>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
             {primary.map(navButton)}
-            <details className="pt-1" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
-              <summary className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-teal-200">
-                {tr('Περισσότερα', 'More')} {badge(moreCount)}
-              </summary>
-              {extra.map(navButton)}
-            </details>
+            {extra.map(navButton)}
           </nav>
           <div className="mx-5 border-t border-teal-200/30 py-4">
             <AdminWorldClocks greek={greek} />
