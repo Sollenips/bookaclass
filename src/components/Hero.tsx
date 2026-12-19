@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, CalendarCheck, Clock3, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Clock3, MapPin, Search, Sparkles, UsersRound, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
 import './HeroCollage.css';
 import { BookaclassShareButton } from '@/components/BookaclassShareButton';
+import { FilterSelect } from '@/components/FilterSelect';
 import './HolidayTree.css';
 
 type Props = {
@@ -75,9 +76,6 @@ export function Hero({
     { value: '18', label: t('filter.age.18plus') },
   ];
 
-  const selectClass =
-    'w-full appearance-none px-2.5 sm:px-4 py-3 rounded-xl bg-stone-50 border border-teal-200 text-sm font-medium text-stone-800 outline-none transition-all hover:border-teal-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 cursor-pointer';
-
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-500">
       {/* Decorative blobs */}
@@ -138,44 +136,18 @@ export function Hero({
             </form>
 
             <div className="grid grid-cols-2 gap-2 mt-3 sm:gap-3 sm:grid-cols-3">
-              <label className="block min-w-0">
-                <span className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide mb-1 ml-1">
-                  {t('hero.age')}
-                </span>
-                <select value={filterAge} onChange={(e) => setFilterAge(e.target.value)} className={selectClass}>
-                  {AGE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block min-w-0">
-                <span className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide mb-1 ml-1">
-                  {t('hero.location')}
-                </span>
-                <select value={filterArea} onChange={(e) => setFilterArea(e.target.value)} className={selectClass}>
-                  <option value="all">{t('filter.allAreas')}</option>
-                  {filterAreaOptions(schoolAreas).map(({ value, key }) => (
-                    <option key={value} value={value}>
-                      {key ? t(`lf.${key}`) : tArea(value)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="col-span-2 block min-w-0 sm:col-span-1">
-                <span className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide mb-1 ml-1">
-                  {t('hero.interest')}
-                </span>
-                <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className={selectClass}>
-                  <option value="all">{t('filter.allCategories')}</option>
-                  {INTEREST_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {tCat(cat)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <FilterSelect label={t('hero.age')} value={filterAge} options={AGE_OPTIONS}
+                onChange={setFilterAge} icon={UsersRound} />
+              <FilterSelect label={t('hero.location')} value={filterArea} onChange={setFilterArea} icon={MapPin}
+                options={[{ value: 'all', label: t('filter.allAreas') }, ...filterAreaOptions(schoolAreas).map(({ value, key }) => ({
+                  value, label: key ? t(`lf.${key}`) : tArea(value),
+                }))]} />
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <FilterSelect label={t('hero.interest')} value={filterCategory} onChange={setFilterCategory} category
+                  options={[{ value: 'all', label: t('filter.allCategories') }, ...INTEREST_OPTIONS.map((cat) => ({
+                    value: cat, label: tCat(cat),
+                  }))]} />
+              </div>
             </div>
 
             <button type="button" aria-pressed={todayOnly} onClick={onToggleToday}
