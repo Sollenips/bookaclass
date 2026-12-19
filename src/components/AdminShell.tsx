@@ -82,11 +82,11 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
           </nav>
           <div className="mx-5 border-t border-teal-200/30 py-4">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></div>
-            <AdminWorldClocks greek={greek} />
-            <div className="mt-5 border-t border-teal-200/20 pt-4 text-center">
+            <div className="mb-4 text-center">
               <button type="button" onClick={onBack} title={tr('Επιστροφή στο site', 'Return to site')}
                 className="text-sm font-bold tracking-wide text-teal-100 hover:text-white">Book@Class</button>
             </div>
+            <AdminWorldClocks greek={greek} />
           </div>
         </div>
       </aside>
