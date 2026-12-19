@@ -20,6 +20,8 @@ import { StudentAccount, type AccountSection } from '@/components/StudentAccount
 import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
 import { CookieConsentProvider, CookieFooterLinks } from '@/components/CookieConsent';
+import { ClassRecommendations } from '@/components/ClassRecommendations';
+import { rememberInterest, resolveInterest } from '@/lib/classRecommendations';
 import { StudioListingModal } from '@/components/StudioListingModal';
 import { AuthPage } from '@/components/AuthPage';
 import { PartnerPortal } from '@/components/PartnerPortal';
@@ -603,6 +605,9 @@ function AppContent() {
         onSearchSubmit={() => {
           const hasFilters = todayOnly || filterAge !== 'all' || filterArea !== 'all' || filterCategory !== 'all';
           if (!hasFilters && !normalizeSearch(search)) return;
+          rememberInterest(normalizeSearch(search)
+            ? resolveInterest(search, (category) => tCat(category, 'el'))
+            : filterCategory !== 'all' ? filterCategory : null);
           setResultCategory(null);
           setFilterSchool(null);
           browseResults('classes');
@@ -618,6 +623,7 @@ function AppContent() {
           setFilterCategory(category);
           setTodayOnly(false);
           if (category !== 'all') {
+            rememberInterest(category);
             setFilterSchool(null);
             browseResults('classes');
           }
@@ -1076,6 +1082,14 @@ function AppContent() {
           <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={closeReview}>{t('reviews.back')}</button>
         </div>) : renderView()}</main>
       <Footer />
+      {!reviewCode && view === 'browse' && browseMode === 'home' && !listingOpen && (
+        <ClassRecommendations classes={classes} onOpenClass={handleSelectClass} onSelect={(category) => {
+          clearFilters();
+          setFilterCategory(category);
+          setLayout('list');
+          browseResults('classes');
+        }} />
+      )}
       <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
     </div>
   );
