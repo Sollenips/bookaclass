@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowLeftRight, BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3 } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3 } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 
 export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity';
@@ -13,14 +13,12 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const primary = [
     { key: 'overview', label: tr('Πίνακας διαχείρισης', 'Dashboard'), icon: Home },
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
-    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ArrowLeftRight },
+    { key: 'live', label: tr('Σήμερα · Live', 'Today · Live'), icon: Clock3 },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
-    { key: 'settings', label: tr('Ρυθμίσεις', 'Settings'), icon: Settings },
   ] as const;
   const extra = [
-    { key: 'live', label: tr('Σήμερα · Live', 'Today · Live'), icon: Clock3 },
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), icon: ClipboardList },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
@@ -32,7 +30,6 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => navigate(key)}
       className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
       <Icon className="h-5 w-5 shrink-0" /><span className="flex-1">{label}</span>
-      {key === 'activity' && unread > 0 && <span className="rounded-full bg-emerald-200 px-2 text-xs font-bold text-teal-950">{unread}</span>}
     </button>;
   return <div className="min-h-screen bg-[#f5f3ed] text-[#173c38]">
     <div className="lg:grid lg:grid-cols-[clamp(260px,24vw,355px)_minmax(0,1fr)]">
@@ -61,6 +58,11 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
       <div className="min-w-0">
         <header className="flex flex-wrap items-center justify-end gap-3 border-b border-[#d9d8d0] bg-[#faf8f2] px-4 py-3 sm:px-6">
           <span className="mr-auto flex items-center gap-2 text-sm font-medium"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></span>
+          <button type="button" onClick={() => navigate('settings')} aria-label={tr('Ρυθμίσεις', 'Settings')}
+            title={tr('Ρυθμίσεις', 'Settings')} aria-current={tab === 'settings' ? 'page' : undefined}
+            className="rounded-lg p-2 hover:bg-emerald-100 aria-[current=page]:bg-emerald-100">
+            <Settings className="h-5 w-5" />
+          </button>
           <button type="button" onClick={() => navigate('activity')} aria-label={tr('Ειδοποιήσεις αλλαγών', 'Change notifications')} className="relative rounded-lg p-2 hover:bg-emerald-100">
             <Bell className="h-5 w-5" />{unread > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-emerald-600" />}
           </button>
