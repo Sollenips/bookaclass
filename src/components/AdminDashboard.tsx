@@ -20,6 +20,7 @@ import { AdminOwnerActivityTab } from '@/components/AdminOwnerActivityTab';
 import { AdminLiveActivity } from '@/components/AdminLiveActivity';
 import { AdminShell, type AdminTab } from '@/components/AdminShell';
 import { AdminOverview } from '@/components/AdminOverview';
+import { AdminReviewsTab } from '@/components/AdminReviewsTab';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
@@ -360,6 +361,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : <AdminBookingRequestsTab key={bookingKind} kind={bookingKind}
               bookings={bookings} classes={classes} onChanged={fetchData} onFlash={showFlash} />}
           </section>
+        ) : tab === 'reviews' ? (
+          <AdminReviewsTab greek={lang === 'el'} stores={stores} />
         ) : tab === 'settings' ? (
           <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5">
             <h1 className="text-xl font-bold">{lang === 'el' ? 'Λογαριασμός διαχειριστή' : 'Administrator account'}</h1>

@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3 } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 
-export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity';
+export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews';
 
 export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut, signingOut, children }: {
   greek: boolean; tab: AdminTab; onTab: (tab: AdminTab) => void; unread: number; email?: string;
@@ -12,18 +12,20 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const tr = (el: string, en: string) => greek ? el : en;
   const primary = [
     { key: 'overview', label: tr('Πίνακας διαχείρισης', 'Dashboard'), icon: Home },
-    { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
     { key: 'live', label: tr('Σήμερα · Live', 'Today · Live'), icon: Clock3 },
-    { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
-    { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
+    { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), icon: ClipboardList },
+    { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), icon: Star },
     { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
   ] as const;
   const extra = [
-    { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), icon: ClipboardList },
+    { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
+    { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
+    { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
     { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
+    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ClipboardList },
   ] as const;
   const navigate = (key: AdminTab) => { onTab(key); setMenu(false); };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
