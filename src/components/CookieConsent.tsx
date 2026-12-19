@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Cookie, X } from 'lucide-react';
+import { ArrowLeft, Cookie, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { clearRecommendations, CONSENT_KEY, CONSENT_VERSION, readConsent, type CookieConsent } from '@/lib/classRecommendations';
 
@@ -58,6 +58,12 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
       {panel && (
         <section role="region" aria-labelledby="cookie-consent-title"
           className="fixed bottom-4 left-4 z-[70] max-h-[85vh] w-[calc(100vw-2rem)] max-w-[390px] overflow-y-auto rounded-2xl border border-teal-100 bg-white p-4 text-stone-900 shadow-xl">
+          {panel === 'settings' && (
+            <button type="button" onClick={() => setPanel('banner')}
+              className="mb-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-teal-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" /> {el ? 'Πίσω' : 'Back'}
+            </button>
+          )}
           <h2 id="cookie-consent-title" className="mb-1.5 flex items-center gap-2 text-base font-bold text-teal-900">
             <Cookie aria-hidden="true" className="h-5 w-5" /> Book@Class Cookies
           </h2>
