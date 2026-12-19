@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react';
+
+const cities = [
+  { el: 'Αθήνα', en: 'Athens', zone: 'Europe/Athens', landmark: 'athens' },
+  { el: 'Λονδίνο', en: 'London', zone: 'Europe/London', landmark: 'london' },
+  { el: 'Νέα Υόρκη', en: 'New York', zone: 'America/New_York', landmark: 'newyork' },
+  { el: 'Ντουμπάι', en: 'Dubai', zone: 'Asia/Dubai', landmark: 'dubai' },
+  { el: 'Σενζέν', en: 'Shenzhen', zone: 'Asia/Shanghai', landmark: 'shenzhen' },
+] as const;
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export function AdminDate({ greek }: { greek: boolean }) {
+  const now = useClock();
+  return <>{new Intl.DateTimeFormat(greek ? 'el-GR' : 'en-GB', {
+    timeZone: 'Europe/Athens', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }).format(now)}</>;
+}
+
+function Landmark({ city }: { city: typeof cities[number]['landmark'] }) {
+  switch (city) {
+    case 'athens':
+      return <g><path d="M25 67l7-6 10-1 6-5 35 1 11 8 11 5M34 59h60m-56-4h52m-49-5h46M40 43l25-12 25 12H40Zm3 3h44M45 47v7m6-7v7m7-7v7m7-7v7m7-7v7m7-7v7m6-7v7M32 66l14-4m-3 8 12-6m23 6 13-7" /></g>;
+    case 'london':
+      return <g><path d="M47 70h40M55 68V42h20v26m-23-26h26l-4-5H56l-4 5Zm5-5V28h16v9m-17-9 9-16 9 16H56Zm9-16V8m-8 38h16m-16 13h16m-12-10v7m5-7v7m5-7v7" /><circle cx="65" cy="33" r="4" /><path d="M65 30v3l3 2M77 64h12l4-7 4 7h6v6" /></g>;
+    case 'newyork':
+      return <g><path d="M32 71h73m-61-3h29l-4-5H48l-4 5Zm7-5 3-17-4-9 3-3 6 8 9 2 4-5 4 3-6 10 2 11M53 36l-3-10-4-6 3-3 6 7 3 10m-9-17 1-5 4-3 2 5-4 4m5 17 2-5 6 1 3 5-5 4-6-2m0-7-4-5m9 4 1-6m3 9 5-4m8 36V53h7v15m3 0V47h8v21m3 0V56h7v12" /></g>;
+    case 'dubai':
+      return <g><path d="M28 71h77M49 69V52h8V39h5V26h3V10h2v25h4v11h4v23m-18-9h16m-13-9h10m-8-9h6m-4-9h4M36 69V57h9v12m35 0V55h9v14m4 0V61h8v8" /></g>;
+    case 'shenzhen':
+      return <g><path d="M26 71h80M38 69V47h9v22m3 0V38h10v31m3 0V26l6-9 6 9v43m-12-39h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m3 11V39h10v30m3 0V48h9v21M41 51h4m-4 6h4m8-15h5m-5 7h5m23-5h5m-5 7h5" /></g>;
+  }
+}
+
+export function AdminWorldClocks({ greek }: { greek: boolean }) {
+  const now = useClock();
+  return <section aria-label={greek ? 'Παγκόσμια ώρα' : 'World clocks'} className="space-y-4">
+    {cities.map((city) => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: city.zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+      }).formatToParts(now);
+      const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === type)?.value ?? 0);
+      const hour = part('hour'), minute = part('minute'), second = part('second');
+      return <div key={city.zone} className="flex items-center gap-3">
+        <svg viewBox="0 0 130 130" className="w-[min(42%,142px)] shrink-0" aria-hidden="true">
+          <circle cx="65" cy="65" r="63" fill="#d8cbb1" />
+          <circle cx="65" cy="65" r="60.5" fill="#f8f2e4" stroke="#95876c" />
+          {Array.from({ length: 60 }, (_, i) => <path key={i} d={i % 5 === 0 ? 'M65 6v4' : 'M65 6v2'} transform={`rotate(${i * 6} 65 65)`} stroke="#50483b" strokeWidth={i % 5 === 0 ? 1.4 : 0.7} />)}
+          <g stroke="#8b8068" strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".8"><Landmark city={city.landmark} /></g>
+          {Array.from({ length: 12 }, (_, i) => {
+            const n = i + 1, angle = n * Math.PI / 6;
+            return <text key={n} x={65 + 48 * Math.sin(angle)} y={65 - 48 * Math.cos(angle) + 4} textAnchor="middle" fill="#302b24" fontFamily="Georgia, serif" fontSize="12" fontWeight="bold">{n}</text>;
+          })}
+          <path d="M65 65V35" transform={`rotate(${(hour % 12) * 30 + minute / 2} 65 65)`} stroke="#292923" strokeWidth="4" strokeLinecap="round" />
+          <path d="M65 65V19" transform={`rotate(${minute * 6 + second / 10} 65 65)`} stroke="#292923" strokeWidth="3" strokeLinecap="round" />
+          <path d="M65 71V15" transform={`rotate(${second * 6} 65 65)`} stroke="#927553" strokeWidth="1" />
+          <circle cx="65" cy="65" r="3.5" fill="#292923" />
+        </svg>
+        <div className="min-w-0 text-white">
+          <p className="text-sm font-bold xl:text-base">{greek ? city.el : city.en}</p>
+          <p className="mt-1 inline-block rounded-lg border border-teal-300/50 px-2 py-1 font-mono text-lg font-bold tabular-nums">{[hour, minute, second].map(n => String(n).padStart(2, '0')).join(':')}</p>
+        </div>
+      </div>;
+    })}
+  </section>;
+}

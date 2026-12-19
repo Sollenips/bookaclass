@@ -18,6 +18,8 @@ import { AdminRequestsTab } from '@/components/AdminRequestsTab';
 import { AdminBookingRequestsTab } from '@/components/AdminBookingRequestsTab';
 import { AdminOwnerActivityTab } from '@/components/AdminOwnerActivityTab';
 import { AdminLiveActivity } from '@/components/AdminLiveActivity';
+import { AdminShell, type AdminTab } from '@/components/AdminShell';
+import { AdminOverview } from '@/components/AdminOverview';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
@@ -26,13 +28,14 @@ type Props = {
   onBack: () => void;
   onPublicationChanged: () => void;
 };
-type AdminTab = 'live' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity';
+
 
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
-  const [tab, setTab] = useState<AdminTab>('live');
+  const [tab, setTab] = useState<AdminTab>('overview');
   const [unreadOwnerChanges, setUnreadOwnerChanges] = useState(0);
+  const [bookingKind, setBookingKind] = useState<'trial' | 'enrollment'>('trial');
   const ownerActivitySeenKey = `bookaclass-owner-activity-seen:${user?.id ?? user?.email ?? 'admin'}`;
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -328,77 +331,42 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     onPublicationChanged();
   };
 
-  const navGroups: { label: string; tabs: [AdminTab, string, number?][] }[] = [
-    { label: lang === 'el' ? 'Παρακολούθηση' : 'Monitoring', tabs: [
-      ['live', lang === 'el' ? 'Σήμερα — Live' : 'Today — Live'],
-      ['activity', lang === 'el' ? 'Αλλαγές ιδιοκτητών' : 'Owner changes'],
-    ] },
-    { label: lang === 'el' ? 'Αιτήματα και κρατήσεις' : 'Requests and bookings', tabs: [
-      ['requests', t('admin.requests'), requests.length],
-      ['trials', t('admin.trials'), pendingBookingCounts?.trial ?? bookings.filter(b => b.kind === 'trial' && b.status === 'pending').length],
-      ['enrollments', t('admin.enrollments'), pendingBookingCounts?.enrollment ?? bookings.filter(b => b.kind === 'enrollment' && b.status === 'pending').length],
-      ['waitlist', t('admin.waitlist')],
-    ] },
-    { label: lang === 'el' ? 'Διαχείριση' : 'Management', tabs: [
-      ['classes', t('admin.classes'), manualPendingClasses.length],
-      ['studios', t('admin.studios'), pendingStudioCount],
-      ['teachers', t('admin.teachers')],
-      ['members', lang === 'el' ? 'Μέλη' : 'Members'],
-      ['owners', lang === 'el' ? 'Ιδιοκτήτες σχολών' : 'School owners'],
-    ] },
-  ];
-
   return (
-    <div className="member-account-background min-h-[calc(100vh-4rem)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Header row */}
-        <div className="flex items-center justify-between mb-2">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-teal-600 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> {t('admin.backToSite')}
-          </button>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-stone-400 hidden sm:block">{user?.email}</span>
-            <button
-              onClick={signOut}
-              disabled={signingOut}
-              className="px-3 py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-rose-300 hover:text-rose-600 transition-colors"
-            >
-              {t(signingOut ? 'auth.signingOut' : 'auth.signOut')}
-            </button>
-          </div>
-        </div>
-
-        <h1 className="text-2xl font-bold text-stone-900 mb-1">{t('admin.title')}</h1>
-        <p className="text-stone-500 text-sm mb-6">{t('admin.subtitle')}</p>
-
-        <nav className="mb-6 space-y-3 rounded-2xl border border-teal-100 bg-white/70 p-4" aria-label={lang === 'el' ? 'Πλοήγηση διαχειριστή' : 'Admin navigation'}>
-          {navGroups.map((group) => <div key={group.label}>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-teal-800">{group.label}</p>
-            <div className="flex flex-wrap gap-2">
-            {group.tabs.map(([key, label, count]) => {
-            const badgeCount = key === 'activity' ? unreadOwnerChanges : count;
-            return <button type="button" key={key} aria-pressed={tab === key}
-              onClick={() => {
-                setTab(key);
-              }}
-              className="min-h-10 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-100 aria-pressed:text-teal-900">
-              {label}{badgeCount !== undefined && <span className={`ms-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${badgeCount > 0 ? 'bg-rose-600 text-white' : 'bg-stone-100 text-stone-500'}`}>{badgeCount}</span>}
-            </button>;
-            })}
-            </div>
-          </div>)}
-        </nav>
-
+    <>
+      <AdminShell greek={lang === 'el'} tab={tab} onTab={setTab} unread={unreadOwnerChanges}
+        email={user?.email} onBack={onBack} onSignOut={() => void signOut()} signingOut={signingOut}>
+        {tab === 'overview' && <div>
+          <h1 className="text-3xl font-bold tracking-tight text-[#103c38]">{lang === 'el' ? 'Πίνακας διαχείρισης' : 'Administration dashboard'}</h1>
+          <p className="mt-1 text-stone-600">{lang === 'el' ? 'Επισκόπηση λειτουργίας και βασικές ενέργειες του Book@Class.' : 'Book@Class operations and key actions at a glance.'}</p>
+        </div>}
+        {tab === 'reports' && <h1 className="text-2xl font-bold">{lang === 'el' ? 'Αναφορές' : 'Reports'}</h1>}
         {flash && (
           <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
             {flash}
           </div>
         )}
 
-        {tab === 'live' ? <AdminLiveActivity /> : loading ? (
+        {tab === 'overview' || tab === 'reports' ? (
+          <AdminOverview greek={lang === 'el'} onNavigate={setTab} reports={tab === 'reports'} />
+        ) : tab === 'bookings' ? (
+          <section className="space-y-4">
+            <h1 className="text-2xl font-bold">{lang === 'el' ? 'Κρατήσεις' : 'Bookings'}</h1>
+            <div className="flex flex-wrap gap-2">
+              {(['trial', 'enrollment'] as const).map(kind => <button key={kind} type="button" aria-pressed={bookingKind === kind}
+                onClick={() => setBookingKind(kind)} className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-teal-100">
+                {t(kind === 'trial' ? 'admin.trials' : 'admin.enrollments')}
+              </button>)}
+            </div>
+            {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : <AdminBookingRequestsTab key={bookingKind} kind={bookingKind}
+              bookings={bookings} classes={classes} onChanged={fetchData} onFlash={showFlash} />}
+          </section>
+        ) : tab === 'settings' ? (
+          <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5">
+            <h1 className="text-xl font-bold">{lang === 'el' ? 'Λογαριασμός διαχειριστή' : 'Administrator account'}</h1>
+            <p>{user?.email}</p>
+            <button type="button" onClick={() => void signOut()} disabled={signingOut} className="rounded-lg border border-teal-300 px-4 py-2 font-semibold">{t('auth.signOut')}</button>
+          </section>
+        ) : tab === 'live' ? <AdminLiveActivity /> : loading ? (
           <div className="flex items-center justify-center py-20 text-stone-400">
             <Loader2 className="w-8 h-8 animate-spin" />
           </div>
@@ -463,7 +431,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             onFlash={showFlash}
           />
         )}
-      </div>
+      </AdminShell>
 
       {showClassForm && (
         <ClassFormModal
@@ -528,7 +496,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           onSaved={handleSaveStore}
         />
       )}
-    </div>
+    </>
   );
 }
 

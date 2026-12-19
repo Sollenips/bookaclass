@@ -1059,7 +1059,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900">
-      <Header
+      {!(view === 'dashboard' && isAdmin && !reviewCode) && <Header
         onLogoClick={() => {
           schoolAccountOrigin.current = null;
           clearFilters();
@@ -1074,14 +1074,14 @@ function AppContent() {
           setScrollToResults('how-it-works');
         }}
         onListSchool={openListing}
-      />
+      />}
       <main className={`flex-1 ${!reviewCode && view === 'detail' ? detailBackground : ''}`}>{reviewCode && !reviewOpened.current ? (reviewContext === undefined || reviewSchoolKey
         ? <p role="status" className="p-6 text-center">{t('student.loading')}</p>
         : <div className="mx-auto my-12 max-w-lg space-y-3 rounded-2xl border bg-white p-6">
           <p role="alert">{t('reviews.linkError')}</p>
           <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={closeReview}>{t('reviews.back')}</button>
         </div>) : renderView()}</main>
-      <Footer />
+      {!(view === 'dashboard' && isAdmin && !reviewCode) && <Footer />}
       {!reviewCode && view === 'browse' && browseMode === 'home' && !listingOpen && (
         <ClassRecommendations classes={classes} onOpenClass={handleSelectClass} onSelect={(category) => {
           clearFilters();
