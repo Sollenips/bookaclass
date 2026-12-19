@@ -1,15 +1,27 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check, ChevronDown, LayoutGrid, Swords, Music2, Footprints, Palette, Sparkles, Waves,
-  Languages, CircleDot, Dribbble, Dumbbell, Drama, Goal, GraduationCap, BookOpen, Zap,
-  type LucideIcon,
+  Languages, Dribbble, Dumbbell, Drama, Goal, GraduationCap, BookOpen, Zap,
+  type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
 type Option = { value: string; label: string };
+const TennisRacket = forwardRef<SVGSVGElement, LucideProps>(function TennisRacket(props, ref) {
+  return (
+    <svg ref={ref} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <g transform="rotate(35 14 8)">
+        <ellipse cx="14" cy="8" rx="5" ry="7" />
+        <path d="M12 14.5l2 3 2-3m-2 3v5" />
+        <path d="M12 3.5v9M16 3.5v9M9.5 6h9M9.5 9h9M11 12h6" strokeWidth="1" />
+      </g>
+    </svg>
+  );
+});
 const categoryIcons: Record<string, LucideIcon> = {
   all: LayoutGrid, 'Martial Arts': Swords, Music: Music2, Dance: Footprints, Art: Palette,
-  Yoga: Sparkles, Swimming: Waves, Languages, Tennis: CircleDot, Basketball: Dribbble,
+  Yoga: Sparkles, Swimming: Waves, Languages, Tennis: TennisRacket, Basketball: Dribbble,
   Gym: Dumbbell, Theater: Drama, Football: Goal, Seminars: GraduationCap,
   Workshops: BookOpen, 'Kick Boxing': Swords, 'Cross Training': Zap,
 };
