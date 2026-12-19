@@ -109,7 +109,7 @@ export function Hero({
           </p>
 
           {/* Parent search */}
-          <div id="class-search" tabIndex={-1} className="relative max-w-xl scroll-mt-24 bg-white/95 backdrop-blur-sm rounded-3xl p-3 sm:p-4 shadow-xl shadow-teal-900/20">
+          <div id="class-search" tabIndex={-1} className="relative max-w-xl scroll-mt-24 rounded-3xl border border-emerald-100 bg-gradient-to-br from-[#edf9f3] to-[#daefe7] p-3 shadow-xl shadow-teal-900/20 sm:p-4">
             <span aria-hidden="true" className="pointer-events-none absolute -top-[30px] right-9 z-10 hidden h-[52px] w-[52px] select-none lg:block">
               <span className="absolute inset-x-0 top-0 text-center text-[30px] leading-none">&#x1F385;</span>
               <span className="absolute left-1 top-[27px] h-2.5 w-3 rotate-12 rounded-full border border-red-100 bg-red-600" />
