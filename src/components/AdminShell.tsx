@@ -26,16 +26,16 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), icon: Star },
     { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
+    { key: 'trials', label: tr('Δωρεάν δοκιμαστικά', 'Free trials'), icon: CalendarDays },
+    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
   ] as const;
   const extra = [
     { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
-    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
     { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
-    { key: 'trials', label: tr('Δωρεάν δοκιμαστικά', 'Free trials'), icon: CalendarDays },
     { key: 'enrollments', label: tr('Εγγραφές', 'Enrollments'), icon: ClipboardList },
     { key: 'settings', label: tr('Ρυθμίσεις λογαριασμού', 'Account settings'), icon: Settings },
   ] as const;
