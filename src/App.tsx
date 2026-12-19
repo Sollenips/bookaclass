@@ -19,6 +19,7 @@ import { MapView, SchoolLocationMap } from '@/components/MapView';
 import { StudentAccount, type AccountSection } from '@/components/StudentAccount';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
+import { CookieConsentProvider, CookieFooterLinks } from '@/components/CookieConsent';
 import { StudioListingModal } from '@/components/StudioListingModal';
 import { AuthPage } from '@/components/AuthPage';
 import { PartnerPortal } from '@/components/PartnerPortal';
@@ -1085,15 +1086,20 @@ function App() {
   const partnerPortal = window.location.hostname === 'schools.bookaclass.gr'
     || (import.meta.env.DEV && params.get('portal') === 'schools');
   if (!partnerPortal && params.has('school-partner-agreement')) {
-    return <SchoolPartnerAgreement />;
+    return <I18nProvider><CookieConsentProvider>
+      <SchoolPartnerAgreement />
+      <footer className="flex flex-wrap justify-center gap-4 px-4 py-5"><CookieFooterLinks /></footer>
+    </CookieConsentProvider></I18nProvider>;
   }
   return (
     <I18nProvider>
+      <CookieConsentProvider>
       <AuthProvider>
         <AccessibilityProvider>
           {partnerPortal ? <PartnerPortal /> : <AppContent />}
         </AccessibilityProvider>
       </AuthProvider>
+      </CookieConsentProvider>
     </I18nProvider>
   );
 }

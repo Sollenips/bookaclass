@@ -3,6 +3,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
+import { CookieFooterLinks } from '@/components/CookieConsent';
 
 export function Footer() {
   const { t } = useI18n();
@@ -31,7 +32,7 @@ export function Footer() {
           <p className="text-sm text-stone-500 text-center">
             {t('footer.copyright')}
           </p>
-          <div className="mt-2 text-center">
+          <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 text-center">
             <button
               type="button"
               onClick={() => setPrivacyOpen(true)}
@@ -39,6 +40,7 @@ export function Footer() {
             >
               {t('lf.privacyPolicy')}
             </button>
+            <CookieFooterLinks dark />
           </div>
         </div>
       </div>

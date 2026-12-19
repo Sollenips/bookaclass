@@ -12,6 +12,7 @@ import { useI18n } from '@/lib/i18n';
 import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
+import { CookieFooterLinks } from '@/components/CookieConsent';
 
 type BookingRow = {
   id: string;
@@ -264,6 +265,9 @@ export function PartnerPortal() {
             {el ? 'Η πρόσβαση είναι διαθέσιμη για εγκεκριμένους ιδιοκτήτες σχολών και διαχειριστές.' : 'Access is available to approved school owners and administrators.'}
           </p>}
       </main>
+      <footer className="flex flex-wrap justify-center gap-4 px-4 py-5">
+        <CookieFooterLinks />
+      </footer>
     </div>
   );
 }
