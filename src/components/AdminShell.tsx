@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useAdminNotifications } from '@/components/useAdminNotifications';
+import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 
 export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews';
@@ -10,12 +11,22 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
 }) {
   const [menu, setMenu] = useState(false);
   const tr = (el: string, en: string) => greek ? el : en;
+  const { counts, markSeen } = useAdminNotifications(email);
+  const bell = useRef<HTMLDetailsElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    const close = (e: PointerEvent) => { if (e.target instanceof Node && !bell.current?.contains(e.target) && bell.current) bell.current.open = false; };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const primary = [
     { key: 'overview', label: tr('Πίνακας διαχείρισης', 'Dashboard'), icon: Home },
     { key: 'live', label: tr('Σήμερα · Live', 'Today · Live'), icon: Clock3 },
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), icon: ClipboardList },
     { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), icon: Star },
+    { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
     { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
+    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
   ] as const;
   const extra = [
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
@@ -23,51 +34,85 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
-    { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
     { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
-    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ClipboardList },
   ] as const;
-  const navigate = (key: AdminTab) => { onTab(key); setMenu(false); };
+  const noticeItems: { key: AdminTab; label: string; count: number }[] = [
+    { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), count: counts.requests },
+    { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), count: counts.reviews },
+    { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), count: counts.waitlist },
+    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), count: unread },
+    { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), count: counts.bookings },
+    { key: 'studios', label: tr('Σχολές', 'Schools'), count: counts.studios },
+    { key: 'members', label: tr('Χρήστες', 'Users'), count: counts.members },
+    { key: 'classes', label: tr('Μαθήματα', 'Classes'), count: counts.classes },
+    { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), count: counts.teachers },
+  ];
+  const total = noticeItems.reduce((sum, item) => sum + item.count, 0);
+  const moreCount = noticeItems.filter(n => extra.some(x => x.key === n.key)).reduce((sum, n) => sum + n.count, 0);
+  useEffect(() => {
+    markSeen(tab);
+    if (extra.some(x => x.key === tab)) setMoreOpen(true);
+    // Navigation changes mark the destination as seen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, markSeen]);
+  const badge = (count: number) => count > 0 ? <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-200 px-1.5 py-0.5 text-xs font-bold leading-none text-teal-950">{count > 99 ? '99+' : count}</span> : null;
+  const navigate = (key: AdminTab) => {
+    markSeen(key); onTab(key); setMenu(false);
+    if (bell.current) bell.current.open = false;
+    if (extra.some(x => x.key === key)) setMoreOpen(true);
+  };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
     <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => navigate(key)}
       className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
       <Icon className="h-5 w-5 shrink-0" /><span className="flex-1">{label}</span>
+      {badge(noticeItems.find(n => n.key === key)?.count ?? 0)}
     </button>;
   return <div className="min-h-screen bg-[#f5f3ed] text-[#173c38]">
     <div className="lg:grid lg:grid-cols-[clamp(260px,24vw,355px)_minmax(0,1fr)]">
       <aside className="bg-[#073d3b] text-white lg:min-h-screen">
-        <div className="flex items-center justify-between border-b border-teal-200/20 px-5 py-4">
-          <button type="button" onClick={onBack} className="flex items-center gap-2 font-bold" aria-label={tr('Επιστροφή στο site', 'Return to site')}>
-            <BookOpen className="h-7 w-7" /><span className="text-xl">Book@Class</span>
-          </button>
-          <span className="hidden text-xs text-teal-100 sm:block">{tr('Διαχειριστής', 'Admin')}</span>
-          <button type="button" className="rounded p-2 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /></button>
-        </div>
         <div className={menu ? 'block' : 'hidden lg:block'}>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
             {primary.map(navButton)}
-            <details className="pt-1" open={extra.some(x => x.key === tab) || undefined}>
-              <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-teal-200">{tr('Περισσότερα', 'More')}</summary>
+            <details className="pt-1" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
+              <summary className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-teal-200">
+                {tr('Περισσότερα', 'More')} {badge(moreCount)}
+              </summary>
               {extra.map(navButton)}
             </details>
           </nav>
           <div className="mx-5 border-t border-teal-200/30 py-4">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></div>
             <AdminWorldClocks greek={greek} />
+            <div className="mt-5 border-t border-teal-200/20 pt-4 text-center">
+              <button type="button" onClick={onBack} title={tr('Επιστροφή στο site', 'Return to site')}
+                className="text-sm font-bold tracking-wide text-teal-100 hover:text-white">Book@Class</button>
+            </div>
           </div>
         </div>
       </aside>
       <div className="min-w-0">
         <header className="flex flex-wrap items-center justify-end gap-3 border-b border-[#d9d8d0] bg-[#faf8f2] px-4 py-3 sm:px-6">
+          <button type="button" className="rounded-lg p-2 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /></button>
           <span className="mr-auto flex items-center gap-2 text-sm font-medium"><CalendarDays className="h-5 w-5" /><AdminDate greek={greek} /></span>
           <button type="button" onClick={() => navigate('settings')} aria-label={tr('Ρυθμίσεις', 'Settings')}
             title={tr('Ρυθμίσεις', 'Settings')} aria-current={tab === 'settings' ? 'page' : undefined}
             className="rounded-lg p-2 hover:bg-emerald-100 aria-[current=page]:bg-emerald-100">
             <Settings className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => navigate('activity')} aria-label={tr('Ειδοποιήσεις αλλαγών', 'Change notifications')} className="relative rounded-lg p-2 hover:bg-emerald-100">
-            <Bell className="h-5 w-5" />{unread > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-emerald-600" />}
-          </button>
+          <details ref={bell} className="relative" onKeyDown={e => { if (e.key === 'Escape' && bell.current) { bell.current.open = false; bell.current.querySelector('summary')?.focus(); } }}>
+            <summary aria-label={tr('Ειδοποιήσεις', 'Notifications')} className="relative flex cursor-pointer list-none items-center gap-1 rounded-lg p-2 hover:bg-emerald-100 [&::-webkit-details-marker]:hidden">
+              <Bell className="h-5 w-5" />
+              {total > 0 && <span className="rounded-full bg-emerald-700 px-1.5 text-xs font-bold text-white">{total > 99 ? '99+' : total}</span>}
+            </summary>
+            <div className="absolute right-0 z-30 mt-2 w-72 rounded-xl border border-stone-200 bg-white p-3 text-teal-950 shadow-lg">
+              <h2 className="mb-2 font-bold">{tr('Ειδοποιήσεις', 'Notifications')}</h2>
+              {total === 0 ? <p className="p-2 text-sm text-stone-600">{tr('Δεν υπάρχουν νέες ειδοποιήσεις.', 'No new notifications.')}</p>
+                : noticeItems.filter(n => n.count > 0).map(n => <button key={n.key} type="button" onClick={() => navigate(n.key)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-emerald-50">
+                  {n.label}{badge(n.count)}
+                </button>)}
+            </div>
+          </details>
           <details className="relative">
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-2 font-semibold"><UserCircle className="h-6 w-6" />{tr('Διαχειριστής', 'Admin')}<ChevronDown className="h-4 w-4" /></summary>
             <div className="absolute right-0 z-30 mt-1 min-w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
