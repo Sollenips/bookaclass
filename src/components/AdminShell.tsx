@@ -13,6 +13,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const tr = (el: string, en: string) => greek ? el : en;
   const { counts, markSeen } = useAdminNotifications(email);
   const bell = useRef<HTMLDetailsElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const close = (e: PointerEvent) => { if (e.target instanceof Node && !bell.current?.contains(e.target) && bell.current) bell.current.open = false; };
     document.addEventListener('pointerdown', close);
@@ -24,12 +25,12 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), icon: ClipboardList },
     { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), icon: Star },
     { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
-    { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
-    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
+    { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
   ] as const;
   const extra = [
+    { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
+    { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
-    { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
@@ -50,14 +51,17 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), count: counts.teachers },
   ];
   const total = noticeItems.reduce((sum, item) => sum + item.count, 0);
+  const moreCount = noticeItems.filter(n => extra.some(x => x.key === n.key)).reduce((sum, n) => sum + n.count, 0);
   useEffect(() => {
     markSeen(tab);
+    if (extra.some(x => x.key === tab)) setMoreOpen(true);
     // Navigation changes mark the destination as seen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, markSeen]);
   const badge = (count: number) => count > 0 ? <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-200 px-1.5 py-0.5 text-xs font-bold leading-none text-teal-950">{count > 99 ? '99+' : count}</span> : null;
   const navigate = (key: AdminTab) => {
     markSeen(key); onTab(key); setMenu(false);
+    if (extra.some(x => x.key === key)) setMoreOpen(true);
     if (bell.current) bell.current.open = false;
   };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
@@ -72,7 +76,12 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
         <div className={menu ? 'block' : 'hidden lg:block'}>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
             {primary.map(navButton)}
-            {extra.map(navButton)}
+            <details className="pt-1" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
+              <summary className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-teal-200">
+                {tr('Περισσότερα', 'More')} {badge(moreCount)}
+              </summary>
+              {extra.map(navButton)}
+            </details>
           </nav>
           <div className="mx-5 border-t border-teal-200/30 py-4">
             <AdminWorldClocks greek={greek} />
