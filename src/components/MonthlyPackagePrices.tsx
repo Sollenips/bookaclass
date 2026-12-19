@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { PACKAGE_KEYS, packageKey, packagePrice, type MonthlyPackages } from '@/lib/monthlyPackages';
 
 export function MonthlyPackagePrices({ packages }: { packages?: MonthlyPackages }) {

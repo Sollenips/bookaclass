@@ -15,7 +15,7 @@ import L from 'leaflet';
 import { MapPin, ChevronRight } from 'lucide-react';
 import type { ClassItem, Store } from '@/lib/supabase';
 import { CATEGORY_COLORS } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type SchoolPin = { key: string; store: Store; classes: ClassItem[] };
 type Props = {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { safeHttps } from '@/lib/schoolPublish';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import { emptyListingValues, expandScheduleDays, formatSchedule, type ListingFormValues } from '@/lib/listingForm';

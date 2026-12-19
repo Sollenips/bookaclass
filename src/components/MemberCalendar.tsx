@@ -1,7 +1,7 @@
 import { BookingQr } from '@/components/BookingCheckIn';
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import type { RequestStatus } from '@/lib/supabase';
 
 type CalendarRequest = {

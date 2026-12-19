@@ -3,7 +3,7 @@ import type { ClassItem } from '@/lib/supabase';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { Calendar } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import type { ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 
 export function ScheduleTable({ rows, onSelectLesson }: {

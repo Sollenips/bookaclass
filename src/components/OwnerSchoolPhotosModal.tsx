@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AlertCircle, ImagePlus, Loader2, X } from 'lucide-react';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { supabase, type Store } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type PhotoFields = Pick<Store, 'image_url' | 'photo_url_1' | 'photo_url_2' | 'photo_url_3' | 'photo_url_4'>;
 

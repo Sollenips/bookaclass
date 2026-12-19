@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import {
   CONSENT_KEY, RECOMMENDATION_KEY, dismissRecommendation, readConsent, readRecommendation, recommendationSession,
 } from '@/lib/classRecommendations';

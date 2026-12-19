@@ -1,14 +1,14 @@
-import { BookingCheckIn, loadAttendance } from '@/components/BookingCheckIn';
+import { BookingCheckIn } from '@/components/BookingCheckIn';
+import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
 import { LayoutDashboard } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageFlags } from '@/components/LanguageFlags';
-import { useEffect, useState } from 'react';
-import { AdminDashboard } from '@/components/AdminDashboard';
+import { Suspense, useEffect, useState } from 'react';
 import { AuthPage } from '@/components/AuthPage';
-import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
-import { useAuth } from '@/lib/auth';
-import { useI18n } from '@/lib/i18n';
+import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
+import { useAuth } from '@/lib/authContext';
+import { useI18n } from '@/lib/i18nContext';
 import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
@@ -217,7 +217,7 @@ export function PartnerPortal() {
               </section>
           )
           : isAdmin ? <div id="portal-admin-dashboard" tabIndex={-1}>
-            <AdminDashboard onBack={goHome} onPublicationChanged={() => {}} />
+            <Suspense fallback={<PanelLoading />}><AdminDashboard onBack={goHome} onPublicationChanged={() => {}} /></Suspense>
           </div>
           : adminLogin ? <AuthPage key="admin" adminOnly onBack={() => setAdminLogin(false)} onAuthenticated={() => setAdminLogin(false)} />
           : !user ? recoveryEmail !== null
@@ -246,7 +246,7 @@ export function PartnerPortal() {
                 {el ? 'Ο κωδικός ενημερώθηκε.' : 'Your password was updated.'}
               </p>
             )}
-            {section === 'schedule' ? <StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded />
+            {section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded /></Suspense>
               : section === 'account' && user.email ? (
                 <div className="px-4">
                   <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />

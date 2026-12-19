@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { supabase, type Teacher } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { getQualificationLabels } from '@/lib/teacherFields';
 import { TeacherAvatar } from '@/components/TeacherAvatar';
 

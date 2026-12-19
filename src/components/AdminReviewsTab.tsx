@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Star } from 'lucide-react';
 import { supabase, type Store } from '@/lib/supabase';
-import { normalizeSchoolReviews, type SchoolReview } from '@/components/SchoolReviews';
+import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 
 type Filter = 'all' | 'positive' | 'neutral' | 'negative';
 const PAGE_SIZE = 500;

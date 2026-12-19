@@ -1,14 +1,5 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-
-type CBMode = 'off' | 'protanopia' | 'deuteranopia' | 'tritanopia';
-
-type Ctx = {
-  cbMode: CBMode;
-  setCbMode: (m: CBMode) => void;
-  cbEnabled: boolean;
-};
-
-const AccessibilityContext = createContext<Ctx | null>(null);
+import { useState, useEffect, type ReactNode } from 'react';
+import { AccessibilityContext, type CBMode } from '@/lib/accessibilityContext';
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [cbMode, setCbModeState] = useState<CBMode>(() => {
@@ -36,10 +27,4 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       {children}
     </AccessibilityContext.Provider>
   );
-}
-
-export function useAccessibility() {
-  const ctx = useContext(AccessibilityContext);
-  if (!ctx) throw new Error('useAccessibility must be used within AccessibilityProvider');
-  return ctx;
 }

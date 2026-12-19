@@ -5,11 +5,11 @@ import { parseCapacity, parsePrice } from '@/lib/schoolPublish';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { ANY_DAY, expandScheduleDays, scheduleDays, type ScheduleDayTimes } from '@/lib/listingForm';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Loader2, ArrowLeft, AlertCircle, X } from 'lucide-react';
+import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
-import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18nContext';
+import { useAuth } from '@/lib/authContext';
 import { StudioFormModal } from '@/components/StudioFormModal';
 import { StudioCreateModal } from '@/components/StudioCreateModal';
 import { AdminTeachersTab } from '@/components/AdminTeachersTab';
@@ -40,7 +40,6 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const ownerActivitySeenKey = `bookaclass-owner-activity-seen:${user?.id ?? user?.email ?? 'admin'}`;
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [pendingBookingCounts, setPendingBookingCounts] = useState<{ trial: number; enrollment: number } | null>(null);
   const [stores, setStores] = useState<Store[]>([]);
   const [storesError, setStoresError] = useState(false);
   const schoolGroups = useMemo(() => [...groupSchools(stores).values()], [stores]);
@@ -55,10 +54,6 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     const lessons = [...saved, ...drafts];
     return lessons.length ? [{ group, lessons }] : [];
   });
-  const pendingStudioCount = new Set([
-    ...pendingSchoolGroups.map((group) => group.school.id),
-    ...pendingStudioLessons.map(({ group }) => group.school.id),
-  ]).size;
   const publishedStoreIds = new Set(stores.filter((store) => store.published_at).map((store) => store.id));
   const [approvingClassId, setApprovingClassId] = useState<string | null>(null);
   const [requests, setRequests] = useState<PreRegistration[]>([]);
@@ -118,20 +113,6 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     const timer = window.setInterval(() => { if (!document.hidden) void fetchRequests(); }, 30_000);
     return () => window.clearInterval(timer);
   }, [fetchRequests]);
-
-  useEffect(() => {
-    let active = true;
-    const refreshCounts = async () => {
-      const [trial, enrollment] = await Promise.all(['trial', 'enrollment'].map((kind) =>
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('kind', kind).eq('status', 'pending')));
-      if (active && !trial.error && !enrollment.error) {
-        setPendingBookingCounts({ trial: trial.count ?? 0, enrollment: enrollment.count ?? 0 });
-      }
-    };
-    void refreshCounts();
-    const timer = window.setInterval(() => { if (!document.hidden) void refreshCounts(); }, 30_000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Store, Loader2 } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import type { SchoolBranchDetails } from '@/lib/supabase';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';

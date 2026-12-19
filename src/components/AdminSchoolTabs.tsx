@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass } from '@/lib/studioClassApproval';
 

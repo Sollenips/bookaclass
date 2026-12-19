@@ -6,7 +6,7 @@ import { WeeklySchedule } from '@/components/WeeklySchedule';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { DescriptionInfo } from '@/components/DescriptionInfo';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 

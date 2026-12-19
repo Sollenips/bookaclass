@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { PRIVACY_POLICY_HTML } from '@/lib/privacyPolicy';
 import { SCHOOL_PRIVACY_HTML } from '@/lib/schoolPrivacy';
 

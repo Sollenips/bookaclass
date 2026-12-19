@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseLessonCost } from '@/lib/listingForm';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 

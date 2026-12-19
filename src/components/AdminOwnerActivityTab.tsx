@@ -3,7 +3,7 @@ import { ChevronDown, Loader2, RefreshCw } from 'lucide-react';
 import { UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseScheduleRows, type ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 import { supabase } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type OwnerActivity = { id: number; store_id: string; school_name: string; owner_email: string | null; field_name: string; old_value: string | null; new_value: string | null; created_at: string };
 

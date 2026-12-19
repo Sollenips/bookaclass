@@ -1,5 +1,5 @@
 import { Instagram } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 const instagramUrl = 'https://www.instagram.com/book.a.class/';
 const tiktokUrl = 'https://www.tiktok.com/@bookaclass';

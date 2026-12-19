@@ -1,5 +1,5 @@
 import { CheckCircle2, Calendar, Home } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type Props = {
   className: string;

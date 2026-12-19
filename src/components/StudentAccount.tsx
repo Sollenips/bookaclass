@@ -1,13 +1,15 @@
-import { BookingQr, loadAttendance } from '@/components/BookingCheckIn';
+import { BookingQr } from '@/components/BookingCheckIn';
+import { loadAttendance } from '@/lib/bookingAttendance';
 import { MemberCalendar } from '@/components/MemberCalendar';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
 import { ArrowRight, CalendarCheck, ChevronDown, Heart, ListChecks, LockKeyhole, Search, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { MapView } from '@/components/MapView';
-import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar, useAuth } from '@/lib/auth';
-import { useI18n } from '@/lib/i18n';
+import { MapView } from '@/components/DeferredMaps';
+import { isStrongPassword, MIN_PASSWORD_LENGTH, PROFILE_AVATARS, profileAvatar } from '@/lib/authUtils';
+import { useAuth } from '@/lib/authContext';
+import { useI18n } from '@/lib/i18nContext';
 import { locatedSchool } from '@/lib/schoolGroups';
 import { supabase, type ClassItem, type RequestKind, type RequestStatus, type Store } from '@/lib/supabase';
 

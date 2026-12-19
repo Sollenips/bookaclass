@@ -5,8 +5,8 @@ import { localizeLessonCost, parseLessonCost } from '@/lib/listingForm';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle2, Home, Info } from 'lucide-react';
 import { supabase, type ClassItem, type ClassSlot, type RequestKind } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
-import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18nContext';
+import { useAuth } from '@/lib/authContext';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 
 type Props = {

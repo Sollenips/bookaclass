@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isUnlimitedAvailability, UNLIMITED_CAPACITY } from '@/lib/availability';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
 
 type InputProps = { value: string; onChange: (value: string) => void; className: string };

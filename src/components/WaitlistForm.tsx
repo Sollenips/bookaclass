@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle2, Home, Info } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 
 type Props = {

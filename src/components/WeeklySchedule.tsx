@@ -1,4 +1,4 @@
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 
 export function WeeklySchedule({ schedule }: { schedule: string }) {

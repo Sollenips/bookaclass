@@ -1,7 +1,7 @@
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { useCallback, useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Accessibility, Plus, Trash2 } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';

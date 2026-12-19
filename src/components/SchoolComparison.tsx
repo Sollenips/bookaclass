@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Scale, X } from 'lucide-react';
 import { MonthlyPackageDisclosure } from '@/components/MonthlyPackagePrices';
 import { isClassFull } from '@/lib/availability';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { localizeLessonCost } from '@/lib/listingForm';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
 import { WeeklySchedule } from '@/components/WeeklySchedule';

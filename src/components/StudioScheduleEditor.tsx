@@ -1,21 +1,7 @@
-import type { ScheduleTiming } from '@/lib/listingForm';
+import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
 import { Plus, Trash2 } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
-import type { ScheduleDisplayRow } from '@/lib/scheduleDisplay';
-
-export type StudioScheduleRow = ScheduleDisplayRow & ScheduleTiming & { id: string };
-
-export const newStudioScheduleRow = (): StudioScheduleRow => ({
-  id: crypto.randomUUID(),
-  lesson: '',
-  day: '',
-  time: '',
-  ages: '',
-  cost: '',
-  availability: '',
-  duration: '',
-});
 
 type Props = {
   rows: StudioScheduleRow[];

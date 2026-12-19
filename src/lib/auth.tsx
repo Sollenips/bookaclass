@@ -1,43 +1,7 @@
-import { BookOpen, Heart, Music, Star, UserRound } from 'lucide-react';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { authStorageKey, supabase } from '@/lib/supabase';
-import type { Session, User } from '@supabase/supabase-js';
-
-export const MIN_PASSWORD_LENGTH = 8;
-const PASSWORD_REQUIREMENTS = [/\p{Nd}/u, /[\p{P}\p{S}]/u];
-
-export function isStrongPassword(password: string) {
-  return [...password].length >= MIN_PASSWORD_LENGTH && PASSWORD_REQUIREMENTS.every((rule) => rule.test(password));
-}
-
-export const PROFILE_AVATARS = [
-  { id: 'person', label: 'student.avatarPerson', Icon: UserRound },
-  { id: 'star', label: 'student.avatarStar', Icon: Star },
-  { id: 'music', label: 'student.avatarMusic', Icon: Music },
-  { id: 'book', label: 'student.avatarBook', Icon: BookOpen },
-  { id: 'heart', label: 'student.avatarHeart', Icon: Heart },
-] as const;
-
-export function profileAvatar(id: unknown) {
-  return PROFILE_AVATARS.find((avatar) => avatar.id === id) ?? PROFILE_AVATARS[0];
-}
-
-type AuthCtx = {
-  session: Session | null;
-  user: User | null;
-  loading: boolean;
-  isAdmin: boolean;
-  ownedStoreId: string | null;
-  roleLoading: boolean;
-  roleError: boolean;
-  isMember: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, emailRedirectTo?: string, fullName?: string, memberLegalVersion?: string) => Promise<boolean>;
-  signingOut: boolean;
-  signOut: () => Promise<void>;
-};
-
-const Ctx = createContext<AuthCtx | null>(null);
+import { AuthContext } from '@/lib/authContext';
+import type { Session } from '@supabase/supabase-js';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -145,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider
+    <AuthContext.Provider
       value={{
         session,
         user: session?.user ?? null,
@@ -162,12 +126,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </Ctx.Provider>
+    </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
 }

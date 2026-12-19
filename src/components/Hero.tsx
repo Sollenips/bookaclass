@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight, CalendarCheck, Clock3, MapPin, Search, Sparkles, UsersRound, X } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
 import './HeroCollage.css';

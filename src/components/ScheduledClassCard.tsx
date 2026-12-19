@@ -5,7 +5,7 @@ import { isUnlimitedCapacity } from '@/lib/availability';
 import { useState, type ReactNode } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
 import { CATEGORY_COLORS } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { WeeklySchedule } from '@/components/WeeklySchedule';
 import { DescriptionInfo } from '@/components/DescriptionInfo';
 import { getClassSpecificDescription } from '@/lib/descriptions';

@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { I18nContext, type Lang } from '@/lib/i18nContext';
 
-export type Lang = 'en' | 'el';
 
 type Dict = Record<string, { en: string; el: string }>;
 
@@ -965,10 +965,6 @@ const dict: Dict = {
   'auth.needAccount': { en: 'Invited as a studio owner? Create your account', el: 'Προσκληθήκατε ως ιδιοκτήτης στούντιο; Δημιουργήστε λογαριασμό' },
 };
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string, params?: Record<string, string | number>) => string; tCat: (cat: string, language?: Lang) => string; tArea: (area: string) => string };
-
-const I18nContext = createContext<Ctx | null>(null);
-
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('byc-lang') : null;
@@ -1000,10 +996,4 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       {children}
     </I18nContext.Provider>
   );
-}
-
-export function useI18n() {
-  const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error('useI18n must be used within I18nProvider');
-  return ctx;
 }

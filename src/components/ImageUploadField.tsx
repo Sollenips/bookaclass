@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Loader2, ImagePlus, Trash2, AlertCircle } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { validateStudioImage, uploadStudioImage } from '@/lib/studioImageUpload';
 
 type Props = {

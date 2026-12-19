@@ -1,5 +1,5 @@
 import { GreekFlag, UkFlag } from '@/components/FlagIcons';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 export function LanguageFlags() {
   const { lang, setLang } = useI18n();

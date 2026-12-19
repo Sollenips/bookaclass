@@ -2,9 +2,10 @@ import { SocialLinks } from '@/components/SocialLinks';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LayoutDashboard, ChevronDown, LogIn, Eye, ListChecks, UserPlus, Store as StoreIcon } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
-import { useI18n } from '@/lib/i18n';
-import { profileAvatar, useAuth } from '@/lib/auth';
-import { useAccessibility } from '@/lib/accessibility';
+import { useI18n } from '@/lib/i18nContext';
+import { profileAvatar } from '@/lib/authUtils';
+import { useAuth } from '@/lib/authContext';
+import { useAccessibility } from '@/lib/accessibilityContext';
 import { LanguageFlags } from '@/components/LanguageFlags';
 
 type Props = {

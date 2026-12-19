@@ -2,7 +2,7 @@ import { packageLabel } from '@/lib/monthlyPackages';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase, type Booking, type ClassItem, type RequestKind, type RequestStatus } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type Props = {
   kind: RequestKind;

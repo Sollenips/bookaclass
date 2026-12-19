@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Loader2, Check, Undo2, EyeOff } from 'lucide-react';
 import { supabase, type Teacher, type TeacherStatus } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { TeacherAvatar } from '@/components/TeacherAvatar';

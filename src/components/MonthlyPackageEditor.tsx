@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { PACKAGE_GROUPS, PACKAGE_KEYS, packageKey, type MonthlyPackages } from '@/lib/monthlyPackages';
 import { supabase, type ClassItem } from '@/lib/supabase';
 

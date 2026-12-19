@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, Cookie, X } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { clearRecommendations, CONSENT_KEY, CONSENT_VERSION, readConsent, type CookieConsent } from '@/lib/classRecommendations';
 
 type CookieContextValue = { openSettings: () => void; openPolicy: () => void };

@@ -1,5 +1,5 @@
 import type { TeacherStatus } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 const STYLES: Record<TeacherStatus, string> = {
   draft: 'bg-stone-100 text-stone-600',

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 
 type Props = {

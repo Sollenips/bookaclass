@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/lib/auth';
+import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/lib/authUtils';
 import { supabase, verifyAccountPassword } from '@/lib/supabase';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-stone-200 px-3 py-2';

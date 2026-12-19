@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, CalendarDays, Clock3, RefreshCw, ScanLine, UsersRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type Session = { class_id: string; title: string; school: string; area: string; starts_at: string; ends_at: string };
 type LiveBooking = {

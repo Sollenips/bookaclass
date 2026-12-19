@@ -1,9 +1,10 @@
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
-import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews, useSchoolReviews } from '@/components/SchoolReviews';
+import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews } from '@/components/SchoolReviews';
+import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
@@ -15,7 +16,7 @@ import { ClassCard } from '@/components/ClassCard';
 import { ClassDetail } from '@/components/ClassDetail';
 import { RequestForm, RequestSuccess } from '@/components/RequestForm';
 import { WaitlistForm } from '@/components/WaitlistForm';
-import { MapView, SchoolLocationMap } from '@/components/MapView';
+import { MapView, SchoolLocationMap } from '@/components/DeferredMaps';
 import { StudentAccount, type AccountSection } from '@/components/StudentAccount';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
@@ -24,9 +25,9 @@ import { ClassRecommendations } from '@/components/ClassRecommendations';
 import { rememberInterest, resolveInterest } from '@/lib/classRecommendations';
 import { StudioListingModal } from '@/components/StudioListingModal';
 import { AuthPage } from '@/components/AuthPage';
-import { PartnerPortal } from '@/components/PartnerPortal';
-import { AdminDashboard } from '@/components/AdminDashboard';
-import { StudioOwnerDashboard } from '@/components/StudioOwnerDashboard';
+import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
+
+const PartnerPortal = lazy(() => import('@/components/PartnerPortal').then((module) => ({ default: module.PartnerPortal })));
 import { CATEGORY_COLORS, matchesInterest } from '@/lib/constants';
 import {
   CLASS_GROUPS,
@@ -41,8 +42,10 @@ import {
 } from '@/lib/classSearch';
 import { areasMatch } from '@/lib/areas';
 import { AccessibilityProvider } from '@/lib/accessibility';
-import { AuthProvider, useAuth } from '@/lib/auth';
-import { I18nProvider, useI18n } from '@/lib/i18n';
+import { AuthProvider } from '@/lib/auth';
+import { useAuth } from '@/lib/authContext';
+import { I18nProvider } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { signupReturn, supabase, STORE_DISPLAY_FIELDS, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
 
 function groupClassSchedules(lessons: ClassItem[]) {
@@ -1041,7 +1044,7 @@ function AppContent() {
           );
         }
         return isAdmin
-          ? <AdminDashboard
+          ? <Suspense fallback={<PanelLoading />}><AdminDashboard
               onBack={() => {
                 clearFilters();
                 setBrowseMode('home');
@@ -1050,8 +1053,8 @@ function AppContent() {
                 void fetchClasses();
               }}
               onPublicationChanged={() => void fetchClasses(true)}
-            />
-          : <StudioOwnerDashboard onBack={() => goTo('browse')} />;
+            /></Suspense>
+          : <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={() => goTo('browse')} /></Suspense>;
       default:
         return renderHome();
     }
@@ -1110,7 +1113,7 @@ function App() {
       <CookieConsentProvider>
       <AuthProvider>
         <AccessibilityProvider>
-          {partnerPortal ? <PartnerPortal /> : <AppContent />}
+          {partnerPortal ? <Suspense fallback={<PanelLoading />}><PartnerPortal /></Suspense> : <AppContent />}
         </AccessibilityProvider>
       </AuthProvider>
       </CookieConsentProvider>

@@ -3,7 +3,7 @@ import { Loader2, AlertCircle, X, Check, UserRound } from 'lucide-react';
 import { supabase, type ClassItem, type Teacher, type TeacherInput } from '@/lib/supabase';
 import { AGE_GROUPS, QUALIFICATIONS } from '@/lib/constants';
 import { ImageUploadField } from '@/components/ImageUploadField';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import {
   ageGroupsFromRange,
   parseQualifications,

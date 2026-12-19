@@ -1,6 +1,6 @@
 import { ScheduleTimeInput } from '@/components/ScheduleInputs';
 import { Plus, X } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 export type SlotDraft = { weekday: number; time: string };
 

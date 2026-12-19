@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { geocodeAddress } from '@/lib/geocode';
 import { schoolApplicationPhotoUrl } from '@/lib/studioImageUpload';
 import { planClasses, scheduledClassFields, requestScheduleRows, type PlannedClass } from '@/lib/schoolPublish';

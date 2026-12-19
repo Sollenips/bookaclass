@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/authContext';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { localizeLessonCost } from '@/lib/listingForm';
@@ -13,7 +13,8 @@ import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { BookaclassShareButton } from '@/components/BookaclassShareButton';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
-import { normalizeSchoolReviews, SchoolReviewRating, type SchoolReview } from '@/components/SchoolReviews';
+import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
+import { SchoolReviewRating } from '@/components/SchoolReviews';
 
 type Props = {
   onBack: () => void;

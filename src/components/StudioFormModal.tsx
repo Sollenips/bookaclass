@@ -2,8 +2,8 @@ import { MonthlyPackageEditor } from '@/components/MonthlyPackageEditor';
 import { useEffect, useState } from 'react';
 import { Loader2, AlertCircle, Eye, EyeOff, X } from 'lucide-react';
 import { supabase, type ClassItem, type Store } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
-import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18nContext';
+import { useAuth } from '@/lib/authContext';
 import { geocodeAddress } from '@/lib/geocode';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import { combineScheduleDays, emptyListingValues, expandScheduleDays, type ListingFormValues } from '@/lib/listingForm';
@@ -11,7 +11,8 @@ import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { localizeScheduleDays, scheduleRowsForEditing } from '@/lib/scheduleDisplay';
-import { newStudioScheduleRow, StudioScheduleEditor, type StudioScheduleRow } from '@/components/StudioScheduleEditor';
+import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
+import { StudioScheduleEditor } from '@/components/StudioScheduleEditor';
 
 type Props = {
   store: Store | null;

@@ -2,9 +2,10 @@ import './MemberAuthBackground.css';
 import { MEMBER_LEGAL_VERSION, MemberLegalDialog } from '@/components/MemberLegalPage';
 import { useState } from 'react';
 import { CalendarCheck, Loader2, AlertCircle } from 'lucide-react';
-import { isStrongPassword, MIN_PASSWORD_LENGTH, useAuth } from '@/lib/auth';
+import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/lib/authUtils';
+import { useAuth } from '@/lib/authContext';
 import { signInAsAdmin } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type Props = {
   onBack: () => void;

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import { supabase, type WaitlistEntry, type WaitlistStatus } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 type Entry = WaitlistEntry & {
   class: { title: string } | null;

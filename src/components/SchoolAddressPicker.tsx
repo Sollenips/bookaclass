@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Loader2, MapPin } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 
 type Point = { latitude: number; longitude: number };

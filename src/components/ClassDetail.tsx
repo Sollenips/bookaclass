@@ -6,12 +6,13 @@ import { formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { ArrowLeft, MapPin, Clock, Users, Euro, Calendar, User, Accessibility, ExternalLink } from 'lucide-react';
 import type { ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { TeamSection } from '@/components/TeamSection';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { getClassSpecificDescription } from '@/lib/descriptions';
-import { SchoolReviews, type SchoolReview } from '@/components/SchoolReviews';
-import { SchoolLocationMap } from '@/components/MapView';
+import { SchoolReviews } from '@/components/SchoolReviews';
+import { type SchoolReview } from '@/lib/schoolReviews';
+import { SchoolLocationMap } from '@/components/DeferredMaps';
 
 type Props = {
   cls: ClassItem;

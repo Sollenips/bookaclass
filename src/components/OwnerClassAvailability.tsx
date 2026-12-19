@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { supabase } from '@/lib/supabase';
 
 export function OwnerClassAvailability({ id, capacity, onSaved }: {

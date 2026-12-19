@@ -1,7 +1,7 @@
 import { SocialLinks } from '@/components/SocialLinks';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useState } from 'react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 import { CookieFooterLinks } from '@/components/CookieConsent';
 

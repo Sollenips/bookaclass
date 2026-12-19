@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, type PreRegistration } from '@/lib/supabase';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
 import { combineScheduleDays, emptyListingValues, expandScheduleDays, formatSchedule, type ListingFormValues } from '@/lib/listingForm';
 import { schoolApplicationPhotoUrl } from '@/lib/studioImageUpload';

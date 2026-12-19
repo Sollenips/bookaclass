@@ -1,7 +1,7 @@
 import './HowItWorks.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, CalendarDays, MapPin, Search, Star, Store } from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 
 const STEPS = [
   { icon: Search, en: 'CLICK', el: '\u0392\u03c1\u03b5\u03c2', title: 'how.s1.title', desc: 'how.s1.desc' },

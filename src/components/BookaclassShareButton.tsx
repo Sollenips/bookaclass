@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18nContext';
 import './BookaclassShareButton.css';
 
 export function BookaclassShareButton({ label }: { label?: string }) {
