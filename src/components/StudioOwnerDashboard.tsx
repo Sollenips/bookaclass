@@ -520,6 +520,8 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
         <StudioFormModal
           addClass={studioFormMode === 'add-class'}
           store={store}
+          ownerMode
+          schoolClasses={classes ?? undefined}
           onClose={() => setStudioFormMode(null)}
           onSaved={() => {
             setStudioFormMode(null);

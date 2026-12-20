@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
@@ -306,17 +306,18 @@ export function StudiosTab({
             {t('admin.noPublishedSchools')}
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(108px,128px))] items-start gap-2 sm:gap-3">
             {sortedAreas.map(([area, schools]) => (
-              <details key={area} className="overflow-hidden rounded-xl border border-teal-100 bg-white">
-                <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-inset focus-visible:outline-teal-700">
-                  <span className="ml-1">{area}</span>
-                  <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs">{schools.length}</span>
+              <details key={area} className="group min-w-0 overflow-hidden rounded-xl border border-teal-100 bg-white shadow-sm open:col-span-2">
+                <summary className="relative flex min-h-24 cursor-pointer list-none flex-col items-center justify-center gap-1.5 px-4 py-2.5 text-center text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-teal-600 transition-transform group-open:rotate-90" aria-hidden="true" />
+                  <span className="break-words leading-tight">{area}</span>
+                  <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs tabular-nums">{schools.length}</span>
                 </summary>
-                <ul className="divide-y divide-stone-200 border-t border-teal-100">
-                  {schools.sort((first, second) => alphabetical.compare(first.school.name, second.school.name)).map((group) => (
-                    <li key={group.school.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                      <div>
+                <ul className="divide-y divide-stone-200 border-t border-teal-100 bg-teal-50/30">
+                  {[...schools].sort((first, second) => alphabetical.compare(first.school.name, second.school.name)).map((group) => (
+                    <li key={group.school.id} className="flex flex-wrap items-center justify-between gap-1 px-3 py-2.5">
+                      <div className="min-w-0 break-words">
                         <p className="text-sm font-semibold text-stone-900">{group.school.name}</p>
                         <p className="mt-0.5 text-xs text-stone-500">
                           {group.school.address}

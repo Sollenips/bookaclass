@@ -12,6 +12,7 @@ import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { localizeScheduleDays, parseScheduleRows, scheduleRowsForEditing } from '@/lib/scheduleDisplay';
 import { schoolLessonUpdates, syncSchoolLessons } from '@/lib/syncSchoolLessons';
+import { planClasses, scheduledClassFields } from '@/lib/schoolPublish';
 import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
 import { StudioScheduleEditor } from '@/components/StudioScheduleEditor';
 
@@ -22,6 +23,7 @@ type Props = {
   onAddBranch?: () => void;
   schoolGroup?: SchoolGroup;
   schoolClasses?: ClassItem[];
+  ownerMode?: boolean;
   showOwnerInvite?: boolean;
   onClassPublished?: () => void;
   onClose: () => void;
@@ -53,7 +55,7 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
   schedule: [],
 });
 
-export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, onClassPublished, showOwnerInvite = false, addClass = false, onClose, onSaved }: Props) {
+export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, ownerMode = false, onClassPublished, showOwnerInvite = false, addClass = false, onClose, onSaved }: Props) {
   const { t, lang } = useI18n();
   const el = lang === 'el';
   const { session, isAdmin } = useAuth();
@@ -269,8 +271,9 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
 
     let lessonUpdates: ReturnType<typeof schoolLessonUpdates> = [];
     try {
-      if (store && schoolGroup && schoolClasses) {
-        lessonUpdates = schoolLessonUpdates(loaded.rows, parseScheduleRows(weeklySchedule) ?? [], schoolClasses);
+      if (ownerMode && (!store || !schoolClasses)) throw new Error(t('admin.errorSave'));
+      if (store && (schoolGroup || ownerMode) && schoolClasses) {
+        lessonUpdates = schoolLessonUpdates(loaded.rows, parseScheduleRows(weeklySchedule) ?? [], schoolClasses, ownerMode);
       }
     } catch (error) {
       setError(error instanceof Error ? error.message : t('admin.errorSave'));
@@ -303,8 +306,8 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
     let res;
     if (store) {
       const ids = schoolGroup ? [...schoolGroup.storeIds] : [store.id];
-      const profile = schoolGroup ? { ...payload, weekly_schedule: undefined } : payload;
-      const result = addClass && schoolGroup ? { error: null, data: ids.map(id => ({ id })) }
+      const profile = schoolGroup || ownerMode ? { ...payload, weekly_schedule: undefined } : payload;
+      const result = addClass && (schoolGroup || ownerMode) ? { error: null, data: ids.map(id => ({ id })) }
         : await supabase.from('stores').update(addClass ? { weekly_schedule: weeklySchedule } : profile).in('id', ids).select('id');
       if (!result.error && result.data?.length !== ids.length) {
         setError(t('admin.errorSave'));
@@ -322,7 +325,23 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       return;
     }
 
-    if (store && schoolGroup) {
+    if (store && ownerMode && schoolClasses) {
+      try {
+        const plans = planClasses(parseScheduleRows(weeklySchedule) ?? []);
+        const titleKey = (value: string) => value.trim().normalize('NFC').toLowerCase();
+        const additions = plans.filter((plan) => !schoolClasses.some((cls) => titleKey(cls.title) === titleKey(plan.title)))
+          .map((plan) => ({ ...plan, ...scheduledClassFields(store.id, plan) }));
+        const { data, error: syncError } = await supabase.rpc('owner_save_school_schedule', {
+          p_store_id: store.id, p_weekly_schedule: weeklySchedule, p_lessons: lessonUpdates, p_new_lessons: additions,
+        });
+        if (syncError || data !== lessonUpdates.length + additions.length) throw syncError ?? new Error('Sync failed');
+      } catch {
+        setError(el ? 'Δεν αποθηκεύτηκαν τα μαθήματα. Δοκιμάστε ξανά ή επικοινωνήστε με την υποστήριξη.'
+          : 'Lessons could not be saved. Please retry or contact support.');
+        setSaving(false);
+        return;
+      }
+    } else if (store && schoolGroup) {
       try {
         await syncSchoolLessons([...schoolGroup.storeIds], weeklySchedule, lessonUpdates);
       } catch {

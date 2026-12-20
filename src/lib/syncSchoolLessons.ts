@@ -3,19 +3,19 @@ import { supabase, type ClassItem, type SubmittedScheduleRow } from '@/lib/supab
 
 const titleKey = (title: string) => title.trim().normalize('NFC').toLowerCase();
 type LessonUpdate = ReturnType<typeof scheduledClassFields> & {
-  id: string; weekly_schedule: string; capacity: number; age_min: number;
+  id: string; title: string; weekly_schedule: string; capacity: number; age_min: number;
   age_max: number | null; price_eur: number; duration_minutes: number;
 };
 
 /** Only changed, already-published lessons are synchronized. New lessons still need approval. */
-export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: SubmittedScheduleRow[], classes: ClassItem[]) {
+export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: SubmittedScheduleRow[], classes: ClassItem[], reconcile = false) {
   const previous = planClasses(before);
   const next = planClasses(after);
   const updates: LessonUpdate[] = [];
   for (const lesson of next) {
-    if (previous.some((p) => JSON.stringify(p) === JSON.stringify(lesson))) continue;
+    if (!reconcile && previous.some((p) => JSON.stringify(p) === JSON.stringify(lesson))) continue;
     const title = titleKey(lesson.title);
-    const matches = classes.filter((c) => c.published_at && titleKey(c.title) === title);
+    const matches = classes.filter((c) => (reconcile || c.published_at) && titleKey(c.title) === title);
     if (!matches.length) continue;
     const plans = next.filter((p) => titleKey(p.title) === title);
     const candidates = matches.length === 1 && plans.length === 1 ? matches
@@ -29,18 +29,18 @@ export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: Submi
     const oldPlans = previous.filter((p) => titleKey(p.title) === title);
     const old = oldPlans.length === 1 ? oldPlans[0] : oldPlans.find((p) =>
       p.age_min === lesson.age_min && p.age_max === lesson.age_max);
-    if (!old) throw new Error('Ambiguous lesson: ' + lesson.title);
-    const scheduleChanged = old.weekly_schedule !== lesson.weekly_schedule;
-    const agesChanged = old.submitted.ages !== lesson.submitted.ages;
-    const costChanged = old.submitted.cost !== lesson.submitted.cost;
-    const capacityChanged = old.submitted.availability !== lesson.submitted.availability;
+    if (!old && !reconcile) throw new Error('Ambiguous lesson: ' + lesson.title);
+    const scheduleChanged = reconcile || old?.weekly_schedule !== lesson.weekly_schedule;
+    const agesChanged = reconcile || old?.submitted.ages !== lesson.submitted.ages;
+    const costChanged = reconcile || old?.submitted.cost !== lesson.submitted.cost;
+    const capacityChanged = reconcile || old?.submitted.availability !== lesson.submitted.availability;
     const merged = { ...lesson, submitted: {
-      ages: agesChanged ? lesson.submitted.ages : existing.schedule_ages ?? old.submitted.ages,
-      cost: costChanged ? lesson.submitted.cost : existing.schedule_cost ?? old.submitted.cost,
-      availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old.submitted.availability,
+      ages: agesChanged ? lesson.submitted.ages : existing.schedule_ages ?? old?.submitted.ages ?? '',
+      cost: costChanged ? lesson.submitted.cost : existing.schedule_cost ?? old?.submitted.cost ?? '',
+      availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old?.submitted.availability ?? '',
     } };
     updates.push({
-      id: existing.id, ...scheduledClassFields(existing.store_id, merged),
+      id: existing.id, title: existing.title, ...scheduledClassFields(existing.store_id, merged),
       weekly_schedule: scheduleChanged ? lesson.weekly_schedule || '-' : existing.weekly_schedule || '-',
       capacity: capacityChanged ? lesson.capacity : existing.capacity,
       age_min: agesChanged ? lesson.age_min : existing.age_min,
