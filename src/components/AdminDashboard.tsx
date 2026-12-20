@@ -21,6 +21,7 @@ import { AdminLiveActivity } from '@/components/AdminLiveActivity';
 import { AdminShell, type AdminTab } from '@/components/AdminShell';
 import { AdminOverview } from '@/components/AdminOverview';
 import { AdminReviewsTab } from '@/components/AdminReviewsTab';
+import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
@@ -350,7 +351,8 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             <p>{user?.email}</p>
             <button type="button" onClick={() => void signOut()} disabled={signingOut} className="rounded-lg border border-teal-300 px-4 py-2 font-semibold">{t('auth.signOut')}</button>
           </section>
-        ) : tab === 'live' ? <AdminLiveActivity /> : loading ? (
+        ) : tab === 'support' ? <SchoolSupportCenter greek={lang === 'el'} role="admin" />
+          : tab === 'live' ? <AdminLiveActivity /> : loading ? (
           <div className="flex items-center justify-center py-20 text-stone-400">
             <Loader2 className="w-8 h-8 animate-spin" />
           </div>

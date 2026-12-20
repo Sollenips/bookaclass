@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAdminNotifications } from '@/components/useAdminNotifications';
 import { BarChart3, Bell, CalendarDays, ChevronDown, Home, LogOut, Menu, Settings, Store, UserCircle, UsersRound, ClipboardList, GraduationCap, ListChecks, Clock3, Star } from 'lucide-react';
 import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
+import { useSupportUnread } from '@/components/useSupportUnread';
+import { LifeBuoy } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews';
+export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
 
 export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut, signingOut, children }: {
   greek: boolean; tab: AdminTab; onTab: (tab: AdminTab) => void; unread: number; email?: string;
@@ -12,6 +14,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const [menu, setMenu] = useState(false);
   const tr = (el: string, en: string) => greek ? el : en;
   const { counts, markSeen } = useAdminNotifications(email);
+  const supportUnread = useSupportUnread('admin');
   const bell = useRef<HTMLDetailsElement>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
@@ -28,6 +31,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
     { key: 'trials', label: tr('Δωρεάν δοκιμαστικά', 'Free trials'), icon: CalendarDays },
     { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
+    { key: 'support', label: tr('Μηνύματα υποστήριξης', 'Support messages'), icon: LifeBuoy },
   ] as const;
   const extra = [
     { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
@@ -40,6 +44,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'settings', label: tr('Ρυθμίσεις λογαριασμού', 'Account settings'), icon: Settings },
   ] as const;
   const noticeItems: { key: AdminTab; label: string; count: number }[] = [
+    { key: 'support', label: tr('Μηνύματα υποστήριξης', 'Support messages'), count: supportUnread },
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), count: counts.requests },
     { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), count: counts.reviews },
     { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), count: counts.waitlist },

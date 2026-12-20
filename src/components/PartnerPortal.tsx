@@ -13,6 +13,8 @@ import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 import { CookieFooterLinks } from '@/components/CookieConsent';
+import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
+import { useSupportUnread } from '@/components/useSupportUnread';
 
 type BookingRow = {
   id: string;
@@ -154,7 +156,8 @@ export function PartnerPortal() {
   const { loading, roleLoading, user, session, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
-  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account'>('schedule');
+  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account' | 'support'>('schedule');
+  const supportUnread = useSupportUnread('owner', ownedStoreId);
   const [checkInId, setCheckInId] = useState(() => new URLSearchParams(location.search).get('check-in'));
   const [adminLogin, setAdminLogin] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null);
@@ -174,6 +177,7 @@ export function PartnerPortal() {
     stats: el ? 'Στατιστικά' : 'Statistics',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
     account: el ? 'Ο λογαριασμός μου' : 'My account',
+    support: el ? 'Βοήθεια' : 'Support',
   };
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
@@ -237,7 +241,7 @@ export function PartnerPortal() {
               {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (
                 <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}
                   className={section === id ? 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white' : 'rounded-lg border border-teal-100 bg-white px-4 py-2 text-sm font-semibold text-teal-900'}>
-                  {sections[id]}
+                  {sections[id]}{id === 'support' && supportUnread > 0 && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-900">{supportUnread}</span>}
                 </button>
               ))}
             </nav>
@@ -246,7 +250,8 @@ export function PartnerPortal() {
                 {el ? 'Ο κωδικός ενημερώθηκε.' : 'Your password was updated.'}
               </p>
             )}
-            {section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded /></Suspense>
+            {section === 'support' ? <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8"><SchoolSupportCenter key={ownedStoreId} greek={el} role="owner" storeId={ownedStoreId} /></div>
+              : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded /></Suspense>
               : section === 'account' && user.email ? (
                 <div className="px-4">
                   <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />
