@@ -83,7 +83,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
             <h1 className="text-xl font-bold text-white">
               {isSignUp ? t(student ? 'student.signup' : 'auth.signUpTitle') : t('auth.signIn')}
             </h1>
-            {partnerOnly && <p className="mt-2 text-sm text-teal-50">{lang === 'el' ? 'Για ιδιοκτήτες σχολών και διαχειριστές' : 'For school owners and administrators'}</p>}
+            {partnerOnly && <p className="mt-2 text-sm text-teal-50">{lang === 'el' ? 'Για ιδιοκτήτες σχολών' : 'For school owners'}</p>}
             {studentSignup && <p className="mt-2 text-sm leading-relaxed text-teal-50">{t('student.benefits')}</p>}
           </div>
 
