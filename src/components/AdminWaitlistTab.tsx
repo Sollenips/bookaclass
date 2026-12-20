@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { CalendarDays, Clock3, Loader2, Trash2, UsersRound } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react';
 import { supabase, type ClassItem, type WaitlistEntry, type WaitlistStatus } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
-import { localizeScheduleDays } from '@/lib/scheduleDisplay';
-import { isUnlimitedCapacity } from '@/lib/availability';
+import { AdminWaitlistClassCard } from '@/components/AdminWaitlistClassCard';
 
 type Entry = WaitlistEntry & {
-  class: Pick<ClassItem, 'id' | 'title' | 'weekly_schedule' | 'age_min' | 'age_max' | 'price_eur' | 'capacity' | 'image_url'> | null;
+  class: Pick<ClassItem, 'id' | 'title' | 'category' | 'weekly_schedule' | 'age_min' | 'age_max' | 'price_eur' | 'schedule_cost' | 'capacity' | 'image_url'> | null;
   store: { name: string; area: string; image_url: string | null } | null;
 };
 
@@ -25,7 +24,7 @@ export function AdminWaitlistTab() {
     setError(null);
     const { data, error: fetchError } = await supabase
       .from('waitlist_entries')
-      .select('*, class:classes(id,title,weekly_schedule,age_min,age_max,price_eur,capacity,image_url), store:stores(name,area,image_url)')
+      .select('*, class:classes(id,title,category,weekly_schedule,age_min,age_max,price_eur,schedule_cost,capacity,image_url), store:stores(name,area,image_url)')
       .order('created_at', { ascending: false });
     if (fetchError) setError(t('adminWaitlist.loadError'));
     else setEntries((data ?? []) as Entry[]);
@@ -96,31 +95,12 @@ export function AdminWaitlistTab() {
 
       {!loading && waitingClasses.length > 0 && <section className="mb-5 space-y-3">
         <h2 className="text-base font-bold text-teal-950">{lang === 'el' ? 'Μαθήματα με λίστα αναμονής' : 'Classes with a waitlist'}</h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {waitingClasses.map(({ entry, count }) => {
-            const lesson = entry.class;
-            const cover = lesson?.image_url || entry.store?.image_url;
-            return <article key={entry.class_id} className="flex min-w-0 gap-3 rounded-xl border border-teal-100 bg-white p-3 shadow-sm">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-100">
-                {cover ? <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  : <CalendarDays className="h-6 w-6 text-stone-400" />}
-              </div>
-              <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="text-sm font-bold text-teal-950">{lesson?.title ?? '—'}</h3>
-                <p className="text-xs text-stone-600">{entry.store?.name ?? '—'}{entry.store?.area ? ` · ${entry.store.area}` : ''}</p>
-                {lesson && <>
-                  <p className="flex items-start gap-1 text-xs text-stone-600"><Clock3 className="h-3.5 w-3.5 shrink-0" />{localizeScheduleDays(lesson.weekly_schedule, t)}</p>
-                  <p className="text-xs text-stone-600">{lesson.age_min}{lesson.age_max == null ? '+' : `–${lesson.age_max}`} · {lesson.price_eur} €</p>
-                  <p className="text-xs text-stone-600">{lang === 'el' ? 'Θέσεις' : 'Places'} {isUnlimitedCapacity(lesson.capacity) ? '∞' : lesson.capacity}</p>
-                </>}
-                <button type="button" onClick={() => setSelectedClass(selectedClass === entry.class_id ? null : entry.class_id)}
-                  aria-pressed={selectedClass === entry.class_id}
-                  className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100">
-                  <UsersRound className="h-3.5 w-3.5" />{count} {lang === 'el' ? 'σε αναμονή' : 'waiting'}
-                </button>
-              </div>
-            </article>;
-          })}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {waitingClasses.map(({ entry, count }) => (
+            <AdminWaitlistClassCard key={entry.class_id} lesson={entry.class} school={entry.store}
+              count={count} selected={selectedClass === entry.class_id}
+              onSelect={() => setSelectedClass(selectedClass === entry.class_id ? null : entry.class_id)} />
+          ))}
         </div>
         {selectedClass && <button type="button" onClick={() => setSelectedClass(null)} className="text-sm font-semibold text-teal-700 underline">
           {lang === 'el' ? 'Εμφάνιση όλων των εγγραφών' : 'Show all entries'}
