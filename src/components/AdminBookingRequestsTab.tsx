@@ -1,5 +1,6 @@
 import { packageLabel } from '@/lib/monthlyPackages';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { rejectedBookingExpiresAt, isBookingVisible } from '@/lib/bookingVisibility';
 import { Loader2 } from 'lucide-react';
 import { supabase, type Booking, type ClassItem, type RequestKind, type RequestStatus } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
@@ -26,11 +27,30 @@ export function AdminBookingRequestsTab({ kind, bookings, classes, onChanged, on
   const { t } = useI18n();
   const [filter, setFilter] = useState<RequestStatus | 'all'>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const refreshTime = () => setNow(Date.now());
+    const nextExpiry = bookings
+      .map(rejectedBookingExpiresAt)
+      .filter((time): time is number => time !== null && time > now)
+      .reduce((earliest, time) => Math.min(earliest, time), Infinity);
+    const timer = Number.isFinite(nextExpiry)
+      ? window.setTimeout(refreshTime, Math.max(0, nextExpiry - Date.now()))
+      : undefined;
+    window.addEventListener('focus', refreshTime);
+    document.addEventListener('visibilitychange', refreshTime);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('focus', refreshTime);
+      document.removeEventListener('visibilitychange', refreshTime);
+    };
+  }, [bookings, now]);
   const classMap = new Map(classes.map((c) => [c.id, c]));
 
   // Older "confirmed" bookings are treated as approved
   const norm = (s: string) => (s === 'confirmed' ? 'approved' : s);
-  const rows = bookings.filter((b) => b.kind === kind && (filter === 'all' || norm(b.status) === filter));
+  const rows = bookings.filter((b) => b.kind === kind && isBookingVisible(b, now) && (filter === 'all' || norm(b.status) === filter));
 
   const setStatus = async (b: Booking, status: RequestStatus) => {
     setBusyId(b.id);

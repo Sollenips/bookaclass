@@ -15,6 +15,7 @@ import { BookaclassShareButton } from '@/components/BookaclassShareButton';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 import { SchoolReviewRating } from '@/components/SchoolReviews';
+import { OwnerLocationSidebar } from '@/components/OwnerLocationSidebar';
 
 type Props = {
   onBack: () => void;
@@ -111,7 +112,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
 
   return (
     <div className={embedded ? undefined : 'min-h-[calc(100vh-4rem)] bg-stone-50'}>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex items-center justify-between mb-2">
           <button
             onClick={onBack}
@@ -152,8 +153,9 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
             </button> : <p className="text-sm">{t('owner.noStudio')}</p>}
           </div>
         ) : (
-          <div className="space-y-10">
-            <section className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex sm:flex-wrap sm:gap-4 sm:p-5">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="contents lg:block lg:min-w-0 lg:space-y-10">
+            <section className="order-1 grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex sm:flex-wrap sm:gap-4 sm:p-5">
               <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-teal-50 text-teal-700 sm:h-20 sm:w-20">
                 {store.image_url ? (
                   <img src={store.image_url} alt="" className="h-full w-full object-cover" />
@@ -175,6 +177,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
               </button>
             </section>
 
+            <div className="order-3 space-y-10 lg:order-none">
             {(branches === null || branches.length > 0) && (
               <section className="rounded-2xl border border-teal-100 bg-white p-4 sm:p-5" aria-labelledby="owner-branches-title">
                 <h2 id="owner-branches-title" className="text-lg font-bold">{el ? 'Παραρτήματα' : 'Branches'}</h2>
@@ -457,6 +460,13 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
 
             <div className="text-center text-teal-800 sm:text-left">
               <BookaclassShareButton label={el ? 'Πρότεινέ μας!' : 'Spread the word'} />
+            </div>
+            </div>
+            </div>
+            <div className="order-2 min-w-0 lg:order-none lg:sticky lg:top-4 lg:self-start">
+              <OwnerLocationSidebar key={store.id} store={store} el={el} onSaved={(point) => {
+                setStore((current) => current ? { ...current, ...point } : current);
+              }} />
             </div>
           </div>
         )}
