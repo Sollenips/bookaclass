@@ -38,7 +38,7 @@ function Landmark({ city }: { city: typeof cities[number]['landmark'] }) {
 
 export function AdminWorldClocks({ greek }: { greek: boolean }) {
   const now = useClock();
-  return <section aria-label={greek ? 'Παγκόσμια ώρα' : 'World clocks'} className="space-y-4">
+  return <section aria-label={greek ? 'Παγκόσμια ώρα' : 'World clocks'} className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
     {cities.map((city) => {
       const parts = new Intl.DateTimeFormat('en-GB', {
         timeZone: city.zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -46,7 +46,7 @@ export function AdminWorldClocks({ greek }: { greek: boolean }) {
       const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === type)?.value ?? 0);
       const hour = part('hour'), minute = part('minute'), second = part('second');
       return <div key={city.zone} className="flex items-center gap-3">
-        <svg viewBox="0 0 130 130" className="w-[min(42%,142px)] shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 130 130" className="w-[min(45%,120px)] shrink-0" aria-hidden="true">
           <circle cx="65" cy="65" r="63" fill="#d8cbb1" />
           <circle cx="65" cy="65" r="60.5" fill="#f8f2e4" stroke="#95876c" />
           {Array.from({ length: 60 }, (_, i) => <path key={i} d={i % 5 === 0 ? 'M65 6v4' : 'M65 6v2'} transform={`rotate(${i * 6} 65 65)`} stroke="#50483b" strokeWidth={i % 5 === 0 ? 1.4 : 0.7} />)}
@@ -62,7 +62,7 @@ export function AdminWorldClocks({ greek }: { greek: boolean }) {
         </svg>
         <div className="min-w-0 text-white">
           <p className="text-sm font-bold xl:text-base">{greek ? city.el : city.en}</p>
-          <p className="mt-1 inline-block rounded-lg border border-teal-300/50 px-2 py-1 font-mono text-lg font-bold tabular-nums">{[hour, minute, second].map(n => String(n).padStart(2, '0')).join(':')}</p>
+          <p className="mt-1 inline-block rounded-lg border border-teal-300/50 px-2 py-1 font-mono text-base font-bold tabular-nums">{[hour, minute, second].map(n => String(n).padStart(2, '0')).join(':')}</p>
         </div>
       </div>;
     })}

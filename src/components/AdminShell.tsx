@@ -16,7 +16,6 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const { counts, markSeen } = useAdminNotifications(email);
   const supportUnread = useSupportUnread('admin');
   const bell = useRef<HTMLDetailsElement>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const close = (e: PointerEvent) => { if (e.target instanceof Node && !bell.current?.contains(e.target) && bell.current) bell.current.open = false; };
     document.addEventListener('pointerdown', close);
@@ -56,41 +55,29 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), count: counts.teachers },
   ];
   const total = noticeItems.reduce((sum, item) => sum + item.count, 0);
-  const moreCount = noticeItems.filter(n => extra.some(x => x.key === n.key)).reduce((sum, n) => sum + n.count, 0);
   useEffect(() => {
     markSeen(tab);
-    if (extra.some(x => x.key === tab)) setMoreOpen(true);
-    // Navigation changes mark the destination as seen.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, markSeen]);
   const badge = (count: number) => count > 0 ? <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-200 px-1.5 py-0.5 text-xs font-bold leading-none text-teal-950">{count > 99 ? '99+' : count}</span> : null;
   const navigate = (key: AdminTab) => {
     markSeen(key); onTab(key); setMenu(false);
-    if (extra.some(x => x.key === key)) setMoreOpen(true);
     if (bell.current) bell.current.open = false;
   };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
     <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => navigate(key)}
-      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
-      <Icon className="h-5 w-5 shrink-0" /><span className="flex-1">{label}</span>
+      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
+      <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{label}</span>
       {badge(noticeItems.find(n => n.key === key)?.count ?? 0)}
     </button>;
   return <div className="min-h-screen bg-[#f5f3ed] text-[#173c38]">
-    <div className="lg:grid lg:grid-cols-[clamp(260px,24vw,355px)_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)_250px] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
       <aside className="bg-[#073d3b] text-white lg:min-h-screen">
         <div className={menu ? 'block' : 'hidden lg:block'}>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
             {primary.map(navButton)}
-            <details className="pt-1" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
-              <summary className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-teal-200">
-                {tr('Περισσότερα', 'More')} {badge(moreCount)}
-              </summary>
-              {extra.map(navButton)}
-            </details>
+            {extra.map(navButton)}
           </nav>
-          <div className="mx-5 border-t border-teal-200/30 py-4">
-            <AdminWorldClocks greek={greek} />
-          </div>
+
         </div>
       </aside>
       <div className="min-w-0">
@@ -129,6 +116,9 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
         </header>
         <div className="space-y-5 p-4 sm:p-6">{children}</div>
       </div>
+      <aside className="bg-[#073d3b] px-3 py-4 text-white lg:min-h-screen">
+        <AdminWorldClocks greek={greek} />
+      </aside>
     </div>
   </div>;
 }

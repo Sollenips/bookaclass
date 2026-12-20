@@ -29,7 +29,7 @@ export function useAdminNotifications(account: string | undefined) {
       supabase.from('waitlist_entries').select('id', head()).eq('status', 'waiting').gt('created_at', since('waitlist')),
       supabase.from('stores').select('id', head()).gt('created_at', since('studios')),
       supabase.rpc('admin_list_members'),
-      supabase.from('classes').select('id', head()).gt('created_at', since('classes')),
+      supabase.from('classes').select('id', head()).is('archived_at', null).gt('created_at', since('classes')),
       supabase.from('teachers').select('id', head()).gt('created_at', since('teachers')),
     ]);
     if (request !== generation.current) return;

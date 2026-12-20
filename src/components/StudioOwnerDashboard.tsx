@@ -50,6 +50,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   const [studioFormMode, setStudioFormMode] = useState<'profile' | 'add-class' | null>(null);
   const [showPhotosForm, setShowPhotosForm] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
+  const [removingClassId, setRemovingClassId] = useState<string | null>(null);
   const [ownerClassesTab, setOwnerClassesTab] = useState<'classes' | 'prices'>('classes');
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
@@ -63,7 +64,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
     setError(null);
     const [storeRes, classesRes, teachersRes, bookingsRes, branchesRes, branchLessonsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
-      supabase.from('classes').select('*').eq('store_id', ownedStoreId).order('title'),
+      supabase.from('classes').select('*').eq('store_id', ownedStoreId).is('archived_at', null).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
       supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
@@ -92,6 +93,26 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   const showFlash = (msg: string) => {
     setFlash(msg);
     setTimeout(() => setFlash(null), 3000);
+  };
+
+  const removeClass = async (item: ClassItem) => {
+    if (removingClassId || !window.confirm(el
+      ? `Να αφαιρεθεί το μάθημα «${item.title}»; Οι υπάρχουσες κρατήσεις θα διατηρηθούν.`
+      : `Remove “${item.title}”? Existing bookings will be retained.`)) return;
+    setRemovingClassId(item.id);
+    try {
+      const { data, error: removeError } = await supabase.rpc('owner_archive_class', { p_class_id: item.id });
+      if (removeError || !data) throw removeError ?? new Error('Removal failed');
+      setClasses((current) => current?.filter((row) => row.id !== item.id) ?? null);
+      setEditingAvailability(null);
+      showFlash(el ? 'Το μάθημα αφαιρέθηκε.' : 'Class removed.');
+      void fetchData();
+    } catch {
+      window.alert(el ? 'Δεν αφαιρέθηκε το μάθημα. Ελέγξτε το εβδομαδιαίο πρόγραμμα ή επικοινωνήστε με την υποστήριξη.'
+        : 'Could not remove the class. Check the weekly schedule or contact support.');
+    } finally {
+      setRemovingClassId(null);
+    }
   };
 
   const handleDeleteTeacher = async (teacher: Teacher) => {
@@ -348,11 +369,19 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                               {!item.published_at && <span className="text-xs">{el ? '\u039c\u03b7 \u03b4\u03b7\u03bc\u03bf\u03c3\u03b9\u03b5\u03c5\u03bc\u03ad\u03bd\u03bf' : 'Unpublished'}</span>}
                             </div>
                           </div>
+                          <div className="flex items-center gap-2">
                           <button type="button" aria-expanded={open} aria-controls={`class-changes-${item.id}`}
                             onClick={() => setEditingAvailability(open ? null : item.id)}
                             className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">
                             {open ? t('owner.closeChanges') : t('owner.editClass')}
                           </button>
+                          <button type="button" disabled={removingClassId !== null} onClick={() => void removeClass(item)}
+                            aria-label={el ? `Αφαίρεση μαθήματος ${item.title}` : `Remove class ${item.title}`}
+                            title={el ? 'Αφαίρεση μαθήματος' : 'Remove class'}
+                            className="grid h-9 w-9 place-items-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-600 disabled:opacity-50">
+                            {removingClassId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                          </button>
+                          </div>
                         </div>
                         {open && <div id={`class-changes-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
                           <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} schoolName={store.name} teachers={teachers} onSaved={(updates) => {

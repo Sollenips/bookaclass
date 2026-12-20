@@ -89,7 +89,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const fetchData = useCallback(async () => {
     setLoading(true);
     const [classesRes, bookingsRes, storesRes] = await Promise.all([
-      supabase.from('classes').select(`*, store:stores(${STORE_DISPLAY_FIELDS})`).order('created_at', { ascending: false }),
+      supabase.from('classes').select(`*, store:stores(${STORE_DISPLAY_FIELDS})`).is('archived_at', null).order('created_at', { ascending: false }),
       supabase.from('bookings').select('*').order('created_at', { ascending: false }),
       supabase.rpc('admin_list_stores'),
       fetchRequests(),
