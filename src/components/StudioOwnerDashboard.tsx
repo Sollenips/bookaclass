@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
@@ -216,8 +216,12 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
 
             <div className="order-3 space-y-10 lg:order-none">
             {(branches === null || branches.length > 0) && (
-              <section className="rounded-2xl border border-teal-100 bg-white p-4 sm:p-5" aria-labelledby="owner-branches-title">
-                <h2 id="owner-branches-title" className="text-lg font-bold">{el ? 'Παραρτήματα' : 'Branches'}</h2>
+              <details className="group rounded-2xl border border-teal-100 bg-white p-4 sm:p-5">
+                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg text-lg font-bold text-stone-900 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="h-5 w-5 shrink-0 text-teal-700 transition-transform group-open:rotate-90" aria-hidden="true" />
+                  <span>{el ? 'Παραρτήματα' : 'Branches'}</span>
+                  {branches && <span className="text-sm font-medium text-stone-500">({branches.length})</span>}
+                </summary>
                 {branches === null ? (
                   <p role="status" className="mt-2 text-sm text-stone-600">{el
                     ? 'Δεν φορτώθηκαν τα παραρτήματα της σχολής.'
@@ -274,7 +278,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                     })}
                   </ul>
                 )}
-              </section>
+              </details>
             )}
 
             <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">

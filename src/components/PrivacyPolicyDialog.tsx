@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { PRIVACY_POLICY_HTML } from '@/lib/privacyPolicy';
@@ -7,11 +7,14 @@ import { SCHOOL_PRIVACY_HTML } from '@/lib/schoolPrivacy';
 type Props = {
   open: boolean;
   forSchools?: boolean;
+  combined?: boolean;
   onClose: () => void;
 };
 
-export function PrivacyPolicyDialog({ open, onClose, forSchools = false }: Props) {
+export function PrivacyPolicyDialog({ open, onClose, forSchools = false, combined = false }: Props) {
   const { t, lang } = useI18n();
+  const [schoolTab, setSchoolTab] = useState(forSchools);
+  const showSchool = combined ? schoolTab : forSchools;
 
   useEffect(() => {
     if (!open) return;
@@ -45,12 +48,23 @@ export function PrivacyPolicyDialog({ open, onClose, forSchools = false }: Props
           <X className="w-5 h-5" />
         </button>
         <h2 id="privacy-title" className="text-xl font-bold text-stone-900 mb-4 pr-8">
-          {t(forSchools ? 'lf.schoolPrivacy' : 'lf.privacyPolicy')}
+          {t(showSchool ? 'lf.schoolPrivacy' : 'lf.privacyPolicy')}
         </h2>
+        {combined && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            {[false, true].map((school) => (
+              <button key={String(school)} type="button" aria-pressed={schoolTab === school}
+                onClick={() => setSchoolTab(school)}
+                className={`rounded-lg px-3 py-2 text-sm ${schoolTab === school ? 'bg-teal-700 text-white' : 'bg-stone-100 text-stone-700'}`}>
+                {t(school ? 'lf.schoolPrivacy' : 'lf.privacyPolicy')}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Static policy text written by the site owner, not user input */}
         <div
           className="text-stone-600 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-stone-800 [&_h3]:mt-5 [&_h3]:mb-1.5 [&_a]:text-teal-700 [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: (forSchools ? SCHOOL_PRIVACY_HTML : PRIVACY_POLICY_HTML)[lang] }}
+          dangerouslySetInnerHTML={{ __html: (showSchool ? SCHOOL_PRIVACY_HTML : PRIVACY_POLICY_HTML)[lang] }}
         />
       </div>
     </div>
