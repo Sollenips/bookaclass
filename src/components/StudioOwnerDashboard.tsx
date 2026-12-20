@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
@@ -16,6 +16,8 @@ import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 import { SchoolReviewRating } from '@/components/SchoolReviews';
 import { OwnerLocationSidebar } from '@/components/OwnerLocationSidebar';
+import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
+import { locatedSchool, schoolPhotos } from '@/lib/schoolGroups';
 
 type Props = {
   onBack: () => void;
@@ -50,6 +52,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
     if (!ownedStoreId) return;
@@ -110,6 +113,26 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     showFlash(t('teachers.saved'));
   };
 
+  if (previewOpen && store) {
+    return <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onClick={() => { setPreviewOpen(false); window.scrollTo({ top: 0 }); }}
+            className="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {el ? 'Επιστροφή στην καρτέλα' : 'Back to dashboard'}
+          </button>
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-teal-900">
+            <Eye className="h-4 w-4" aria-hidden="true" />
+            {el ? 'Προεπισκόπηση προφίλ σχολής · Ορατή μόνο σε εσάς' : 'School profile preview · Visible only to you'}
+          </span>
+        </div>
+        <SchoolProfileOverview school={store} location={locatedSchool([store])}
+          photos={schoolPhotos([store])} description={store.description?.trim()} />
+      </div>
+    </div>;
+  }
+
   return (
     <div className={embedded ? undefined : 'min-h-[calc(100vh-4rem)] bg-stone-50'}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -155,26 +178,33 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
         ) : (
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="contents lg:block lg:min-w-0 lg:space-y-10">
-            <section className="order-1 grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex sm:flex-wrap sm:gap-4 sm:p-5">
-              <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-teal-50 text-teal-700 sm:h-20 sm:w-20">
+            <section className="order-1 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border border-stone-200 bg-white p-3 sm:px-4">
+              <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-teal-50 text-teal-700">
                 {store.image_url ? (
                   <img src={store.image_url} alt="" className="h-full w-full object-cover" />
                 ) : <Building2 className="h-7 w-7" aria-hidden="true" />}
               </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="break-words text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
-                <p className="mt-1 break-words text-sm text-stone-600">{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
+              <div className="min-w-0 flex-[1_1_14rem]">
+                <h1 title={store.name} className="overflow-x-auto whitespace-nowrap text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
+                <p className="mt-0.5 text-sm text-stone-600 sm:truncate" title={[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(" | ")}>{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
               </div>
+              <div className="flex w-full max-w-full flex-wrap gap-2 xl:ms-auto xl:w-auto xl:shrink-0">
               <button type="button" onClick={() => setShowPhotosForm(true)}
-                className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:ms-auto sm:w-auto">
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
                 {el ? '\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7 \u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03b9\u03ce\u03bd' : 'Add photos'}
               </button>
               <button type="button" onClick={() => setStudioFormMode('profile')}
-                className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto">
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
                 <Pencil className="h-4 w-4" aria-hidden="true" />
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
+              <button type="button" onClick={() => { setPreviewOpen(true); window.scrollTo({ top: 0 }); }}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                {el ? 'Προεπισκόπηση' : 'Preview'}
+              </button>
+              </div>
             </section>
 
             <div className="order-3 space-y-10 lg:order-none">

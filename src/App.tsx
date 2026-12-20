@@ -5,7 +5,7 @@ import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, Info, ChevronDown, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
@@ -16,7 +16,8 @@ import { ClassCard } from '@/components/ClassCard';
 import { ClassDetail } from '@/components/ClassDetail';
 import { RequestForm, RequestSuccess } from '@/components/RequestForm';
 import { WaitlistForm } from '@/components/WaitlistForm';
-import { MapView, SchoolLocationMap } from '@/components/DeferredMaps';
+import { MapView } from '@/components/DeferredMaps';
+import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { StudentAccount, type AccountSection } from '@/components/StudentAccount';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
@@ -794,43 +795,9 @@ function AppContent() {
             </div>
 
             {layout === 'list' && selectedSchool && (
-              <section className="mb-8 grid gap-5 rounded-2xl border border-teal-100 bg-[#f7fcf9] p-5 sm:grid-cols-2">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-stone-900">{selectedSchool.school.name}</h2>
-                    {filterSchool && renderFavorite('schools', filterSchool, selectedSchool.school.name)}
-                  </div>
-                  <p className="mt-2 flex items-start gap-1.5 text-sm text-stone-600">
-                    <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                    {[tArea(selectedSchool.school.area), selectedSchool.school.address].filter(Boolean).join(' · ')}
-                  </p>
-                  <details key={selectedSchool.school.id} className="group mt-4">
-                    <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
-                      <Info aria-hidden="true" className="h-4 w-4" />
-                      {t('browse.schoolInfo')}
-                      <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
-                    </summary>
-                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-stone-600">
-                      {schoolDescription || t('browse.noSchoolDescription')}
-                    </p>
-                  </details>
-                </div>
-                {selectedLocation ? <SchoolLocationMap school={selectedLocation} /> : (
-                  <p className="self-center text-sm text-stone-500">{t('map.schoolLocationPending')}</p>
-                )}
-              </section>
-            )}
-
-            {layout === 'list' && selectedPhotos.length > 0 && (
-              <section aria-label={t('detail.studioPhotos')} className="mb-8">
-                <h2 className="mb-3 text-sm font-semibold text-stone-700">{t('detail.studioPhotos')}</h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {selectedPhotos.map((url) => (
-                    <img key={url} src={url} alt={selectedSchool?.school.name ?? ''} loading="lazy"
-                      className="h-44 w-full rounded-2xl border border-stone-200 object-cover" />
-                  ))}
-                </div>
-              </section>
+              <SchoolProfileOverview school={selectedSchool.school} location={selectedLocation}
+                photos={selectedPhotos} description={schoolDescription}
+                action={filterSchool ? renderFavorite('schools', filterSchool, selectedSchool.school.name) : undefined} />
             )}
 
             {!loading && !loadError && approvedScheduleRows.length > 0 && (
