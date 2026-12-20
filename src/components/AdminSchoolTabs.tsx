@@ -5,6 +5,7 @@ import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass } from '@/lib/studioClassApproval';
+import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
 
 export function ClassesTab({
   classes,
@@ -52,8 +53,8 @@ export function ClassesTab({
             return (
               <div key={cls.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex">
                 <div className="w-24 h-24 flex-shrink-0 bg-stone-100">
-                  {cls.image_url ? (
-                    <img src={cls.image_url} alt={cls.title} className="w-full h-full object-cover" />
+                  {cls.image_url || cls.store?.image_url ? (
+                    <AdminPhotoPreview value={(cls.image_url || cls.store?.image_url)!} label={cls.title} compact />
                   ) : null}
                 </div>
                 <div className="flex-1 p-3.5 flex flex-col justify-between">
@@ -205,7 +206,7 @@ export function StudiosTab({
               <div key={store.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex">
                 <div className="w-24 h-24 flex-shrink-0 bg-stone-100">
                   {store.image_url ? (
-                    <img src={store.image_url} alt={store.name} className="w-full h-full object-cover" />
+                    <AdminPhotoPreview value={store.image_url} label={store.name} compact />
                   ) : null}
                 </div>
                 <div className="flex-1 p-3.5 flex flex-col justify-between">

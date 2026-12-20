@@ -4,8 +4,22 @@ import { UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseScheduleRows, type ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 import { supabase } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
+import { AdminActivityLessonEditor } from '@/components/AdminActivityLessonEditor';
+import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
+import { AdminActivityPhotoEditor } from '@/components/AdminActivityPhotoEditor';
+import { isPhotoField } from '@/lib/schoolPhotoFields';
 
 type OwnerActivity = { id: number; store_id: string; school_name: string; owner_email: string | null; field_name: string; old_value: string | null; new_value: string | null; created_at: string };
+
+function activitySections(items: OwnerActivity[]) {
+  const sections: OwnerActivity[][] = [];
+  for (const item of items) {
+    const previous = sections[sections.length - 1];
+    if (isPhotoField(item.field_name) && previous && isPhotoField(previous[0].field_name)) previous.push(item);
+    else sections.push([item]);
+  }
+  return sections;
+}
 
 const labels: Record<string, { el: string; en: string }> = {
   name: { el: '\u039f\u03bd\u03bf\u03bc\u03b1 \u03c3\u03c7\u03bf\u03bb\u03ae\u03c2', en: 'School name' },
@@ -40,7 +54,7 @@ function displayValue(field: string, value: string | null, el: boolean) {
   return value;
 }
 
-function WeeklyScheduleValue({ value, el, t }: { value: string | null; el: boolean; t: (key: string) => string }) {
+function WeeklyScheduleValue({ value, el, t, storeId }: { value: string | null; el: boolean; t: (key: string) => string; storeId?: string }) {
   const rows = parseScheduleRows(value);
   if (!rows) return <p className="whitespace-pre-wrap break-words">{displayValue('weekly_schedule', value, el)}</p>;
 
@@ -71,8 +85,7 @@ function WeeklyScheduleValue({ value, el, t }: { value: string | null; el: boole
         first.availability && `${el ? '\u0398\u03ad\u03c3\u03b5\u03b9\u03c2' : 'Places'}: ${first.availability.toLowerCase() === 'unlimited' ? (el ? '\u0391\u03c0\u03b5\u03c1\u03b9\u03cc\u03c1\u03b9\u03c3\u03c4\u03b5\u03c2' : 'Unlimited') : first.availability}`,
       ].filter(Boolean);
 
-      return <section key={groupIndex} className="rounded-lg border border-stone-200/80 bg-white/80 p-3">
-        <h4 className="font-semibold text-stone-800">{first.lesson || (el ? '\u039c\u03ac\u03b8\u03b7\u03bc\u03b1' : 'Class')}</h4>
+      const content = <>
         {details.length > 0 && <p className="mt-1 text-xs leading-relaxed text-stone-500">{details.join(' · ')}</p>}
         <ul className="mt-2 space-y-1.5">
           {days.map(([day, times]) => <li key={day} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
@@ -80,6 +93,11 @@ function WeeklyScheduleValue({ value, el, t }: { value: string | null; el: boole
             <span className="text-teal-900">{times.join(' · ') || (el ? '\u03a9\u03c1\u03af\u03bf \u03b4\u03b5\u03bd \u03bf\u03c1\u03af\u03c3\u03c4\u03b7\u03ba\u03b5' : 'Time not specified')}</span>
           </li>)}
         </ul>
+      </>;
+      if (storeId) return <AdminActivityLessonEditor key={groupIndex} storeId={storeId} title={first.lesson}
+        el={el}>{content}</AdminActivityLessonEditor>;
+      return <section key={groupIndex} className="rounded-lg border border-stone-200/80 bg-white/80 p-3">
+        <h4 className="font-semibold text-stone-800">{first.lesson || (el ? 'Μάθημα' : 'Class')}</h4>{content}
       </section>;
     })}
   </div>;
@@ -166,28 +184,45 @@ export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool }: {
             <ChevronDown className={`h-5 w-5 shrink-0 text-teal-800 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
           <div id={panelId} hidden={!expanded} className="border-t border-stone-100 bg-stone-50/50 p-3 sm:p-4">
-            <ol className="space-y-3">{group.items.map((row) => {
-              const renderValue = (value: string | null) => row.field_name === 'weekly_schedule'
-                ? <WeeklyScheduleValue value={value} el={el} t={t} />
+            <ol className="space-y-3">{activitySections(group.items).map((section) => {
+              const row = section[0];
+              if (isPhotoField(row.field_name)) return <li key={row.id}
+                className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {section.map(photo => <article key={photo.id}
+                  className="min-w-0 rounded-xl border border-teal-100 bg-teal-50/60 p-2.5">
+                  <h4 className="text-sm font-semibold text-teal-900">{fieldLabel(photo.field_name)}</h4>
+                  <time dateTime={photo.created_at} className="mb-2 block text-[11px] text-stone-500">{timeLabel(photo.created_at)}</time>
+                  {photo.new_value ? <AdminPhotoPreview value={photo.new_value} label={fieldLabel(photo.field_name)} tile />
+                    : <p className="text-xs text-stone-500">{el ? 'Χωρίς φωτογραφία' : 'No photo'}</p>}
+                  {isPhotoField(photo.field_name) && <AdminActivityPhotoEditor storeId={photo.store_id}
+                    field={photo.field_name} label={fieldLabel(photo.field_name)} el={el} />}
+                </article>)}
+              </li>;
+              const renderValue = (value: string | null, after = false) => row.field_name === 'weekly_schedule'
+                ? <WeeklyScheduleValue value={value} el={el} t={t} storeId={after ? row.store_id : undefined} />
+                : value && (row.field_name === 'image_url' || /^photo_url_\d+$/.test(row.field_name))
+                ? <AdminPhotoPreview value={value} label={fieldLabel(row.field_name)} />
                 : displayValue(row.field_name, value, el);
               return <li key={row.id} className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h4 className="font-semibold text-teal-900">{fieldLabel(row.field_name)}</h4>
                   <time dateTime={row.created_at} className="text-xs text-stone-500">{timeLabel(row.created_at)}</time>
                 </div>
-                <div className="grid gap-3 text-sm sm:grid-cols-2">
-                  <div className="min-w-0 rounded-xl bg-stone-50 p-3 text-stone-700">
+                <div className={`grid gap-3 text-sm ${isPhotoField(row.field_name) ? '' : 'sm:grid-cols-2'}`}>
+                  {!isPhotoField(row.field_name) && <div className="min-w-0 rounded-xl bg-stone-50 p-3 text-stone-700">
                     <h5 className="mb-2 font-semibold text-stone-600">{el ? '\u03a0\u03c1\u03b9\u03bd' : 'Before'}</h5>
                     {renderValue(row.old_value)}
-                  </div>
+                  </div>}
                   <div className="min-w-0 rounded-xl bg-teal-50/80 p-3 text-teal-950">
                     <h5 className="mb-2 font-semibold text-teal-800">{el ? '\u039c\u03b5\u03c4\u03ac' : 'After'}</h5>
-                    {renderValue(row.new_value)}
-                    <button type="button" onClick={() => onEditSchool(row.store_id)}
+                    {renderValue(row.new_value, true)}
+                    {isPhotoField(row.field_name) && <AdminActivityPhotoEditor storeId={row.store_id}
+                      field={row.field_name} label={fieldLabel(row.field_name)} el={el} />}
+                    {row.field_name !== 'weekly_schedule' && !isPhotoField(row.field_name) && <button type="button" onClick={() => onEditSchool(row.store_id)}
                       className="mt-3 inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50">
                       <Pencil className="h-3.5 w-3.5" />
                       {el ? 'Επεξεργασία σχολής' : 'Edit school'}
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </li>;
