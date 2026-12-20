@@ -1,7 +1,7 @@
 import './MemberAuthBackground.css';
 import { MEMBER_LEGAL_VERSION, MemberLegalDialog } from '@/components/MemberLegalPage';
 import { useState } from 'react';
-import { CalendarCheck, Loader2, AlertCircle } from 'lucide-react';
+import { CalendarCheck, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/lib/authUtils';
 import { useAuth } from '@/lib/authContext';
 import { signInAsAdmin } from '@/lib/supabase';
@@ -27,6 +27,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -166,8 +167,9 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
                 <label htmlFor="auth-password" className="block text-sm font-medium text-stone-700 mb-1.5">
                   {t('auth.password')} <span aria-hidden="true" className="text-rose-600">*</span>
                 </label>
+                <div className="relative">
                 <input
-                  type="password"
+                  type={partnerOnly && passwordVisible ? 'text' : 'password'}
                   id="auth-password"
                   autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   value={password}
@@ -175,8 +177,15 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
                   required
                   minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
                   aria-describedby={isSignUp ? "auth-password-rules auth-password-strength" : undefined}
-                  className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 placeholder:text-stone-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all text-sm"
+                  className={`w-full pl-4 ${partnerOnly ? 'pr-12' : 'pr-4'} py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 placeholder:text-stone-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all text-sm`}
                 />
+                {partnerOnly && <button type="button" onClick={() => setPasswordVisible((visible) => !visible)}
+                  aria-label={passwordVisible ? (lang === 'el' ? 'Απόκρυψη κωδικού' : 'Hide password') : (lang === 'el' ? 'Εμφάνιση κωδικού' : 'Show password')}
+                  aria-pressed={passwordVisible}
+                  className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-stone-500 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-700">
+                  {passwordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>}
+                </div>
                 {isSignUp && (
                   <div className="mt-2 space-y-1 text-xs">
                     <p id="auth-password-rules" className="text-stone-600">{t('auth.password.rules')}</p>

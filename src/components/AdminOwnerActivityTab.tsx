@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, Loader2, RefreshCw } from 'lucide-react';
+import { ChevronDown, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import { UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseScheduleRows, type ScheduleDisplayRow } from '@/lib/scheduleDisplay';
 import { supabase } from '@/lib/supabase';
@@ -85,7 +85,9 @@ function WeeklyScheduleValue({ value, el, t }: { value: string | null; el: boole
   </div>;
 }
 
-export function AdminOwnerActivityTab({ seenKey, onRead }: { seenKey: string; onRead: () => void }) {
+export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool }: {
+  seenKey: string; onRead: () => void; onEditSchool: (storeId: string) => void;
+}) {
   const { lang, t } = useI18n();
   const el = lang === 'el';
   const [rows, setRows] = useState<OwnerActivity[] | null>(null);
@@ -181,6 +183,11 @@ export function AdminOwnerActivityTab({ seenKey, onRead }: { seenKey: string; on
                   <div className="min-w-0 rounded-xl bg-teal-50/80 p-3 text-teal-950">
                     <h5 className="mb-2 font-semibold text-teal-800">{el ? '\u039c\u03b5\u03c4\u03ac' : 'After'}</h5>
                     {renderValue(row.new_value)}
+                    <button type="button" onClick={() => onEditSchool(row.store_id)}
+                      className="mt-3 inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50">
+                      <Pencil className="h-3.5 w-3.5" />
+                      {el ? 'Επεξεργασία σχολής' : 'Edit school'}
+                    </button>
                   </div>
                 </div>
               </li>;

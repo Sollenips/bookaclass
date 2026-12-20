@@ -45,7 +45,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [storesError, setStoresError] = useState(false);
   const schoolGroups = useMemo(() => [...groupSchools(stores).values()], [stores]);
   const studioIds = useMemo(() => studioClassIds(schoolGroups, classes), [classes, schoolGroups]);
-  const manualPendingClasses = classes.filter((cls) => !cls.published_at && !studioIds.has(cls.id));
+  const [classesError, setClassesError] = useState(false);
   const pendingSchoolGroups = schoolGroups.filter((group) => group.stores.some((store) => !store.published_at));
   const publishedSchoolGroups = schoolGroups.filter((group) => group.stores.some((store) => store.published_at));
   const pendingStudioLessons = publishedSchoolGroups.flatMap((group) => {
@@ -94,6 +94,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
       supabase.rpc('admin_list_stores'),
       fetchRequests(),
     ]);
+    setClassesError(Boolean(classesRes.error));
     if (classesRes.data) setClasses(classesRes.data as ClassItem[]);
     if (bookingsRes.data) setBookings(bookingsRes.data as Booking[]);
     // Older databases may not yet have the administrative contact-details RPC.
@@ -356,9 +357,16 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           <div className="flex items-center justify-center py-20 text-stone-400">
             <Loader2 className="w-8 h-8 animate-spin" />
           </div>
+        ) : tab === 'classes' && classesError ? (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900">
+            {lang === 'el' ? 'Δεν φορτώθηκαν τα μαθήματα.' : 'Could not load classes.'}
+            <button type="button" className="ms-2 font-semibold underline" onClick={() => void fetchData()}>
+              {lang === 'el' ? 'Δοκιμή ξανά' : 'Retry'}
+            </button>
+          </div>
         ) : tab === 'classes' ? (
           <ClassesTab
-            classes={manualPendingClasses}
+            classes={classes}
             publishedStoreIds={publishedStoreIds}
             onApprove={handleApproveClass}
             approvingClassId={approvingClassId}
@@ -403,7 +411,13 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         ) : tab === 'owners' ? (
           <AdminSchoolOwnersTab schools={publishedSchoolGroups} storesError={storesError} onRetry={fetchData} />
         ) : tab === 'activity' ? (
-          <AdminOwnerActivityTab seenKey={ownerActivitySeenKey} onRead={() => setUnreadOwnerChanges(0)} />
+          <AdminOwnerActivityTab seenKey={ownerActivitySeenKey} onRead={() => setUnreadOwnerChanges(0)}
+            onEditSchool={(storeId) => {
+              const group = schoolGroups.find((school) => school.storeIds.has(storeId));
+              if (!group) { showFlash(lang === 'el' ? 'Η σχολή δεν βρέθηκε.' : 'School not found.'); return; }
+              setEditingStore(group);
+              setShowStudioForm(true);
+            }} />
         ) : tab === 'members' ? (
           <AdminMembersTab />
         ) : tab === 'waitlist' ? (

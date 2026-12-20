@@ -25,10 +25,13 @@ export function ClassesTab({
   onDelete: (cls: ClassItem) => void;
   tCat: (cat: string) => string;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   return (
     <div>
+      <h2 className="mb-3 text-xl font-bold text-teal-950">
+        {lang === 'el' ? 'Μαθήματα' : 'Classes'} ({classes.length})
+      </h2>
       {onAdd && (
         <button
           onClick={onAdd}
@@ -62,12 +65,18 @@ export function ClassesTab({
                     <p className="text-xs text-stone-400 mt-0.5">{cls.store?.name}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1 mt-2">
-                    <ClassApproval
-                      schoolPublished={publishedStoreIds.has(cls.store_id)}
-                      busy={approvingClassId === cls.id}
-                      disabled={approvingClassId !== null}
-                      onApprove={() => onApprove(cls)}
-                    />
+                    {cls.published_at ? (
+                      <span className="rounded-lg bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
+                        {lang === 'el' ? 'Δημοσιευμένο' : 'Published'}
+                      </span>
+                    ) : (
+                      <ClassApproval
+                        schoolPublished={publishedStoreIds.has(cls.store_id)}
+                        busy={approvingClassId === cls.id}
+                        disabled={approvingClassId !== null}
+                        onApprove={() => onApprove(cls)}
+                      />
+                    )}
                     <button
                       onClick={() => onEdit(cls)}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:bg-stone-100 transition-colors"
@@ -320,7 +329,7 @@ export function StudiosTab({
                       <div className="min-w-0 break-words">
                         <p className="text-sm font-semibold text-stone-900">{group.school.name}</p>
                         <p className="mt-0.5 text-xs text-stone-500">
-                          {group.school.address}
+                          {group.school.email?.trim() || (lang === 'el' ? 'Δεν έχει δηλωθεί email' : 'No email provided')}
                         </p>
                       </div>
                       <button type="button" onClick={() => onEdit(group)}
