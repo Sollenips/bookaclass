@@ -13,6 +13,7 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { ReactNode } from 'react';
 
 type Props = {
+  preview?: boolean;
   schedule?: ReactNode;
   cls: ClassItem;
   reviewSummary?: ReactNode;
@@ -23,7 +24,7 @@ type Props = {
   onWaitlist: (cls: ClassItem) => void;
 };
 
-export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTrial, onEnroll, onWaitlist }: Props) {
+export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTrial, onEnroll, onWaitlist, preview = false }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const imageUrl = cover ?? cls.image_url;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
@@ -119,6 +120,7 @@ export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTri
           {isClassFull(cls) ? (
             <button
               type="button"
+              disabled={preview}
               onClick={() => onWaitlist(cls)}
               className="w-full py-2.5 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 active:scale-[0.98] transition-all"
             >
@@ -129,6 +131,7 @@ export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTri
               {cls.store?.offers_free_trial !== false && (
                 <button
                   type="button"
+                  disabled={preview}
                   onClick={() => onTrial(cls)}
                   className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 active:scale-[0.98] transition-all"
                 >
@@ -137,6 +140,7 @@ export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTri
               )}
               <button
                 type="button"
+                disabled={preview}
                 onClick={() => onEnroll(cls)}
                 className="w-full py-2.5 rounded-xl border border-teal-600 text-teal-700 text-sm font-semibold hover:bg-teal-50 active:scale-[0.98] transition-all"
               >

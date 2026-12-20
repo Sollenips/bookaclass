@@ -15,6 +15,7 @@ import { type SchoolReview } from '@/lib/schoolReviews';
 import { SchoolLocationMap } from '@/components/DeferredMaps';
 
 type Props = {
+  preview?: boolean;
   cls: ClassItem;
   favorite?: ReactNode;
   schoolCover?: string;
@@ -28,7 +29,7 @@ type Props = {
   onModerateReview?: (id: string, hidden: boolean) => Promise<boolean>;
 };
 
-export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist, reviews, reviewsFailed, reviewAdmin, onModerateReview }: Props) {
+export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnroll, onWaitlist, reviews, reviewsFailed, reviewAdmin, onModerateReview, preview = false }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
   const classDescription = getClassSpecificDescription(cls.description, store?.description);
@@ -176,7 +177,9 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
               )}
             </div>
 
-            <div className="space-y-2.5">
+            {preview ? <p className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">
+              {lang === 'el' ? 'Οι κρατήσεις είναι ανενεργές στην προεπισκόπηση.' : 'Bookings are disabled in preview.'}
+            </p> : <div className="space-y-2.5">
               {isClassFull(cls) ? (
                 <button
                   onClick={() => onWaitlist(cls)}
@@ -202,7 +205,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
                   </button>
                 </>
               )}
-            </div>
+            </div>}
             <p className="text-xs text-stone-400 text-center mt-3">
               {t('detail.noPayment')}
             </p>

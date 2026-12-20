@@ -12,7 +12,7 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary }: { school: Store; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void }) {
+export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary, preview = false }: { school: Store; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void; preview?: boolean }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -74,14 +74,14 @@ export function ScheduledClassCard({ school, cover, lesson, classDescription, mo
         </dl>
         <MonthlyPackageDisclosure packages={monthlyPackages} />
         <div className="mt-auto space-y-2 pt-4">
-          <button type="button" onClick={handleAction} disabled={busy}
+          <button type="button" onClick={handleAction} disabled={busy || preview}
             aria-busy={busy}
             className={`w-full rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 ${full ? 'bg-amber-600 hover:bg-amber-700' : 'bg-teal-600 hover:bg-teal-700'}`}
           >
             {t(full ? 'card.waitlistAction' : 'card.bookAction')}
           </button>
           {!full && school.offers_free_trial !== false && (
-            <button type="button" onClick={onTrial} disabled={busy}
+            <button type="button" onClick={onTrial} disabled={busy || preview}
               className="w-full rounded-xl border border-teal-600 px-4 py-2.5 text-sm font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-60">
               {t('req.trialBtn')}
             </button>

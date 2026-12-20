@@ -18,6 +18,7 @@ import { SchoolReviewRating } from '@/components/SchoolReviews';
 import { OwnerLocationSidebar } from '@/components/OwnerLocationSidebar';
 import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { locatedSchool, schoolPhotos } from '@/lib/schoolGroups';
+import { OwnerPreviewLessons } from '@/components/OwnerPreviewLessons';
 
 type Props = {
   onBack: () => void;
@@ -35,7 +36,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
-  const [classes, setClasses] = useState<Pick<ClassItem, 'id' | 'title' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'published_at' | 'price_eur' | 'schedule_cost' | 'schedule_availability' | 'teacher_id' | 'instructor'>[] | null>(null);
+  const [classes, setClasses] = useState<ClassItem[] | null>(null);
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [teachersUnavailable, setTeachersUnavailable] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
@@ -53,6 +54,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewLesson, setPreviewLesson] = useState<ClassItem | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!ownedStoreId) return;
@@ -60,7 +62,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     setError(null);
     const [storeRes, classesRes, teachersRes, bookingsRes, branchesRes, branchLessonsRes] = await Promise.all([
       supabase.from('stores').select(STORE_DISPLAY_FIELDS).eq('id', ownedStoreId).maybeSingle(),
-      supabase.from('classes').select('id,title,description,age_min,age_max,weekly_schedule,capacity,published_at,price_eur,schedule_cost,schedule_availability,teacher_id,instructor').eq('store_id', ownedStoreId).order('title'),
+      supabase.from('classes').select('*').eq('store_id', ownedStoreId).order('title'),
       supabase.from('teachers').select('*').eq('store_id', ownedStoreId).order('created_at', { ascending: true }),
       supabase.rpc('partner_list_bookings', { target_store: ownedStoreId }),
       supabase.rpc('owner_list_school_branches', { target_store: ownedStoreId }),
@@ -117,7 +119,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
     return <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => { setPreviewOpen(false); window.scrollTo({ top: 0 }); }}
+          <button type="button" onClick={() => { setPreviewOpen(false); setPreviewLesson(null); window.scrollTo({ top: 0 }); }}
             className="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {el ? 'Επιστροφή στην καρτέλα' : 'Back to dashboard'}
@@ -127,8 +129,12 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
             {el ? 'Προεπισκόπηση προφίλ σχολής · Ορατή μόνο σε εσάς' : 'School profile preview · Visible only to you'}
           </span>
         </div>
-        <SchoolProfileOverview school={store} location={locatedSchool([store])}
-          photos={schoolPhotos([store])} description={store.description?.trim()} />
+        {!previewLesson && <SchoolProfileOverview school={store} location={locatedSchool([store])}
+          photos={schoolPhotos([store])} description={store.description?.trim()} />}
+        {classes === null ? <p role="alert" className="text-sm text-rose-700">
+          {el ? 'Δεν ήταν δυνατή η φόρτωση μαθημάτων.' : 'Could not load classes.'}
+        </p> : <OwnerPreviewLessons classes={classes} store={store} reviews={ownerReviews}
+          selected={previewLesson} onSelect={(lesson) => { setPreviewLesson(lesson); window.scrollTo({ top: 0 }); }} />}
       </div>
     </div>;
   }

@@ -1,3 +1,4 @@
+import { groupClassSchedules } from '@/lib/classCardGroups';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
@@ -48,18 +49,6 @@ import { useAuth } from '@/lib/authContext';
 import { I18nProvider } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18nContext';
 import { signupReturn, supabase, STORE_DISPLAY_FIELDS, type ClassItem, type RequestKind, type Store } from '@/lib/supabase';
-
-function groupClassSchedules(lessons: ClassItem[]) {
-  const groups = new Map<string, ClassItem[]>();
-  for (const lesson of lessons) {
-    const title = normalizeSearch(lesson.title);
-    const key = JSON.stringify([lesson.store_id, normalizeSearch(lesson.category), title || lesson.id]);
-    const group = groups.get(key);
-    if (group) group.push(lesson);
-    else groups.set(key, [lesson]);
-  }
-  return [...groups.values()];
-}
 
 const detailBackground = 'bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]';
 
