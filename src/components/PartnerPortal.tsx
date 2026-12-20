@@ -13,6 +13,7 @@ import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
 import { CookieFooterLinks } from '@/components/CookieConsent';
+import { PrivacyPolicyDialog } from '@/components/PrivacyPolicyDialog';
 import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
 import { useSupportUnread } from '@/components/useSupportUnread';
 
@@ -156,6 +157,7 @@ export function PartnerPortal() {
   const { loading, roleLoading, user, session, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
+  const [schoolPrivacyOpen, setSchoolPrivacyOpen] = useState(false);
   const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account' | 'support'>('schedule');
   const supportUnread = useSupportUnread('owner', ownedStoreId);
   const [checkInId, setCheckInId] = useState(() => new URLSearchParams(location.search).get('check-in'));
@@ -251,7 +253,7 @@ export function PartnerPortal() {
               </p>
             )}
             {section === 'support' ? <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8"><SchoolSupportCenter key={ownedStoreId} greek={el} role="owner" storeId={ownedStoreId} /></div>
-              : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} embedded /></Suspense>
+              : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} onOpenSupport={() => setSection('support')} embedded /></Suspense>
               : section === 'account' && user.email ? (
                 <div className="px-4">
                   <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />
@@ -270,9 +272,25 @@ export function PartnerPortal() {
             {el ? 'Η πρόσβαση είναι διαθέσιμη για εγκεκριμένους ιδιοκτήτες σχολών και διαχειριστές.' : 'Access is available to approved school owners and administrators.'}
           </p>}
       </main>
-      <footer className="flex flex-wrap justify-center gap-4 px-4 py-5">
-        <CookieFooterLinks />
-      </footer>
+      {showOwnerDashboard ? (
+        <footer className="mt-8 border-t border-teal-100 bg-white px-4 py-6">
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 text-center">
+            <a href={homeUrl} aria-label="Book@Class">
+              <BrandLogo />
+            </a>
+            <button type="button" onClick={() => setSchoolPrivacyOpen(true)}
+              className="text-sm font-medium text-teal-800 underline underline-offset-4">
+              {el ? 'Πολιτική απορρήτου και όροι σχολών' : 'School privacy notice and listing terms'}
+            </button>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+              <CookieFooterLinks />
+            </div>
+          </div>
+          <PrivacyPolicyDialog forSchools open={schoolPrivacyOpen} onClose={() => setSchoolPrivacyOpen(false)} />
+        </footer>
+      ) : (
+        <footer className="flex flex-wrap justify-center gap-4 px-4 py-5"><CookieFooterLinks /></footer>
+      )}
     </div>
   );
 }

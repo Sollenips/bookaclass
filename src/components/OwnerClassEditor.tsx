@@ -4,53 +4,10 @@ import { parseLessonCost } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18nContext';
 import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
+import { ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
 type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
-type DayKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
-type ScheduleSlot = { day: DayKey | ''; start: string; end: string };
-
-const days: DayKey[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-const dayAliases: Record<DayKey, string[]> = {
-  monday: ['monday', 'δευτερα'],
-  tuesday: ['tuesday', 'τριτη'],
-  wednesday: ['wednesday', 'τεταρτη'],
-  thursday: ['thursday', 'πεμπτη'],
-  friday: ['friday', 'παρασκευη'],
-  saturday: ['saturday', 'σαββατο'],
-  sunday: ['sunday', 'κυριακη'],
-};
-
-function normalize(value: string) {
-  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-}
-
-function dayKeysIn(text: string) {
-  const normalized = normalize(text);
-  return days.filter((day) => dayAliases[day].some((alias) => normalized.includes(alias)));
-}
-
-function parseSchedule(value: string): ScheduleSlot[] {
-  const slots = value.split(/[,;\n]+/).map((part) => part.trim()).filter(Boolean).flatMap((part) => {
-    const time = part.match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
-    if (!time) return [];
-
-    const dayText = part.slice(0, time.index).trim();
-    const foundDays = dayKeysIn(dayText);
-    if (foundDays.length === 0) return [];
-
-    const normalized = normalize(dayText);
-    const isRange = /\b(?:to|through|until)\b/.test(normalized)
-      || normalized.includes('εως') || normalized.includes('μεχρι');
-    const selectedDays = isRange && foundDays.length >= 2
-      ? days.slice(days.indexOf(foundDays[0]), days.indexOf(foundDays[foundDays.length - 1]) + 1)
-      : foundDays;
-
-    return selectedDays.map((day) => ({ day, start: time[1].padStart(5, '0'), end: time[2].padStart(5, '0') }));
-  });
-  return slots.length > 0 ? slots : [{ day: '', start: '', end: '' }];
-}
-
 const times = Array.from({ length: 24 * 4 }, (_, index) => {
   const minutes = index * 15;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -65,7 +22,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   onSaved: (changes: ClassChanges) => void;
 }) {
   const { t } = useI18n();
-  const [slots, setSlots] = useState(() => parseSchedule(item.weekly_schedule ?? ''));
+  const [slots, setSlots] = useState(() => parseOwnerSchedule(item.weekly_schedule ?? '', item.duration_minutes));
+  const [scheduleEdited, setScheduleEdited] = useState(false);
   const [unlimited, setUnlimited] = useState(isUnlimitedCapacity(item.capacity));
   const [capacity, setCapacity] = useState(unlimited ? '' : String(Math.max(0, item.capacity)));
   const [ageMin, setAgeMin] = useState(String(item.age_min));
@@ -90,20 +48,22 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   const validSchedule = slots.length > 0 && slots.every((slot) => slot.day !== '' && slot.start !== '' && slot.end !== '' && slot.end > slot.start);
   const nextSchedule = slots.map((slot) => `${slot.day} ${slot.start}-${slot.end}`).join(', ');
   const updateSlot = (index: number, patch: Partial<ScheduleSlot>) => {
+    setScheduleEdited(true);
     setSlots((current) => current.map((slot, slotIndex) => slotIndex === index ? { ...slot, ...patch } : slot));
   };
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || (mode === 'schedule' && (!validCapacity || !validSchedule || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
+    if (saving || (mode === 'schedule' && (!validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
     setSaving(true);
     setError('');
     try {
       const updates: ClassChanges = {
-        description: mode === 'schedule' ? description.trim() : item.description,
+        description: mode === 'schedule' && description !== (getClassSpecificDescription(item.description, schoolDescription) ?? '')
+          ? description.trim() : item.description,
         age_min: mode === 'schedule' ? nextAgeMin : item.age_min,
         age_max: mode === 'schedule' ? nextAgeMax : item.age_max,
-        weekly_schedule: mode === 'schedule' ? nextSchedule : item.weekly_schedule,
+        weekly_schedule: mode === 'schedule' && scheduleEdited ? nextSchedule : item.weekly_schedule || '-',
         capacity: mode === 'schedule' ? nextCapacity : item.capacity,
         price_eur: mode === 'price' ? nextPrice : item.price_eur,
         schedule_cost: mode === 'price' ? `${priceAmount.trim().replace(',', '.')} / ${priceUnit}` : item.schedule_cost,
@@ -115,8 +75,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         p_weekly_schedule: updates.weekly_schedule,
         p_capacity: updates.capacity,
         p_price_eur: updates.price_eur,
-        p_schedule_cost: updates.schedule_cost,
-        p_description: updates.description,
+        p_schedule_cost: updates.schedule_cost ?? '',
+        p_description: updates.description ?? '',
         p_age_min: updates.age_min,
         p_age_max: updates.age_max,
       });
@@ -175,7 +135,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
               <div key={index} className="grid grid-cols-[1.25fr_1fr_1fr] items-end gap-2">
                 <label className="min-w-0 text-sm font-medium text-stone-700">
                   {index === 0 ? t('owner.day') : `${t('owner.day')} ${index + 1}`}
-                  <select required value={slot.day} onChange={(event) => updateSlot(index, { day: event.target.value as DayKey | '' })}
+                  <select value={slot.day} onChange={(event) => updateSlot(index, { day: event.target.value as DayKey | '' })}
                     className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">{t('owner.chooseDay')}</option>
                     {days.map((day) => <option key={day} value={day}>{t(`lf.${day}`)}</option>)}
@@ -183,7 +143,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
                 </label>
                 <label className="min-w-0 text-sm font-medium text-stone-700">
                   {t('owner.startTime')}
-                  <select required value={slot.start} onChange={(event) => updateSlot(index, { start: event.target.value })}
+                  <select value={slot.start} onChange={(event) => updateSlot(index, { start: event.target.value })}
                     className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">--:--</option>
                     {times.map((time) => <option key={time} value={time}>{time}</option>)}
@@ -191,19 +151,19 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
                 </label>
                 <label className="min-w-0 text-sm font-medium text-stone-700">
                   {t('owner.endTime')}
-                  <select required value={slot.end} onChange={(event) => updateSlot(index, { end: event.target.value })}
+                  <select value={slot.end} onChange={(event) => updateSlot(index, { end: event.target.value })}
                     className="mt-1 block w-full min-w-0 rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm font-normal">
                     <option value="">--:--</option>
                     {times.map((time) => <option key={time} value={time}>{time}</option>)}
                   </select>
                 </label>
-                {slots.length > 1 && <button type="button" onClick={() => setSlots((current) => current.filter((_, slotIndex) => slotIndex !== index))}
+                {slots.length > 1 && <button type="button" onClick={() => { setScheduleEdited(true); setSlots((current) => current.filter((_, slotIndex) => slotIndex !== index)); }}
                   className="col-span-3 justify-self-end rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-700 hover:bg-white">{t('owner.removeTime')}</button>}
               </div>
             ))}
-            <button type="button" onClick={() => setSlots((current) => [...current, { day: '', start: '', end: '' }])}
+            <button type="button" onClick={() => { setScheduleEdited(true); setSlots((current) => [...current, { day: '', start: '', end: '' }]); }}
               className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">{t('owner.addTime')}</button>
-            {!validSchedule && <p className="text-xs text-rose-700">{t('owner.scheduleInvalid')}</p>}
+            {scheduleEdited && !validSchedule && <p className="text-xs text-rose-700">{t('owner.scheduleInvalid')}</p>}
           </fieldset>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium text-stone-700">{t('detail.ageRange')}</legend>
@@ -256,7 +216,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
       )}
 
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <button type="submit" disabled={saving || (mode === 'schedule' && (!validCapacity || !validSchedule || !validAgeRange)) || (mode === 'price' && !validPrice)}
+      <button type="submit" disabled={saving || (mode === 'schedule' && (!validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)}
         className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
         {t('form.save')}
       </button>

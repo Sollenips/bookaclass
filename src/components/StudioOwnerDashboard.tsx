@@ -24,6 +24,7 @@ type Props = {
   onBack: () => void;
   embedded?: boolean;
   onOpenBookings?: () => void;
+  onOpenSupport?: () => void;
 };
 
 type BranchLesson = Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedule' | 'published_at'> & {
@@ -32,7 +33,7 @@ type BranchLesson = Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedu
   reviewed: boolean;
 };
 
-export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings }: Props) {
+export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings, onOpenSupport }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
@@ -194,7 +195,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                 <h1 title={store.name} className="overflow-x-auto whitespace-nowrap text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
                 <p className="mt-0.5 text-sm text-stone-600 sm:truncate" title={[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(" | ")}>{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
               </div>
-              <div className="flex w-full max-w-full flex-wrap gap-2 xl:ms-auto xl:w-auto xl:shrink-0">
+              <div className="grid w-full max-w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:ms-auto xl:w-auto xl:shrink-0">
               <button type="button" onClick={() => setShowPhotosForm(true)}
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
@@ -206,7 +207,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
               <button type="button" onClick={() => { setPreviewOpen(true); window.scrollTo({ top: 0 }); }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                className="col-start-2 inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 sm:text-sm">
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 {el ? 'Προεπισκόπηση' : 'Preview'}
               </button>
@@ -494,15 +495,18 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings 
               )}
             </details>
 
-            <div className="text-center text-teal-800 sm:text-left">
+            <div className="hidden text-center text-teal-800 lg:block lg:text-left">
               <BookaclassShareButton label={el ? 'Πρότεινέ μας!' : 'Spread the word'} />
             </div>
             </div>
             </div>
-            <div className="order-2 min-w-0 lg:order-none lg:sticky lg:top-4 lg:self-start">
-              <OwnerLocationSidebar key={store.id} store={store} el={el} onSaved={(point) => {
+            <div className="order-4 min-w-0 lg:order-none lg:sticky lg:top-4 lg:self-start">
+              <OwnerLocationSidebar key={store.id} store={store} el={el} onOpenSupport={onOpenSupport} onSaved={(point) => {
                 setStore((current) => current ? { ...current, ...point } : current);
               }} />
+            </div>
+            <div className="order-5 text-center text-teal-800 lg:hidden">
+              <BookaclassShareButton label={el ? 'Προτείνε μας!' : 'Spread the word'} />
             </div>
           </div>
         )}

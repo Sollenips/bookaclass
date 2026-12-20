@@ -35,7 +35,7 @@ export default function OwnerLocationMap({ point, editing, onChange }: {
     ? [point.latitude, point.longitude] : [37.9838, 23.7275]);
   return (
     <MapContainer center={center} zoom={point ? 16 : 12} scrollWheelZoom={false}
-      className="isolate h-48 w-full rounded-xl border border-teal-100 sm:h-52">
+      className={`isolate w-full rounded-xl border border-teal-100 sm:h-52 ${editing ? 'h-48' : 'h-32'}`}>
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <MapInteraction editing={editing} onChange={onChange} />

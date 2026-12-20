@@ -10,7 +10,8 @@ import { combineScheduleDays, emptyListingValues, expandScheduleDays, type Listi
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
-import { localizeScheduleDays, scheduleRowsForEditing } from '@/lib/scheduleDisplay';
+import { localizeScheduleDays, parseScheduleRows, scheduleRowsForEditing } from '@/lib/scheduleDisplay';
+import { schoolLessonUpdates, syncSchoolLessons } from '@/lib/syncSchoolLessons';
 import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
 import { StudioScheduleEditor } from '@/components/StudioScheduleEditor';
 
@@ -266,6 +267,17 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       ? JSON.stringify(notes ? { rows: savedRows, notes } : savedRows)
       : notes || null;
 
+    let lessonUpdates: ReturnType<typeof schoolLessonUpdates> = [];
+    try {
+      if (store && schoolGroup && schoolClasses) {
+        lessonUpdates = schoolLessonUpdates(loaded.rows, parseScheduleRows(weeklySchedule) ?? [], schoolClasses);
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : t('admin.errorSave'));
+      setSaving(false);
+      return;
+    }
+
     const payload = {
       name: form.name.trim(),
       description: form.description.trim(),
@@ -291,7 +303,9 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
     let res;
     if (store) {
       const ids = schoolGroup ? [...schoolGroup.storeIds] : [store.id];
-      const result = await supabase.from('stores').update(addClass ? { weekly_schedule: weeklySchedule } : payload).in('id', ids).select('id');
+      const profile = schoolGroup ? { ...payload, weekly_schedule: undefined } : payload;
+      const result = addClass && schoolGroup ? { error: null, data: ids.map(id => ({ id })) }
+        : await supabase.from('stores').update(addClass ? { weekly_schedule: weeklySchedule } : profile).in('id', ids).select('id');
       if (!result.error && result.data?.length !== ids.length) {
         setError(t('admin.errorSave'));
         setSaving(false);
@@ -306,6 +320,17 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       setError(`${t('admin.errorSave')} (${res.error.message})`);
       setSaving(false);
       return;
+    }
+
+    if (store && schoolGroup) {
+      try {
+        await syncSchoolLessons([...schoolGroup.storeIds], weeklySchedule, lessonUpdates);
+      } catch {
+        setError(el ? 'Το πρόγραμμα και τα μαθήματα δεν αποθηκεύτηκαν. Δοκιμάστε ξανά.'
+          : 'The schedule and lessons were not saved. Please retry.');
+        setSaving(false);
+        return;
+      }
     }
 
     if (!(await saveOwnerInvitation())) {

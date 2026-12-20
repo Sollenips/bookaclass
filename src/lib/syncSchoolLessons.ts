@@ -1,0 +1,60 @@
+import { planClasses, scheduledClassFields } from '@/lib/schoolPublish';
+import { supabase, type ClassItem, type SubmittedScheduleRow } from '@/lib/supabase';
+
+const titleKey = (title: string) => title.trim().normalize('NFC').toLowerCase();
+type LessonUpdate = ReturnType<typeof scheduledClassFields> & {
+  id: string; weekly_schedule: string; capacity: number; age_min: number;
+  age_max: number | null; price_eur: number; duration_minutes: number;
+};
+
+/** Only changed, already-published lessons are synchronized. New lessons still need approval. */
+export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: SubmittedScheduleRow[], classes: ClassItem[]) {
+  const previous = planClasses(before);
+  const next = planClasses(after);
+  const updates: LessonUpdate[] = [];
+  for (const lesson of next) {
+    if (previous.some((p) => JSON.stringify(p) === JSON.stringify(lesson))) continue;
+    const title = titleKey(lesson.title);
+    const matches = classes.filter((c) => c.published_at && titleKey(c.title) === title);
+    if (!matches.length) continue;
+    const plans = next.filter((p) => titleKey(p.title) === title);
+    const candidates = matches.length === 1 && plans.length === 1 ? matches
+      : matches.filter((c) => c.age_min === lesson.age_min && c.age_max === lesson.age_max);
+    if (candidates.length !== 1 || (plans.length > 1
+      && plans.filter((p) => p.age_min === lesson.age_min && p.age_max === lesson.age_max).length !== 1)) {
+      throw new Error('Ambiguous lesson: ' + lesson.title);
+    }
+    const existing = candidates[0];
+    if (updates.some((u) => u.id === existing.id)) throw new Error('Ambiguous lesson: ' + lesson.title);
+    const oldPlans = previous.filter((p) => titleKey(p.title) === title);
+    const old = oldPlans.length === 1 ? oldPlans[0] : oldPlans.find((p) =>
+      p.age_min === lesson.age_min && p.age_max === lesson.age_max);
+    if (!old) throw new Error('Ambiguous lesson: ' + lesson.title);
+    const scheduleChanged = old.weekly_schedule !== lesson.weekly_schedule;
+    const agesChanged = old.submitted.ages !== lesson.submitted.ages;
+    const costChanged = old.submitted.cost !== lesson.submitted.cost;
+    const capacityChanged = old.submitted.availability !== lesson.submitted.availability;
+    const merged = { ...lesson, submitted: {
+      ages: agesChanged ? lesson.submitted.ages : existing.schedule_ages ?? old.submitted.ages,
+      cost: costChanged ? lesson.submitted.cost : existing.schedule_cost ?? old.submitted.cost,
+      availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old.submitted.availability,
+    } };
+    updates.push({
+      id: existing.id, ...scheduledClassFields(existing.store_id, merged),
+      weekly_schedule: scheduleChanged ? lesson.weekly_schedule || '-' : existing.weekly_schedule || '-',
+      capacity: capacityChanged ? lesson.capacity : existing.capacity,
+      age_min: agesChanged ? lesson.age_min : existing.age_min,
+      age_max: agesChanged ? lesson.age_max : existing.age_max,
+      price_eur: costChanged ? lesson.price_eur : Number(existing.price_eur),
+      duration_minutes: scheduleChanged ? lesson.duration_minutes : existing.duration_minutes,
+    });
+  }
+  return updates;
+}
+
+export async function syncSchoolLessons(storeIds: string[], weeklySchedule: string | null, updates: ReturnType<typeof schoolLessonUpdates>) {
+  const { data, error } = await supabase.rpc('admin_save_school_schedule', {
+    p_store_ids: storeIds, p_weekly_schedule: weeklySchedule, p_lessons: updates,
+  });
+  if (error || data !== updates.length) throw new Error(error?.message ?? 'Lesson synchronization failed');
+}
