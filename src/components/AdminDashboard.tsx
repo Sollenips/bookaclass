@@ -111,6 +111,34 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   }, [fetchData]);
 
   useEffect(() => {
+    if (tab !== 'studios') return;
+    let cancelled = false;
+    let refreshing = false;
+    const refreshSchools = async () => {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      try {
+        const result = await supabase.rpc('admin_list_stores');
+        const schools = result.error?.code === 'PGRST202'
+          ? await supabase.from('stores').select(STORE_DISPLAY_FIELDS).order('created_at', { ascending: true })
+          : result;
+        if (!cancelled && schools.data && !schools.error) setStores(schools.data as Store[]);
+      } finally {
+        refreshing = false;
+      }
+    };
+    void refreshSchools();
+    const timer = window.setInterval(() => void refreshSchools(), 30_000);
+    const onVisible = () => { if (!document.hidden) void refreshSchools(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [tab]);
+
+  useEffect(() => {
     void fetchRequests();
     const timer = window.setInterval(() => { if (!document.hidden) void fetchRequests(); }, 30_000);
     return () => window.clearInterval(timer);
@@ -385,6 +413,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
         ) : tab === 'studios' ? (
           <StudiosTab
             groups={pendingSchoolGroups}
+            allGroups={schoolGroups}
             pendingLessons={pendingStudioLessons}
             approvingLessonKey={approvingClassId}
             onApproveLesson={approveStudioLesson}

@@ -8,6 +8,7 @@ import { publishStudioClass } from '@/lib/studioClassApproval';
 import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
 import { adminClassGroups, nextPublicationWindowChange, publicationDate, recentPublishedClasses } from '@/lib/adminClassGroups';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { nextSchoolRegistrationChange, recentSchoolRegistrations } from '@/lib/adminRecentSchools';
 
 export function ClassesTab({
   classes,
@@ -196,6 +197,7 @@ function ClassApproval({ schoolPublished, busy, disabled, onApprove }: {
 export function StudiosTab({
   groups,
   publishedGroups,
+  allGroups,
   pendingLessons,
   approvingLessonKey,
   onApproveLesson,
@@ -213,6 +215,7 @@ export function StudiosTab({
 }: {
   groups: SchoolGroup[];
   publishedGroups: SchoolGroup[];
+  allGroups: SchoolGroup[];
   pendingLessons: { group: SchoolGroup; lessons: Parameters<typeof publishStudioClass>[0][] }[];
   approvingLessonKey: string | null;
   onApproveLesson: (lesson: Parameters<typeof publishStudioClass>[0]) => void;
@@ -229,6 +232,20 @@ export function StudiosTab({
   tCat: (cat: string) => string;
 }) {
   const { t, tArea, lang } = useI18n();
+  const [registrationClock, setRegistrationClock] = useState(Date.now);
+  useEffect(() => {
+    const next = nextSchoolRegistrationChange(allGroups, registrationClock);
+    if (!Number.isFinite(next)) return;
+    const timer = window.setTimeout(() => setRegistrationClock(Date.now()), Math.max(1, next - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [allGroups, registrationClock]);
+  useEffect(() => {
+    const refreshClock = () => setRegistrationClock(Date.now());
+    window.addEventListener('focus', refreshClock);
+    return () => window.removeEventListener('focus', refreshClock);
+  }, []);
+  const recentSchools = recentSchoolRegistrations(allGroups, registrationClock);
+  const dateLocale = lang === 'el' ? 'el-GR' : 'en-GB';
   const areas = new Map<string, SchoolGroup[]>();
   for (const group of publishedGroups) {
     const area = tArea(group.school.area.trim()) || (lang === 'el' ? 'Χωρίς περιοχή' : 'No area');
@@ -382,6 +399,45 @@ export function StudiosTab({
           ))}
         </ul>
       )}
+      <section className="mt-8" aria-label={lang === 'el' ? 'Πρόσφατες καταχωρίσεις σχολών' : 'Recent school registrations'}>
+        <details className="group rounded-xl border border-teal-100 bg-white shadow-sm">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 rounded-xl px-4 py-3 text-teal-950 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="h-4 w-4 text-teal-700 transition-transform group-open:rotate-90" aria-hidden="true" />
+            <span className="font-semibold">{lang === 'el' ? 'Τελευταίες καταχωρίσεις σχολών' : 'Recent school registrations'}</span>
+            <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold">{recentSchools.length}</span>
+            <span className="text-xs text-stone-500">{lang === 'el' ? 'Τελευταίες 24 ώρες' : 'Last 24 hours'}</span>
+            {recentSchools.length > 0 && <span className="basis-full ps-6 text-sm text-stone-600">
+              {lang === 'el' ? 'Τελευταία' : 'Latest'} · <strong className="text-teal-900">{recentSchools[0].group.school.name}</strong>
+              {' · '}{tArea(recentSchools[0].group.school.area)} · {publicationDate(new Date(recentSchools[0].registered).toISOString(), dateLocale)}
+            </span>}
+            {recentSchools.length === 0 && <span className="basis-full ps-6 text-sm text-stone-500">
+              {lang === 'el' ? 'Δεν υπάρχουν νέες καταχωρίσεις.' : 'No new registrations.'}
+            </span>}
+          </summary>
+          {recentSchools.length === 0 ? (
+            <p className="border-t border-teal-100 px-4 py-3 text-sm text-stone-500">
+              {lang === 'el' ? 'Δεν υπάρχουν νέες καταχωρίσεις τις τελευταίες 24 ώρες.' : 'No new registrations in the last 24 hours.'}
+            </p>
+          ) : (
+            <>
+              <ul className="divide-y divide-stone-100 border-t border-teal-100">
+                {recentSchools.map(({ group: schoolGroup, registered }) => (
+                  <li key={schoolGroup.school.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-stone-900">{schoolGroup.school.name}</p>
+                      <p className="text-xs text-stone-600">{tArea(schoolGroup.school.area)} · {schoolGroup.school.address}</p>
+                      <p className="text-xs text-stone-500">{publicationDate(new Date(registered).toISOString(), dateLocale)}</p>
+                    </div>
+                    <button type="button" onClick={() => onEdit(schoolGroup)} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> {t('admin.edit')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </details>
+      </section>
       <section className="mt-8">
         <h2 className="mb-3 text-base font-semibold text-stone-900">
           {t('admin.publishedSchools')} ({publishedGroups.length})
