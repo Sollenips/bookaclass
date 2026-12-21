@@ -1,5 +1,5 @@
 import { Accessibility } from 'lucide-react';
-import { CATEGORIES, AREAS } from '@/lib/constants';
+import { CATEGORIES, AREAS, categoryOptionLabel } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { studioInputCls, studioLabelCls, type StudioFormValues } from '@/lib/studioForm';
@@ -39,7 +39,7 @@ export function StudioFields({ values, onChange }: Props) {
           <label className={studioLabelCls}>{t('form.studioCategory')}</label>
           <select value={values.category} onChange={textOf('category')} className={studioInputCls}>
             {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>{tCat(cat)}</option>
+              <option key={cat} value={cat}>{categoryOptionLabel(cat, tCat(cat))}</option>
             ))}
           </select>
         </div>

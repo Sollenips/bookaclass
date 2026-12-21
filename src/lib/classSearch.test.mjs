@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES, categoryOptionLabel } from './constants.ts';
 import {
   categoryForClass,
   categoryTileForClass,
@@ -111,4 +112,12 @@ test('explicit lesson categories override title inference', () => {
   const lesson = { title: 'Robotics in English', category: 'Languages', category_selected: true };
   assert.equal(categoryForClass(lesson), 'Languages');
   assert.equal(matchesClassCategory(lesson, 'Robotics'), false);
+});
+
+test('robotics is available in school, interest and lesson categories', () => {
+  for (const options of [CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES]) {
+    assert.equal(options.filter((option) => option === 'Robotics').length, 1);
+  }
+  assert.equal(categoryOptionLabel('Robotics', 'Robotics'), '🤖 Robotics');
+  assert.equal(classGroup({ title: 'Robotics', category: 'Robotics', category_selected: true }), 'groupRobotics');
 });

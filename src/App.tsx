@@ -75,6 +75,7 @@ const classGroupIcons: Record<ClassGroup, typeof Shapes> = {
   groupTheater: Drama,
   groupStudy: BookOpen,
   groupSecondary: Pencil,
+  groupRobotics: Bot,
   groupOther: Shapes,
 };
 function AppContent() {

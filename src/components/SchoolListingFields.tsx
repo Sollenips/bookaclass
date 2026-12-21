@@ -6,6 +6,7 @@ import { ImageUploadField } from '@/components/ImageUploadField';
 import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
+import { categoryOptionLabel } from '@/lib/constants';
 import {
   LISTING_AREAS,
   LISTING_CATEGORIES,
@@ -89,7 +90,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
           <select value={values.category} onChange={textOf('category')} required className={studioInputCls}>
             <option value="" disabled>{t('lf.selectCategory')}</option>
             {LISTING_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.value === 'Secondary Education' ? '✏️ ' : ''}{t(`lf.${c.key}`)}</option>
+              <option key={c.value} value={c.value}>{c.value === 'Secondary Education' ? '✏️ ' : ''}{categoryOptionLabel(c.value, t(`lf.${c.key}`))}</option>
             ))}
             {values.category && !LISTING_CATEGORIES.some((c) => c.value === values.category) && (
               <option value={values.category} disabled={values.category === 'Artistic Activities'}>

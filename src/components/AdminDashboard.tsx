@@ -7,7 +7,7 @@ import { ANY_DAY, expandScheduleDays, scheduleDays, type ScheduleDayTimes } from
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
-import { CATEGORIES } from '@/lib/constants';
+import { CATEGORIES, categoryOptionLabel } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { useAuth } from '@/lib/authContext';
 import { StudioFormModal } from '@/components/StudioFormModal';
@@ -618,7 +618,7 @@ function ClassFormModal({
               <label className={labelCls}>{t('form.category')}</label>
               <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls}>
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{tCat(cat)}</option>
+                  <option key={cat} value={cat}>{categoryOptionLabel(cat, tCat(cat))}</option>
                 ))}
               </select>
             </div>

@@ -20,6 +20,7 @@ export const CATEGORIES = [
   'Swimming',
   'Languages',
   'Secondary Education',
+  'Robotics',
   'Tennis',
   'Basketball',
   'Gym',
@@ -29,9 +30,14 @@ export const CATEGORIES = [
   'Workshops',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
-export const LESSON_CATEGORIES = [...CATEGORIES, 'Chess', 'Robotics', 'Sports', 'Other'] as const;
+export const LESSON_CATEGORIES = [...CATEGORIES, 'Chess', 'Sports', 'Other'] as const;
 
 export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training'] as const;
+
+/** Native select options cannot render SVG icons. */
+export function categoryOptionLabel(category: string, label: string) {
+  return category === 'Robotics' ? `🤖 ${label}` : label;
+}
 
 const activityPatterns: Record<string, RegExp> = {
   'Kick Boxing': /(?:^| )(?:kick ?boxing|κικ ?μποξινγκ?)(?: |$)/u,
@@ -61,6 +67,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Swimming: 'bg-sky-100 text-sky-800',
   Languages: 'bg-indigo-100 text-indigo-800',
   'Secondary Education': 'bg-blue-100 text-blue-800',
+  Robotics: 'bg-teal-100 text-teal-800',
   Tennis: 'bg-lime-100 text-lime-800',
   Basketball: 'bg-orange-100 text-orange-800',
   Gym: 'bg-red-100 text-red-800',
@@ -77,6 +84,7 @@ export const CATEGORY_CB_BADGES: Record<string, string> = {
   Swimming: 'ring-2 ring-stone-400',
   Languages: 'ring-2 ring-stone-900',
   'Secondary Education': 'ring-2 ring-stone-600',
+  Robotics: 'ring-2 ring-stone-500',
   Tennis: 'ring-2 ring-stone-600',
   Basketball: 'ring-2 ring-stone-500',
   Gym: 'ring-2 ring-stone-700',

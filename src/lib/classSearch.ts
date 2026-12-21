@@ -98,6 +98,7 @@ export const CLASS_GROUPS = [
   { key: 'groupTheater', categories: ['Theater', 'Theatre'] },
   { key: 'groupStudy', categories: ['Study', 'Tutoring', 'School Support'] },
   { key: 'groupSecondary', categories: ['Secondary Education'] },
+  { key: 'groupRobotics', categories: ['Robotics'] },
   { key: 'groupOther', categories: [] },
 ] as const;
 

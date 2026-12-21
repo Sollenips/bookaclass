@@ -859,6 +859,7 @@ const dict: Dict = {
   'cat.Secondary Education': { en: 'Secondary Education', el: 'Μέση εκπαίδευση' },
   'lf.secondaryEducation': { en: 'Secondary Education', el: 'Μέση εκπαίδευση' },
   'browse.groupSecondary': { en: 'Secondary Education', el: 'Μέση εκπαίδευση' },
+  'browse.groupRobotics': { en: 'Robotics', el: 'Ρομποτική' },
   'cat.Chess': { en: 'Chess', el: 'Σκάκι' },
   'cat.Workshops': { en: 'Workshops', el: 'Εργαστήρια (Workshops)' },
   'cat.Seminars': { en: 'Seminars', el: 'Σεμινάρια' },
