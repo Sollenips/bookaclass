@@ -494,6 +494,7 @@ function AppContent() {
         key={cls.id}
         schedule={schedule}
         school={school}
+        category={categoryForClass(cls)}
         cover={classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
         reviewSummary={reviewSummary}

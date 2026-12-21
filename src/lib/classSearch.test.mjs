@@ -94,3 +94,21 @@ test('legacy saved lesson category overrides the school and deduplicates languag
   assert.deepEqual([...grouped.keys()], ['Secondary Education', 'Languages']);
   assert.equal(grouped.get('Languages').length, 3);
 });
+
+test('a robotics lesson at a language school never appears in the languages filter', () => {
+  const school = { category: 'Languages' };
+  const robotics = { title: 'Ρομποτική', category: 'Languages', store: school };
+  const english = { title: 'Junior English', category: 'Languages', store: school };
+  assert.equal(categoryForClass(robotics), 'Robotics');
+  assert.equal(categoryTileForClass(robotics), 'Robotics');
+  assert.equal(matchesClassCategory(robotics, 'Languages'), false);
+  assert.equal(matchesClassCategory(robotics, 'Robotics'), true);
+  assert.equal(matchesClassCategory(english, 'Languages'), true);
+  assert.deepEqual([...groupClassesByCategory([english, robotics]).keys()], ['Languages', 'Robotics']);
+});
+
+test('explicit lesson categories override title inference', () => {
+  const lesson = { title: 'Robotics in English', category: 'Languages', category_selected: true };
+  assert.equal(categoryForClass(lesson), 'Languages');
+  assert.equal(matchesClassCategory(lesson, 'Robotics'), false);
+});

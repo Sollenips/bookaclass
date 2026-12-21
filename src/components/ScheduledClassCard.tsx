@@ -12,7 +12,7 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary, preview = false }: { school: Store; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void; preview?: boolean }) {
+export function ScheduledClassCard({ school, category, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary, preview = false }: { school: Store; category: string; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void; preview?: boolean }) {
   const { t, tArea, tCat } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -29,7 +29,7 @@ export function ScheduledClassCard({ school, cover, lesson, classDescription, mo
       setBusy(false);
     }
   };
-  const categoryColor = CATEGORY_COLORS[school.category] ?? 'bg-stone-100 text-stone-700';
+  const categoryColor = CATEGORY_COLORS[category] ?? 'bg-stone-100 text-stone-700';
   const hasMonthlyPackages = Object.keys(monthlyPackages ?? {}).length > 0;
   const details = [
     { label: t('detail.schedule'), value: schedule ?? <WeeklySchedule schedule={lesson.weekly_schedule} /> },
@@ -45,7 +45,7 @@ export function ScheduledClassCard({ school, cover, lesson, classDescription, mo
           ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
           : <Calendar aria-hidden="true" className="h-10 w-10 text-stone-300" />}
         <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold ${categoryColor}`}>
-          {tCat(school.category)}
+          {tCat(category)}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">

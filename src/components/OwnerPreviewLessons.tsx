@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ClassCard } from '@/components/ClassCard';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
+import { categoryForClass } from '@/lib/classSearch';
 import { ClassDetail } from '@/components/ClassDetail';
 import { ClassReviewSummary } from '@/components/SchoolReviews';
 import { groupClassSchedules } from '@/lib/classCardGroups';
@@ -71,7 +72,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
           {!cls.published_at && <span className="self-start rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
             {lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}
           </span>}
-          {cls.schedule_key ? <ScheduledClassCard preview school={store} cover={cover} schedule={schedule}
+          {cls.schedule_key ? <ScheduledClassCard preview school={store} category={categoryForClass(cls)} cover={cover} schedule={schedule}
             classDescription={cls.description} monthlyPackages={cls.monthly_packages} reviewSummary={reviewSummary}
             lesson={{ title: cls.title, weekly_schedule: cls.weekly_schedule, capacity: cls.capacity, submitted: {
               ages: cls.schedule_ages || (cls.age_max == null ? `${cls.age_min}+` : `${cls.age_min}–${cls.age_max}`),

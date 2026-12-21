@@ -9,6 +9,7 @@ import { CATEGORY_COLORS, CATEGORY_CB_BADGES } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { DescriptionInfo } from '@/components/DescriptionInfo';
 import { getClassSpecificDescription } from '@/lib/descriptions';
+import { categoryForClass } from '@/lib/classSearch';
 
 import type { ReactNode } from 'react';
 
@@ -27,7 +28,8 @@ type Props = {
 export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTrial, onEnroll, onWaitlist, preview = false }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
   const imageUrl = cover ?? cls.image_url;
-  const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
+  const category = categoryForClass(cls);
+  const categoryColor = CATEGORY_COLORS[category] ?? 'bg-stone-100 text-stone-700';
   const ageLabel = cls.age_max
     ? `${cls.age_min}–${cls.age_max} ${t('card.yrs')}`
     : `${cls.age_min}${t('card.yrsPlus')}`;
@@ -64,9 +66,9 @@ export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTri
         </div>
         <DescriptionInfo description={cls.store?.description} name={cls.store?.name ?? ''} subject="school" placement="photo" />
         <span
-          className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[cls.category] ?? ''}`}
+          className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-xs font-semibold ${categoryColor} ${CATEGORY_CB_BADGES[category] ?? ''}`}
         >
-          {tCat(cls.category)}
+          {tCat(category)}
         </span>
       </div>
 

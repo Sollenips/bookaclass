@@ -64,6 +64,7 @@ export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'tit
   const selected = selectedCategoryForClass(lesson);
   if (selected) return selected;
   const title = normalizedCategory(lesson.title);
+  if (title.includes('ρομποτικ') || title.includes('robotics')) return 'Robotics';
   if (title.includes('ζωγραφ') || title.includes('painting')) return 'Art';
   if (title.includes('θεατρ') || title.includes('theatre') || title.includes('theater')) return 'Theater';
   if (['χορο', 'zumba', 'latin', 'dance', 'k pop', 'hip hop'].some((term) => title.includes(term))) return 'Dance';
@@ -78,6 +79,7 @@ export function matchesClassCategory(lesson: ClassSearchItem, selectedCategory: 
   if (selected === 'all') return true;
   if (selectedCategoryForClass(lesson)) return category === selected;
   if (selected === 'workshops') {
+    if (category === 'robotics') return false;
     return category === 'workshops' || normalizedCategory(lesson.store?.category ?? '') === 'workshops';
   }
   if (isMartialArts(selectedCategory)) return isMartialArts(categoryForClass(lesson)) || (!lesson.category_selected && isMartialArts(lesson.title));
@@ -120,6 +122,7 @@ export function classGroup(lesson: ClassSearchItem): ClassGroup {
 export function categoryTileForClass(lesson: ClassSearchItem) {
   const category = categoryForClass(lesson);
   if (selectedCategoryForClass(lesson)) return category;
+  if (category === 'Robotics') return category;
   if (isMartialArts(category) || isMartialArts(lesson.title)) return 'Martial Arts';
   if (matchesClassCategory(lesson, 'Workshops')) return 'Workshops';
   const title = normalizedCategory(lesson.title);
