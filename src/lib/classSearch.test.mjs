@@ -76,3 +76,21 @@ test('an explicitly selected lesson category takes precedence over the school an
   assert.equal(matchesClassCategory(lesson, 'Secondary Education'), true);
   assert.equal(matchesClassCategory(lesson, 'Languages'), false);
 });
+
+test('legacy saved lesson category overrides the school and deduplicates language tiles', () => {
+  const lesson = {
+    title: 'Μελέτη Δημοτικού', category: 'Languages', store: { category: 'languages' },
+    schedule_key: JSON.stringify(['store', 'μελέτη δημοτικού', { ages: '6-12' }, 'Secondary Education']),
+  };
+  assert.equal(categoryForClass(lesson), 'Secondary Education');
+  assert.equal(matchesClassCategory(lesson, 'Languages'), false);
+  assert.equal(matchesClassCategory(lesson, 'Secondary Education'), true);
+  assert.equal(classGroup(lesson), 'groupSecondary');
+  const grouped = groupClassesByCategory([lesson,
+    { title: 'English', category: 'languages' },
+    { title: 'French', category: 'Languages' },
+    { title: 'German', category: 'Foreign Languages' },
+  ]);
+  assert.deepEqual([...grouped.keys()], ['Secondary Education', 'Languages']);
+  assert.equal(grouped.get('Languages').length, 3);
+});

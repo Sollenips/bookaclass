@@ -2,6 +2,7 @@ export type ClassSearchItem = {
   title: string;
   category: string | null;
   category_selected?: boolean;
+  schedule_key?: string | null;
   age_min?: number;
   age_max?: number | null;
   store?: { category?: string | null } | null;
@@ -25,29 +26,57 @@ export function matchesAge(cls: { age_min: number; age_max: number | null }, age
 }
 
 function normalizedCategory(value: string) {
-  return normalizeSearch(value).replace(/[_-]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  return normalizeSearch(value).replace(/ς/g, 'σ').replace(/[_-]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const categoryAliases = new Map<string, string>([
+  ...['Martial Arts', 'Music', 'Dance', 'Art', 'Yoga', 'Swimming', 'Languages', 'Secondary Education',
+    'Tennis', 'Basketball', 'Gym', 'Theater', 'Football', 'Seminars', 'Workshops', 'Chess',
+    'Robotics', 'Sports', 'Other'].map((name): [string, string] => [normalizedCategory(name), name]),
+  ...Object.entries({
+    'Foreign Languages': 'Languages', 'Ξένες γλώσσες': 'Languages',
+    'Martial Art': 'Martial Arts', 'Πολεμικές Τέχνες': 'Martial Arts',
+    'Μέση Εκπαίδευση': 'Secondary Education', 'Theatre': 'Theater',
+  }).map(([alias, name]): [string, string] => [normalizedCategory(alias), name]),
+]);
+
+function canonicalCategory(value: string) {
+  return categoryAliases.get(normalizedCategory(value)) ?? value.trim();
+}
+
+function selectedCategoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'category_selected' | 'schedule_key'>) {
+  if (lesson.category_selected && lesson.category) return canonicalCategory(lesson.category);
+  // Older saves recorded the explicit category in the fourth schedule-key element.
+  try {
+    const key: unknown = JSON.parse(lesson.schedule_key ?? 'null');
+    if (Array.isArray(key) && key.length === 4 && typeof key[3] === 'string') {
+      return categoryAliases.get(normalizedCategory(key[3]));
+    }
+  } catch { /* Legacy keys can be plain text. */ }
+  return undefined;
 }
 
 function isMartialArts(value: string) {
-  const category = normalizedCategory(value);
-  return category === 'martial arts' || category === 'martial art' || category === 'πολεμικες τεχνες';
+  return canonicalCategory(value) === 'Martial Arts';
 }
 
-export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'title' | 'category_selected'>) {
-  if (lesson.category_selected && lesson.category) return lesson.category;
+export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'title' | 'category_selected' | 'schedule_key'>) {
+  const selected = selectedCategoryForClass(lesson);
+  if (selected) return selected;
   const title = normalizedCategory(lesson.title);
   if (title.includes('ζωγραφ') || title.includes('painting')) return 'Art';
   if (title.includes('θεατρ') || title.includes('theatre') || title.includes('theater')) return 'Theater';
   if (['χορο', 'zumba', 'latin', 'dance', 'k pop', 'hip hop'].some((term) => title.includes(term))) return 'Dance';
   if (isMartialArts(lesson.category ?? '')) return 'Martial Arts';
-  return lesson.category?.trim() || 'Other';
+  return canonicalCategory(lesson.category ?? '') || 'Other';
 }
 
 export function matchesClassCategory(lesson: ClassSearchItem, selectedCategory: string) {
-  const selected = normalizedCategory(selectedCategory);
+  const selected = normalizedCategory(canonicalCategory(selectedCategory));
   const category = normalizedCategory(categoryForClass(lesson));
   const title = normalizedCategory(lesson.title);
   if (selected === 'all') return true;
+  if (selectedCategoryForClass(lesson)) return category === selected;
   if (selected === 'workshops') {
     return category === 'workshops' || normalizedCategory(lesson.store?.category ?? '') === 'workshops';
   }
@@ -73,8 +102,9 @@ export const CLASS_GROUPS = [
 export type ClassGroup = (typeof CLASS_GROUPS)[number]['key'];
 
 export function classGroup(lesson: ClassSearchItem): ClassGroup {
-  if (lesson.category_selected) {
-    const category = normalizedCategory(lesson.category ?? '');
+  const selected = selectedCategoryForClass(lesson);
+  if (selected) {
+    const category = normalizedCategory(selected);
     return CLASS_GROUPS.find(({ categories }) => categories.some((candidate) => normalizedCategory(candidate) === category))?.key ?? 'groupOther';
   }
   const value = normalizedCategory(`${categoryForClass(lesson)} ${lesson.title}`);
@@ -89,7 +119,7 @@ export function classGroup(lesson: ClassSearchItem): ClassGroup {
 
 export function categoryTileForClass(lesson: ClassSearchItem) {
   const category = categoryForClass(lesson);
-  if (lesson.category_selected) return category;
+  if (selectedCategoryForClass(lesson)) return category;
   if (isMartialArts(category) || isMartialArts(lesson.title)) return 'Martial Arts';
   if (matchesClassCategory(lesson, 'Workshops')) return 'Workshops';
   const title = normalizedCategory(lesson.title);

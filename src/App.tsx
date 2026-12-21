@@ -323,7 +323,6 @@ function AppContent() {
 
   const scheduledCards = new Map(filteredScheduledClasses.map((card) => [card.cls.id, card]));
   const visibleClassCount = filteredClasses.length;
-  const availableClassCount = groupClassSchedules(filteredClasses).filter((group) => group.some((cls) => cls.capacity > 0)).length;
   const schoolQuery = normalizeSearch(search);
   const filteredSchools = [...schoolGroups].filter(([, { school, stores, storeIds }]) => {
     if (filterArea !== 'all' && !areasMatch(school.area, filterArea)) return false;
@@ -778,10 +777,6 @@ function AppContent() {
             )}
             <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="text-sm font-medium text-stone-500">
-                  {availableClassCount}{' '}
-                  {availableClassCount === 1 ? t('browse.classAvailable') : t('browse.classesAvailable')}
-                </p>
                 {filterSchool && (
                   <button
                     onClick={handleBackToSchools}

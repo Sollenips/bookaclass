@@ -36,5 +36,27 @@ CREATE TRIGGER apply_selected_lesson_category
   BEFORE INSERT OR UPDATE OF schedule_key ON public.classes
   FOR EACH ROW EXECUTE FUNCTION public.apply_selected_lesson_category();
 
+-- Restore explicit categories already saved in older schedule keys.
+WITH saved AS (
+  SELECT id, CASE WHEN schedule_key IS JSON ARRAY THEN schedule_key::jsonb END AS parts
+  FROM public.classes
+), selected AS (
+  SELECT id, parts->>3 AS category FROM saved
+  WHERE jsonb_array_length(parts) = 4 AND jsonb_typeof(parts->3) = 'string'
+    AND parts->>3 IN (
+      'Martial Arts', 'Music', 'Dance', 'Art', 'Yoga', 'Swimming', 'Languages',
+      'Secondary Education', 'Tennis', 'Basketball', 'Gym', 'Theater', 'Football',
+      'Seminars', 'Workshops', 'Chess', 'Robotics', 'Sports', 'Other'
+    )
+)
+UPDATE public.classes c SET category = selected.category, category_selected = true
+FROM selected WHERE c.id = selected.id
+  AND (c.category IS DISTINCT FROM selected.category OR NOT c.category_selected);
+
+-- Normalize legacy spellings so older clients also show a single tile.
+UPDATE public.classes SET category = 'Languages' WHERE lower(btrim(category)) = 'languages' AND category <> 'Languages';
+UPDATE public.classes SET category = 'Martial Arts' WHERE lower(btrim(category)) = 'martial_arts';
+UPDATE public.classes SET category = 'Robotics' WHERE lower(btrim(category)) = 'robotics' AND category <> 'Robotics';
+
 NOTIFY pgrst, 'reload schema';
 COMMIT;
