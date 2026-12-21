@@ -5,7 +5,7 @@ import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 import { useSupportUnread } from '@/components/useSupportUnread';
 import { LifeBuoy } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'trials' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
+export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
 
 export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut, signingOut, children }: {
   greek: boolean; tab: AdminTab; onTab: (tab: AdminTab) => void; unread: number; email?: string;
@@ -28,7 +28,6 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'reviews', label: tr('Αξιολογήσεις', 'Reviews'), icon: Star },
     { key: 'waitlist', label: tr('Λίστα αναμονής', 'Waitlist'), icon: Clock3 },
     { key: 'bookings', label: tr('Κρατήσεις', 'Bookings'), icon: CalendarDays },
-    { key: 'trials', label: tr('Δωρεάν δοκιμαστικά', 'Free trials'), icon: CalendarDays },
     { key: 'activity', label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), icon: ListChecks },
     { key: 'support', label: tr('Μηνύματα υποστήριξης', 'Support messages'), icon: LifeBuoy },
   ] as const;

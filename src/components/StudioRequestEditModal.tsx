@@ -40,6 +40,7 @@ export function StudioRequestEditModal({ request, onClose, onSaved }: Props) {
     schedule: combineScheduleDays(requestScheduleRows(request)).map((r) => ({
       id: crypto.randomUUID(),
       lesson: r.lesson,
+      category: r.category,
       day: r.day,
       time: r.time,
       dayTimes: r.dayTimes,
@@ -92,8 +93,9 @@ export function StudioRequestEditModal({ request, onClose, onSaved }: Props) {
           }) || null,
         schedule_rows: expandScheduleDays(form.schedule)
           .filter((r) => r.lesson.trim())
-          .map(({ lesson, day, time, ages, cost, availability }) => ({
+          .map(({ lesson, category, day, time, ages, cost, availability }) => ({
             lesson: lesson.trim(),
+            ...(category ? { category } : {}),
             day,
             time,
             ages: ages.trim(),

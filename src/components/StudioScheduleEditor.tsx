@@ -2,10 +2,12 @@ import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioSchedu
 import { Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
+import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 
 type Props = {
   rows: StudioScheduleRow[];
   newClassId?: string;
+  schoolCategory?: string;
   onChange: (next: StudioScheduleRow[]) => void;
 };
 
@@ -15,7 +17,7 @@ const cellCls =
 
 type EditableField = keyof Omit<StudioScheduleRow, 'id'>;
 
-export function StudioScheduleEditor({ rows, onChange, newClassId }: Props) {
+export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategory }: Props) {
   const { t } = useI18n();
 
   const setField = <Field extends EditableField,>(id: string, field: Field, value: StudioScheduleRow[Field]) =>
@@ -28,6 +30,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId }: Props) {
           <thead>
             <tr className="bg-stone-100 text-xs font-semibold text-stone-600">
               <th className="px-2.5 py-2.5">{t('sched.lesson')}</th>
+              <th className="px-2.5 py-2.5">{t('sched.category')}</th>
               <th className="px-2.5 py-2.5">{t('sched.day')}</th>
               <th className="px-2.5 py-2.5">{t('sched.time')}</th>
               <th className="px-2.5 py-2.5">{t('sched.ages')}</th>
@@ -43,6 +46,9 @@ export function StudioScheduleEditor({ rows, onChange, newClassId }: Props) {
                 <tr key={row.id} className="border-t border-stone-200">
                   <td className="p-1.5 w-[18%]">
                     <input autoFocus={row.id === newClassId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
+                  </td>
+                  <td className="p-1.5 min-w-[10rem]">
+                    <LessonCategorySelect value={row.category} schoolCategory={schoolCategory} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top w-[14%]">
                     <ScheduleDaysInput value={row.day} onChange={(day) => setField(row.id, 'day', day)} className={cellCls} />

@@ -4,6 +4,7 @@ import { Accessibility, Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
+import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import {
   LISTING_AREAS,
@@ -88,7 +89,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
           <select value={values.category} onChange={textOf('category')} required className={studioInputCls}>
             <option value="" disabled>{t('lf.selectCategory')}</option>
             {LISTING_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{t(`lf.${c.key}`)}</option>
+              <option key={c.value} value={c.value}>{c.value === 'Secondary Education' ? '✏️ ' : ''}{t(`lf.${c.key}`)}</option>
             ))}
             {values.category && !LISTING_CATEGORIES.some((c) => c.value === values.category) && (
               <option value={values.category} disabled={values.category === 'Artistic Activities'}>
@@ -205,6 +206,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
               <thead>
                 <tr className="bg-stone-100 text-xs font-semibold text-stone-600">
                   <th className="px-2.5 py-2.5">{t('lf.lesson')}</th>
+                  <th className="px-2.5 py-2.5">{t('sched.category')}</th>
                   <th className="px-2.5 py-2.5">{t('lf.day')}</th>
                   <th className="px-2.5 py-2.5">{t('lf.time')}</th>
                   <th className="px-2.5 py-2.5">{t('lf.ages')}</th>
@@ -218,6 +220,9 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
                   <tr key={row.id} className="border-t border-stone-200">
                     <td className="p-1.5 w-[20%]">
                       <input value={row.lesson} onChange={(e) => setRow(row.id, 'lesson', e.target.value)} required placeholder={t('lf.lessonHint')} className={cellCls} />
+                    </td>
+                    <td className="p-1.5 min-w-[10rem]">
+                      <LessonCategorySelect value={row.category} schoolCategory={values.category} onChange={(value) => setRow(row.id, 'category', value)} className={cellCls} />
                     </td>
                     <td className="p-1.5 align-top w-[16%]">
                       <ScheduleDaysInput value={row.day} onChange={(day) => setRow(row.id, 'day', day)} className={cellCls} />

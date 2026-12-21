@@ -1,6 +1,7 @@
 export type ClassSearchItem = {
   title: string;
   category: string | null;
+  category_selected?: boolean;
   age_min?: number;
   age_max?: number | null;
   store?: { category?: string | null } | null;
@@ -32,7 +33,8 @@ function isMartialArts(value: string) {
   return category === 'martial arts' || category === 'martial art' || category === 'πολεμικες τεχνες';
 }
 
-export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'title'>) {
+export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'title' | 'category_selected'>) {
+  if (lesson.category_selected && lesson.category) return lesson.category;
   const title = normalizedCategory(lesson.title);
   if (title.includes('ζωγραφ') || title.includes('painting')) return 'Art';
   if (title.includes('θεατρ') || title.includes('theatre') || title.includes('theater')) return 'Theater';
@@ -49,7 +51,7 @@ export function matchesClassCategory(lesson: ClassSearchItem, selectedCategory: 
   if (selected === 'workshops') {
     return category === 'workshops' || normalizedCategory(lesson.store?.category ?? '') === 'workshops';
   }
-  if (isMartialArts(selectedCategory)) return isMartialArts(categoryForClass(lesson)) || isMartialArts(lesson.title);
+  if (isMartialArts(selectedCategory)) return isMartialArts(categoryForClass(lesson)) || (!lesson.category_selected && isMartialArts(lesson.title));
   if (selected === 'theater' || selected === 'theatre') return category === 'theater' || category === 'theatre';
   if (selected === 'art') return category === 'art' || category === 'painting' || category === 'ceramics' || category === 'crafts';
   return category === selected || title === selected;
@@ -64,12 +66,17 @@ export const CLASS_GROUPS = [
   { key: 'groupSports', categories: ['Sports', 'Yoga', 'Swimming', 'Tennis', 'Basketball', 'Gym', 'Football', 'Cross Training', 'Pilates'] },
   { key: 'groupTheater', categories: ['Theater', 'Theatre'] },
   { key: 'groupStudy', categories: ['Study', 'Tutoring', 'School Support'] },
+  { key: 'groupSecondary', categories: ['Secondary Education'] },
   { key: 'groupOther', categories: [] },
 ] as const;
 
 export type ClassGroup = (typeof CLASS_GROUPS)[number]['key'];
 
 export function classGroup(lesson: ClassSearchItem): ClassGroup {
+  if (lesson.category_selected) {
+    const category = normalizedCategory(lesson.category ?? '');
+    return CLASS_GROUPS.find(({ categories }) => categories.some((candidate) => normalizedCategory(candidate) === category))?.key ?? 'groupOther';
+  }
   const value = normalizedCategory(`${categoryForClass(lesson)} ${lesson.title}`);
   if (isMartialArts(categoryForClass(lesson)) || isMartialArts(lesson.category ?? '') || isMartialArts(lesson.title)) return 'groupMartial';
   if (value.includes('χορο') || value.includes('dance') || value.includes('zumba') || value.includes('latin')) return 'groupDance';
@@ -82,6 +89,7 @@ export function classGroup(lesson: ClassSearchItem): ClassGroup {
 
 export function categoryTileForClass(lesson: ClassSearchItem) {
   const category = categoryForClass(lesson);
+  if (lesson.category_selected) return category;
   if (isMartialArts(category) || isMartialArts(lesson.title)) return 'Martial Arts';
   if (matchesClassCategory(lesson, 'Workshops')) return 'Workshops';
   const title = normalizedCategory(lesson.title);

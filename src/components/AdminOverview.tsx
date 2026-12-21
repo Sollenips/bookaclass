@@ -13,7 +13,7 @@ type Overview = {
   cancelled: number;
   changes: Activity[];
 };
-type Destination = 'live' | 'trials' | 'enrollments' | 'activity' | 'studios';
+type Destination = 'live' | 'bookings' | 'enrollments' | 'activity' | 'studios';
 
 // Convert a wall-clock midnight in Athens to an instant, including DST changes.
 function athensMidnight(year: number, month: number, day: number) {
@@ -102,7 +102,7 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
     {!reports && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[
         { label: tr('Σήμερα', 'Today'), value: data?.today, sub: tr('νέα αιτήματα', 'new requests'), icon: CalendarDays, tab: 'live' as const },
-        { label: tr('Κρατήσεις', 'Bookings'), value: data?.total, sub: tr('σύνολο μήνα', 'monthly total'), icon: CalendarDays, tab: 'trials' as const },
+        { label: tr('Κρατήσεις', 'Bookings'), value: data?.total, sub: tr('σύνολο μήνα', 'monthly total'), icon: CalendarDays, tab: 'bookings' as const },
         { label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), value: changeCount, sub: tr('τελευταίες 24 ώρες', 'last 24 hours'), icon: ArrowLeftRight, tab: 'activity' as const },
         { label: tr('Σχολές', 'Schools'), value: publishedSchoolCount, sub: tr('δημοσιευμένες', 'published'), icon: Monitor, tab: 'studios' as const },
       ].map(({ label, value, sub, icon: Icon, tab }) => <button key={label} type="button" onClick={() => onNavigate(tab)}

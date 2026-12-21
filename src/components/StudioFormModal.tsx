@@ -253,6 +253,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       .map((r) => {
         const row: Record<string, string> = {
           lesson: r.lesson.trim(),
+          ...(r.category?.trim() ? { category: r.category.trim() } : {}),
           day: r.day.trim(),
           time: r.time.trim(),
           ages: r.ages.trim(),
@@ -388,7 +389,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
           </>}
           <div>
             <label className={studioLabelCls}>{t('form.studioSchedule')}</label>
-            <StudioScheduleEditor newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} />
+            <StudioScheduleEditor newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} schoolCategory={form.category} />
             {legacyText && (
               <div className="mt-3">
                 <textarea value={legacyText} onChange={(e) => setLegacyText(e.target.value)} className={studioInputCls} />

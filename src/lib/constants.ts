@@ -19,6 +19,7 @@ export const CATEGORIES = [
   'Yoga',
   'Swimming',
   'Languages',
+  'Secondary Education',
   'Tennis',
   'Basketball',
   'Gym',
@@ -28,6 +29,7 @@ export const CATEGORIES = [
   'Workshops',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
+export const LESSON_CATEGORIES = [...CATEGORIES, 'Chess', 'Robotics', 'Sports', 'Other'] as const;
 
 export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training'] as const;
 
@@ -58,6 +60,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Yoga: 'bg-emerald-100 text-emerald-800',
   Swimming: 'bg-sky-100 text-sky-800',
   Languages: 'bg-indigo-100 text-indigo-800',
+  'Secondary Education': 'bg-blue-100 text-blue-800',
   Tennis: 'bg-lime-100 text-lime-800',
   Basketball: 'bg-orange-100 text-orange-800',
   Gym: 'bg-red-100 text-red-800',
@@ -73,6 +76,7 @@ export const CATEGORY_CB_BADGES: Record<string, string> = {
   Yoga: 'ring-2 ring-stone-700',
   Swimming: 'ring-2 ring-stone-400',
   Languages: 'ring-2 ring-stone-900',
+  'Secondary Education': 'ring-2 ring-stone-600',
   Tennis: 'ring-2 ring-stone-600',
   Basketball: 'ring-2 ring-stone-500',
   Gym: 'ring-2 ring-stone-700',

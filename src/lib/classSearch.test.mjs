@@ -60,3 +60,19 @@ test('both workshop schools are shown under one Workshops group', () => {
   assert.deepEqual([...grouped.keys()], ['Workshops']);
   assert.equal(grouped.get('Workshops').length, 2);
 });
+
+test('secondary education is available in search and its own category group', () => {
+  const lesson = { title: 'Mathematics', category: 'Secondary Education' };
+  assert.equal(matchesClassCategory(lesson, 'Secondary Education'), true);
+  assert.equal(classGroup(lesson), 'groupSecondary');
+  assert.equal(categoryTileForClass(lesson), 'Secondary Education');
+});
+
+test('an explicitly selected lesson category takes precedence over the school and title', () => {
+  const lesson = { title: 'Robotics', category: 'Secondary Education', category_selected: true, store: { category: 'Languages' } };
+  assert.equal(categoryForClass(lesson), 'Secondary Education');
+  assert.equal(categoryTileForClass(lesson), 'Secondary Education');
+  assert.equal(classGroup(lesson), 'groupSecondary');
+  assert.equal(matchesClassCategory(lesson, 'Secondary Education'), true);
+  assert.equal(matchesClassCategory(lesson, 'Languages'), false);
+});

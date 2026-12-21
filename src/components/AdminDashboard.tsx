@@ -43,7 +43,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [storesError, setStoresError] = useState(false);
-  const schoolGroups = useMemo(() => [...groupSchools(stores).values()], [stores]);
+  const schoolGroups = useMemo(() => [...groupSchools(stores, classes).values()], [stores, classes]);
   const studioIds = useMemo(() => studioClassIds(schoolGroups, classes), [classes, schoolGroups]);
   const [classesError, setClassesError] = useState(false);
   const pendingSchoolGroups = schoolGroups.filter((group) => group.stores.some((store) => !store.published_at));
@@ -424,7 +424,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           <AdminWaitlistTab />
         ) : (
           <AdminBookingRequestsTab
-            kind={tab === 'trials' ? 'trial' : 'enrollment'}
+            kind="enrollment"
             bookings={bookings}
             classes={classes}
             onChanged={fetchData}

@@ -3,6 +3,7 @@ import { supabase, type ClassItem, type SubmittedScheduleRow } from '@/lib/supab
 
 const titleKey = (title: string) => title.trim().normalize('NFC').toLowerCase();
 type LessonUpdate = ReturnType<typeof scheduledClassFields> & {
+  category?: string;
   id: string; title: string; weekly_schedule: string; capacity: number; age_min: number;
   age_max: number | null; price_eur: number; duration_minutes: number;
 };
@@ -40,6 +41,7 @@ export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: Submi
       availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old?.submitted.availability ?? '',
     } };
     updates.push({
+      ...(lesson.category ? { category: lesson.category } : {}),
       id: existing.id, title: existing.title, ...scheduledClassFields(existing.store_id, merged),
       weekly_schedule: scheduleChanged ? lesson.weekly_schedule || '-' : existing.weekly_schedule || '-',
       capacity: capacityChanged ? lesson.capacity : existing.capacity,

@@ -5,9 +5,10 @@ import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, 
 import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews } from '@/components/SchoolReviews';
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil } from 'lucide-react';
 import { Header } from '@/components/Header';
+import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
@@ -56,12 +57,12 @@ type BrowseMode = 'home' | 'classes' | 'schools' | 'categories';
 
 type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | 'detail' | 'request' | 'waitlist' | 'success' | 'auth' | 'dashboard';
 
-const lessonCategoryIcons: Record<string, typeof Shapes> = {
-  Art: Palette, Theater: Drama, Languages,
-  Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': Swords, Music: Music2,
+const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
+  Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
+  Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
   Chess: Brain, Seminars: GraduationCap, Workshops: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
-  'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: Dumbbell,
+  'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: FootballBall,
 };
 
 const classGroupIcons: Record<ClassGroup, typeof Shapes> = {
@@ -73,6 +74,7 @@ const classGroupIcons: Record<ClassGroup, typeof Shapes> = {
   groupSports: Dumbbell,
   groupTheater: Drama,
   groupStudy: BookOpen,
+  groupSecondary: Pencil,
   groupOther: Shapes,
 };
 function AppContent() {
@@ -181,22 +183,29 @@ function AppContent() {
     fetchClasses();
   }, [fetchClasses]);
 
-  // Live updates: refresh the map when a school is added or its address/details change
+  // Refresh public data after changes, including when Realtime is unavailable.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void fetchClasses(true);
+    };
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 800);
+    };
     const channel = supabase
       .channel('stores-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'stores' }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fetchClasses(true), 800);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'classes' }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fetchClasses(true), 800);
-      })
-      .subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'stores' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'classes' }, scheduleRefresh)
+      .subscribe((status) => { if (status === 'SUBSCRIBED') scheduleRefresh(); });
+    const poll = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
     return () => {
       clearTimeout(timer);
+      window.clearInterval(poll);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
       supabase.removeChannel(channel);
     };
   }, [fetchClasses]);
@@ -218,7 +227,7 @@ function AppContent() {
     }
   }, [user, view, goTo, authLoading, roleLoading, isMember, isAdmin, ownedStoreId]);
 
-  const schoolGroups = useMemo(() => groupSchools(schools), [schools]);
+  const schoolGroups = useMemo(() => groupSchools(schools, classes), [schools, classes]);
   const selectedSchool = filterSchool === null ? undefined : schoolGroups.get(filterSchool);
   const schoolReviewIds = (ids: Set<string>) => new Set([
     ...ids,
@@ -248,8 +257,11 @@ function AppContent() {
   const classSchoolCovers = useMemo(() => {
     const covers = new Map<string, string>();
     for (const [key, group] of schoolGroups) {
-      const cover = schoolPhotoLists.get(key)?.[0];
-      if (cover) group.storeIds.forEach((id) => covers.set(id, cover));
+      const fallback = schoolPhotoLists.get(key)?.[0];
+      for (const store of group.stores) {
+        const cover = schoolPhotos([store])[0] ?? fallback;
+        if (cover) covers.set(store.id, cover);
+      }
     }
     return covers;
   }, [schoolGroups, schoolPhotoLists]);

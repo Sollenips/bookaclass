@@ -1,0 +1,19 @@
+import type { SVGProps } from 'react';
+import { Bot, Brain, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves } from 'lucide-react';
+import { BoxingGloves, FootballBall } from '@/components/SportIcons';
+
+const icons = {
+  art: Palette, painting: Palette, theater: Drama, theatre: Drama, languages: Languages,
+  'foreign languages': Languages, 'secondary education': Pencil, robotics: Bot,
+  'martial arts': Swords, 'kick boxing': BoxingGloves, boxing: BoxingGloves,
+  music: Music2, dance: Footprints, yoga: Sparkles, pilates: Sparkles, swimming: Waves,
+  chess: Brain, seminars: GraduationCap, workshops: GraduationCap, gym: Dumbbell,
+  sports: Dumbbell, 'cross training': Dumbbell, basketball: Dumbbell, tennis: Dumbbell,
+  football: FootballBall,
+};
+
+export function CategoryIcon({ category, ...props }: SVGProps<SVGSVGElement> & { category: string }) {
+  const key = category.trim().toLowerCase().replace(/[_-]+/g, ' ');
+  const Icon = icons[key as keyof typeof icons] ?? Shapes;
+  return <Icon {...props} aria-hidden="true" />;
+}

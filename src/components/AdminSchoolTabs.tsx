@@ -6,6 +6,8 @@ import { useI18n } from '@/lib/i18nContext';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass } from '@/lib/studioClassApproval';
 import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
+import { adminClassGroups, nextPublicationWindowChange, publicationDate, recentPublishedClasses } from '@/lib/adminClassGroups';
+import { CategoryIcon } from '@/components/CategoryIcon';
 
 export function ClassesTab({
   classes,
@@ -27,6 +29,20 @@ export function ClassesTab({
   tCat: (cat: string) => string;
 }) {
   const { t, lang } = useI18n();
+  const [showAllPublications, setShowAllPublications] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [publicationClock, setPublicationClock] = useState(Date.now);
+  useEffect(() => {
+    const next = nextPublicationWindowChange(classes, publicationClock);
+    if (!Number.isFinite(next)) return;
+    const timer = window.setTimeout(() => setPublicationClock(Date.now()), Math.max(1, Math.min(next - Date.now(), 2147483647)));
+    return () => window.clearTimeout(timer);
+  }, [classes, publicationClock]);
+  const groups = adminClassGroups(classes, tCat, lang === 'el' ? 'el-GR' : 'en-GB');
+  const selectedGroup = groups.find((group) => group.category === selectedCategory);
+  const published = recentPublishedClasses(classes, publicationClock, 2);
+  const publishedLastDay = recentPublishedClasses(classes, publicationClock, 1).length;
+  const dateLocale = lang === 'el' ? 'el-GR' : 'en-GB';
 
   return (
     <div>
@@ -47,20 +63,38 @@ export function ClassesTab({
           <p className="text-sm">{t('admin.noPendingClasses')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {classes.map((cls) => {
-            const color = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
+        <div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 sm:gap-4">
+            {groups.map(({ category, lessons }) => (
+              <button key={category} type="button" aria-pressed={selectedCategory === category}
+                onClick={() => setSelectedCategory((current) => current === category ? null : category)}
+                className="relative flex min-h-32 flex-col items-center justify-center gap-3 rounded-2xl border border-teal-100 bg-white px-3 py-5 text-center text-sm font-bold text-teal-950 shadow-sm transition hover:border-teal-400 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 sm:min-h-40 sm:text-base">
+                <span className="absolute right-2 top-2 rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{lessons.length}</span>
+                <span className={`grid h-14 w-14 place-items-center rounded-xl sm:h-16 sm:w-16 ${CATEGORY_COLORS[category] ?? 'bg-teal-50 text-teal-800'}`}>
+                  <CategoryIcon category={category} className="h-7 w-7" />
+                </span>
+                {tCat(category)}
+              </button>
+            ))}
+          </div>
+          {selectedGroup && (
+            <section className="mt-5" aria-label={tCat(selectedGroup.category)}>
+              <h3 className="mb-3 text-lg font-bold text-teal-950">{tCat(selectedGroup.category)} ({selectedGroup.lessons.length})</h3>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {selectedGroup.lessons.map((cls) => {
+            const category = selectedGroup.category;
+            const color = CATEGORY_COLORS[category] ?? 'bg-stone-100 text-stone-700';
             return (
               <div key={cls.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex">
                 <div className="w-24 h-24 flex-shrink-0 bg-stone-100">
-                  {cls.image_url || cls.store?.image_url ? (
-                    <AdminPhotoPreview value={(cls.image_url || cls.store?.image_url)!} label={cls.title} compact />
+                  {cls.store?.image_url || cls.image_url ? (
+                    <AdminPhotoPreview value={(cls.store?.image_url || cls.image_url)!} label={cls.title} compact />
                   ) : null}
                 </div>
                 <div className="flex-1 p-3.5 flex flex-col justify-between">
                   <div>
                     <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-1 ${color}`}>
-                      {tCat(cls.category)}
+                      {tCat(category)}
                     </span>
                     <h3 className="text-sm font-bold text-stone-900 leading-tight">{cls.title}</h3>
                     <p className="text-xs text-stone-400 mt-0.5">{cls.store?.name}</p>
@@ -95,8 +129,49 @@ export function ClassesTab({
               </div>
             );
           })}
+              </div>
+            </section>
+          )}
         </div>
       )}
+      <details className="group mt-6 rounded-2xl border border-teal-100 bg-white shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-4 font-semibold text-teal-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-open:rotate-90" aria-hidden="true" />
+          {lang === 'el' ? 'Τελευταίες δημοσιεύσεις' : 'Latest publications'}
+          <span className="ml-auto rounded-full bg-teal-100 px-2.5 py-0.5 text-xs text-teal-900">{publishedLastDay}</span>
+        </summary>
+        <div className="border-t border-teal-100 p-4">
+          <p className="mb-2 text-xs text-stone-500">
+            {lang === 'el' ? 'Ο αριθμός αφορά το τελευταίο 24ωρο. Η λίστα εμφανίζει τις τελευταίες 48 ώρες.' : 'The count covers the last 24 hours. The list shows the last 48 hours.'}
+          </p>
+          {published.length === 0 ? (
+            <p className="text-sm text-stone-500">{lang === 'el' ? 'Δεν υπάρχουν δημοσιεύσεις με ημερομηνία.' : 'No dated publications yet.'}</p>
+          ) : (
+            <>
+              <ol className="divide-y divide-stone-100">
+                {(showAllPublications ? published : published.slice(0, 10)).map((lesson, index) => (
+                  <li key={lesson.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm">
+                    <span className="text-stone-400">{index + 1}.</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-stone-900">{lesson.title}</p>
+                      <p className="text-xs text-stone-500">{lesson.store?.name ?? tCat(lesson.category)}</p>
+                    </div>
+                    <time dateTime={lesson.published_at!} className="text-xs text-teal-800">{publicationDate(lesson.published_at!, dateLocale)}</time>
+                    <button type="button" onClick={() => onEdit(lesson)} className="rounded-lg px-2 py-1 text-teal-700 hover:bg-teal-50">
+                      <Pencil className="mr-1 inline h-3.5 w-3.5" />{t('admin.edit')}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {published.length > 10 && (
+                <button type="button" onClick={() => setShowAllPublications(!showAllPublications)} className="mt-2 text-sm font-semibold text-teal-700 underline">
+                  {showAllPublications ? (lang === 'el' ? 'Λιγότερα' : 'Show less') : (lang === 'el' ? 'Όλες οι δημοσιεύσεις' : 'All publications')}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

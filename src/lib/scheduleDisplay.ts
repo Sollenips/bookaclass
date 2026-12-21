@@ -3,6 +3,7 @@
 // Returns null when the value is not that kind of JSON, so plain-text schedules still show as before.
 export type ScheduleDisplayRow = {
   lesson: string;
+  category?: string;
   day: string;
   time: string;
   ages: string;
@@ -32,6 +33,7 @@ export function parseScheduleRows(value: unknown): ScheduleDisplayRow[] | null {
     .filter((r): r is Record<string, unknown> => !!r && typeof r === 'object' && !Array.isArray(r))
     .map((r) => ({
       lesson: asText(r.lesson),
+      ...(asText(r.category) ? { category: asText(r.category) } : {}),
       day: asText(r.day),
       time: asText(r.time),
       ages: asText(r.ages),

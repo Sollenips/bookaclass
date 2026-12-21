@@ -57,6 +57,7 @@ export async function publishStudioClass(item: ClassItem | ScheduleDraft) {
   if (!('id' in item) && item.existingId) {
     return await supabase.from('classes').update({
       ...scheduledClassFields(item.store.id, item.lesson),
+      ...(item.lesson.category ? { category: item.lesson.category } : {}),
       weekly_schedule: item.lesson.weekly_schedule || '-',
       age_min: item.lesson.age_min,
       age_max: item.lesson.age_max,
@@ -73,7 +74,7 @@ export async function publishStudioClass(item: ClassItem | ScheduleDraft) {
         ...scheduledClassFields(item.store.id, item.lesson),
         title: item.lesson.title,
         description: item.lesson.title,
-        category: item.store.category,
+        category: item.lesson.category || item.store.category,
         instructor: item.store.name,
         age_min: item.lesson.age_min,
         age_max: item.lesson.age_max,

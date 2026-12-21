@@ -98,6 +98,7 @@ export type Store = {
 
 export type SubmittedScheduleRow = {
   lesson: string;
+  category?: string;
   day: string;
   time: string;
   ages: string;
@@ -156,6 +157,7 @@ export type PreRegistration = {
 };
 
 export type ClassItem = {
+  category_selected?: boolean;
   monthly_packages?: MonthlyPackages;
   published_at: string | null;
   schedule_key?: string | null;

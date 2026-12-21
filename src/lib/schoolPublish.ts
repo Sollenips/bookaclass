@@ -6,6 +6,7 @@ import { parseScheduleRows } from '@/lib/scheduleDisplay';
 
 export type PlannedClass = {
   title: string;
+  category?: string;
   weekly_schedule: string;
   age_min: number;
   age_max: number | null;
@@ -104,7 +105,7 @@ export function planClasses(rows: SubmittedScheduleRow[] | null | undefined): Pl
   for (const row of rows ?? []) {
     const lesson = (row.lesson ?? '').trim();
     if (!lesson) continue;
-    const key = [lesson.toLowerCase(), (row.ages ?? '').trim(), (row.cost ?? '').trim(), (row.availability ?? '').trim()].join('|');
+    const key = [lesson.toLowerCase(), (row.ages ?? '').trim(), (row.cost ?? '').trim(), (row.availability ?? '').trim(), (row.category ?? '').trim()].join('|');
     const group = groups.get(key) ?? { row, sessions: [] };
     group.sessions.push({ day: row.day ?? '', time: row.time ?? '' });
     groups.set(key, group);
@@ -120,6 +121,7 @@ export function planClasses(rows: SubmittedScheduleRow[] | null | undefined): Pl
     if (!capacity.ok) guessed.push('capacity');
     return {
       title: row.lesson.trim(),
+      ...(row.category?.trim() ? { category: row.category.trim() } : {}),
       weekly_schedule: scheduleText(sessions),
       age_min: ages.min,
       age_max: ages.max,
@@ -138,7 +140,7 @@ export function planClasses(rows: SubmittedScheduleRow[] | null | undefined): Pl
 
 export function scheduledClassFields(storeId: string, lesson: PlannedClass) {
   return {
-    schedule_key: JSON.stringify([storeId, lesson.title.normalize('NFC').toLowerCase(), lesson.submitted]),
+    schedule_key: JSON.stringify([storeId, lesson.title.normalize('NFC').toLowerCase(), lesson.submitted, ...(lesson.category ? [lesson.category] : [])]),
     schedule_ages: lesson.submitted.ages,
     schedule_cost: lesson.submitted.cost,
     schedule_availability: lesson.submitted.availability,

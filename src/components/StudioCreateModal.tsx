@@ -36,8 +36,9 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
     const cover = safeHttps(form.image_url);
     const rows = expandScheduleDays(form.schedule)
       .filter((r) => r.lesson.trim())
-      .map(({ lesson, day, time, ages, cost, availability }) => ({
+      .map(({ lesson, category, day, time, ages, cost, availability }) => ({
         lesson: lesson.trim(),
+        ...(category ? { category } : {}),
         day,
         time,
         ages: ages.trim(),

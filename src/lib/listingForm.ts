@@ -6,6 +6,7 @@
 export const LISTING_CATEGORIES = [
   { value: 'Martial Arts', key: 'martial' },
   { value: 'Languages', key: 'languages' },
+  { value: 'Secondary Education', key: 'secondaryEducation' },
   { value: 'Music', key: 'music' },
   { value: 'Dance', key: 'dance' },
   { value: 'Art', key: 'painting' },
@@ -160,6 +161,7 @@ export function combineScheduleDays<Row extends ScheduleTiming>(rows: Row[]) {
 export type ScheduleRow = ScheduleTiming & {
   id: string;
   lesson: string;
+  category?: string;
   ages: string;
   cost: string;
   availability: string;

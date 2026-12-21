@@ -139,7 +139,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
         ...scheduledClassFields(proposedStore, c),
         title: c.title,
         description: description || `${c.title} - ${name}`,
-        category,
+        category: c.category || category,
         instructor: name,
         age_min: c.age_min,
         age_max: c.age_max,

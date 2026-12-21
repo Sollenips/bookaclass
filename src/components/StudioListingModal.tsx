@@ -69,8 +69,8 @@ async function submitSchoolApplication(form: ListingFormValues, token: string, b
     branch_details: branch ? JSON.stringify(branch) : '',
     weekly_schedule: JSON.stringify(expandScheduleDays(form.schedule)
       .filter((row) => row.lesson.trim())
-      .map(({ lesson, day, time, ages, cost, availability }) => ({
-        lesson: lesson.trim(), day, time, ages: ages.trim(), cost: cost.trim(), availability: availability.trim(),
+      .map(({ lesson, category, day, time, ages, cost, availability }) => ({
+        lesson: lesson.trim(), ...(category ? { category } : {}), day, time, ages: ages.trim(), cost: cost.trim(), availability: availability.trim(),
       }))),
   };
   Object.entries(fields).forEach(([key, value]) => data.set(key, value));

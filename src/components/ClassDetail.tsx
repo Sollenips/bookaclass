@@ -33,7 +33,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
   const classDescription = getClassSpecificDescription(cls.description, store?.description);
-  const cover = cls.image_url || schoolCover;
+  const cover = schoolCover || cls.image_url;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
   const ageLabel = cls.age_max
     ? `${cls.age_min}–${cls.age_max} ${t('detail.years')}`

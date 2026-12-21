@@ -1,8 +1,9 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ComponentType, type SVGProps } from 'react';
+import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 import { createPortal } from 'react-dom';
 import {
   Check, ChevronDown, LayoutGrid, Swords, Music2, Footprints, Palette, Sparkles, Waves,
-  Languages, Dribbble, Dumbbell, Drama, Goal, GraduationCap, BookOpen, Zap,
+  Languages, Dribbble, Dumbbell, Drama, Pencil, GraduationCap, BookOpen, Zap,
   type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
@@ -19,11 +20,12 @@ const TennisRacket = forwardRef<SVGSVGElement, LucideProps>(function TennisRacke
     </svg>
   );
 });
-const categoryIcons: Record<string, LucideIcon> = {
+const categoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   all: LayoutGrid, 'Martial Arts': Swords, Music: Music2, Dance: Footprints, Art: Palette,
   Yoga: Sparkles, Swimming: Waves, Languages, Tennis: TennisRacket, Basketball: Dribbble,
-  Gym: Dumbbell, Theater: Drama, Football: Goal, Seminars: GraduationCap,
-  Workshops: BookOpen, 'Kick Boxing': Swords, 'Cross Training': Zap,
+  Gym: Dumbbell, Theater: Drama, Football: FootballBall, Seminars: GraduationCap,
+  'Secondary Education': Pencil, Boxing: BoxingGloves,
+  Workshops: BookOpen, 'Kick Boxing': BoxingGloves, 'Cross Training': Zap,
 };
 
 export function FilterSelect({ label, value, options, onChange, icon, category = false }: {

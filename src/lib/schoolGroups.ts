@@ -1,5 +1,6 @@
 import type { Store } from '@/lib/supabase';
 import { scheduleRowsForEditing, type ScheduleDisplayRow } from '@/lib/scheduleDisplay';
+import { orderSchoolRecords } from '@/lib/schoolGroupOrder';
 
 export type SchoolGroup = {
   school: Store;
@@ -24,7 +25,9 @@ export function locatedSchool(stores: Store[]) {
     && Number.isFinite(school.latitude) && Number.isFinite(school.longitude));
 }
 
-export function groupSchools(stores: Store[]) {
+export function groupSchools(stores: Store[], classes: ReadonlyArray<{ store_id: string; published_at: string | null }> = []) {
+  // Legacy duplicate school records may share a name and address. Prefer the
+  // record that actually owns the published lessons when choosing a cover.
   const groups = new Map<string, SchoolGroup>();
   for (const school of stores) {
     const key = schoolGroupKey(school);
@@ -33,10 +36,13 @@ export function groupSchools(stores: Store[]) {
     if (group) {
       group.storeIds.add(school.id);
       group.stores.push(school);
-      if (!group.school.image_url && school.image_url) group.school = school;
     } else {
       groups.set(key, { school, storeIds: new Set([school.id]), stores: [school] });
     }
+  }
+  for (const group of groups.values()) {
+    group.stores = orderSchoolRecords(group.stores, classes);
+    group.school = group.stores[0];
   }
   return groups;
 }
