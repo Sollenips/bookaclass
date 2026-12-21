@@ -11,7 +11,6 @@ import { useI18n } from '@/lib/i18nContext';
 import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
 import { PartnerStats } from '@/components/PartnerStats';
 import { OwnerPasswordRecovery, OwnerPasswordSetup } from '@/components/OwnerPasswordSetup';
-import { CookieFooterLinks } from '@/components/CookieConsent';
 import { Footer } from '@/components/Footer';
 import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
 import { useSupportUnread } from '@/components/useSupportUnread';
@@ -208,11 +207,7 @@ export function PartnerPortal() {
                 </button>
               </section>
           )
-          : isAdmin ? <section className="mx-auto my-12 max-w-md space-y-3 rounded-2xl border bg-white p-6">
-            <p>{el ? 'Ο πίνακας διαχειριστή είναι διαθέσιμος από την αρχική σελίδα.' : 'The administrator dashboard is available from the home page.'}</p>
-            <a href={homeUrl} className="font-semibold text-teal-800 underline">{el ? 'Αρχική σελίδα' : 'Home page'}</a>
-          </section>
-          : !user ? recoveryEmail !== null
+          : !user || isAdmin ? recoveryEmail !== null
             ? <OwnerPasswordRecovery el={el} email={recoveryEmail} onBack={() => setRecoveryEmail(null)} />
             : <AuthPage key="partner" partnerOnly onBack={goHome} onForgotPassword={setRecoveryEmail} />
           : ownedStoreId && checkInId ? (
@@ -258,9 +253,7 @@ export function PartnerPortal() {
             {el ? 'Η πρόσβαση είναι διαθέσιμη για εγκεκριμένους ιδιοκτήτες σχολών και διαχειριστές.' : 'Access is available to approved school owners and administrators.'}
           </p>}
       </main>
-      {showOwnerDashboard ? <Footer forSchools /> : (
-        <footer className="flex flex-wrap justify-center gap-4 px-4 py-5"><CookieFooterLinks /></footer>
-      )}
+      <Footer forSchools />
     </div>
   );
 }

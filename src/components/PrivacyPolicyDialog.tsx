@@ -57,7 +57,7 @@ export function PrivacyPolicyDialog({ open, onClose, forSchools = false, combine
         {hasTerms && (
           <div className="mb-4 flex flex-wrap gap-2">
             {[false, true].map((school) => (
-              <button key={String(school)} type="button" aria-pressed={schoolTab === school}
+              <button key={String(school)} type="button" aria-pressed={showTerms === school}
                 onClick={() => setShowTerms(school)}
                 className={`rounded-lg px-3 py-2 text-sm ${showTerms === school ? 'bg-teal-700 text-white' : 'bg-stone-100 text-stone-700'}`}>
                 {school ? (lang === 'el' ? 'Όροι σχολών' : 'School terms') : t('lf.privacyPolicy')}
