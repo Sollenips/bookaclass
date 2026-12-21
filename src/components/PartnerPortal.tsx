@@ -1,12 +1,11 @@
 import { BookingCheckIn } from '@/components/BookingCheckIn';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
-import { LayoutDashboard } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageFlags } from '@/components/LanguageFlags';
 import { Suspense, useEffect, useState } from 'react';
 import { AuthPage } from '@/components/AuthPage';
-import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
+import { StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
 import { useAuth } from '@/lib/authContext';
 import { useI18n } from '@/lib/i18nContext';
 import { ownerPasswordLink, signupReturn, supabase } from '@/lib/supabase';
@@ -160,7 +159,6 @@ export function PartnerPortal() {
   const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account' | 'support'>('schedule');
   const supportUnread = useSupportUnread('owner', ownedStoreId);
   const [checkInId, setCheckInId] = useState(() => new URLSearchParams(location.search).get('check-in'));
-  const [adminLogin, setAdminLogin] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [setupOwner, setSetupOwner] = useState(() => new URLSearchParams(location.search).get('setup') === 'owner');
@@ -171,7 +169,7 @@ export function PartnerPortal() {
     history.replaceState(history.state, '', url);
     setSetupOwner(false);
   };
-  const showOwnerDashboard = Boolean(ownedStoreId && !isAdmin && !adminLogin && !setupOwner);
+  const showOwnerDashboard = Boolean(ownedStoreId && !isAdmin && !setupOwner);
   const sections = {
     schedule: el ? 'Η σχολή μου' : 'My school',
     bookings: el ? 'Κρατήσεις' : 'Bookings',
@@ -192,17 +190,6 @@ export function PartnerPortal() {
             <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Σχολές' : 'Schools'}</span>
           </div>
           <div className="flex gap-4 text-sm">
-            <button type="button"
-              onClick={() => {
-                if (isAdmin) document.getElementById('portal-admin-dashboard')?.focus();
-                else setAdminLogin((open) => !open);
-              }}
-              aria-label={t('admin.title')}
-              title={el ? 'Σύνδεση διαχειριστή' : 'Administrator sign-in'}
-              className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-teal-300 hover:text-teal-600 transition-colors"
-            >
-              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            </button>
             <LanguageFlags />
             {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut} disabled={signingOut}>{t(signingOut ? 'auth.signingOut' : 'auth.signOut')}</button>}
           </div>
@@ -221,10 +208,10 @@ export function PartnerPortal() {
                 </button>
               </section>
           )
-          : isAdmin ? <div id="portal-admin-dashboard" tabIndex={-1}>
-            <Suspense fallback={<PanelLoading />}><AdminDashboard onBack={goHome} onPublicationChanged={() => {}} /></Suspense>
-          </div>
-          : adminLogin ? <AuthPage key="admin" adminOnly onBack={() => setAdminLogin(false)} onAuthenticated={() => setAdminLogin(false)} />
+          : isAdmin ? <section className="mx-auto my-12 max-w-md space-y-3 rounded-2xl border bg-white p-6">
+            <p>{el ? 'Ο πίνακας διαχειριστή είναι διαθέσιμος από την αρχική σελίδα.' : 'The administrator dashboard is available from the home page.'}</p>
+            <a href={homeUrl} className="font-semibold text-teal-800 underline">{el ? 'Αρχική σελίδα' : 'Home page'}</a>
+          </section>
           : !user ? recoveryEmail !== null
             ? <OwnerPasswordRecovery el={el} email={recoveryEmail} onBack={() => setRecoveryEmail(null)} />
             : <AuthPage key="partner" partnerOnly onBack={goHome} onForgotPassword={setRecoveryEmail} />

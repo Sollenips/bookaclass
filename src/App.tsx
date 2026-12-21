@@ -1034,6 +1034,7 @@ function AppContent() {
           goTo('browse');
         }}
         onAdminClick={handleAccountClick}
+        showAdmin={!reviewCode && view === 'browse' && browseMode === 'home'}
         onMemberClick={() => goTo(isMember ? 'student-account' : 'student-auth')}
         onHowItWorks={() => {
           setView('browse');

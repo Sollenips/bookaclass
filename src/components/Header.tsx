@@ -11,6 +11,7 @@ import { LanguageFlags } from '@/components/LanguageFlags';
 type Props = {
   onLogoClick: () => void;
   onAdminClick: () => void;
+  showAdmin: boolean;
   onMemberClick: () => void;
   onHowItWorks: () => void;
   onListSchool: () => void;
@@ -64,7 +65,7 @@ function SchoolOptions({ onListSchool, actionClass }: { onListSchool: () => void
   );
 }
 
-export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks, onListSchool }: Props) {
+export function Header({ onLogoClick, onAdminClick, showAdmin, onMemberClick, onHowItWorks, onListSchool }: Props) {
   const { t, lang } = useI18n();
   const { user, isAdmin, isMember } = useAuth();
   const fullName = user?.user_metadata.full_name;
@@ -161,14 +162,14 @@ export function Header({ onLogoClick, onAdminClick, onMemberClick, onHowItWorks,
               )}
             </div>
 
-            <button
+            {showAdmin && <button
               onClick={onAdminClick}
               aria-label={user && isAdmin ? t('admin.title') : t('auth.signIn')}
               title={user && isAdmin ? t('admin.title') : t('auth.signIn')}
               className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600 hover:border-teal-300 hover:text-teal-600 transition-colors"
             >
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </button>}
 
             {isMember && (
               <button type="button" onClick={onMemberClick} aria-label={t('student.profile')} title={t('student.profile')}
