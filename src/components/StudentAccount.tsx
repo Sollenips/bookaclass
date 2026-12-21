@@ -220,11 +220,10 @@ const athensBookingTime = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Athens', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23',
 });
 
-function canCancelTrial(request: MemberRequest) {
-  return request.kind === 'trial'
-    && ['pending', 'approved', 'confirmed'].includes(request.status)
-    && Boolean(request.preferred_date && request.preferred_time
-      && `${request.preferred_date} ${request.preferred_time.slice(0, 5)}` > athensBookingTime.format(new Date()));
+function canCancelRequest(request: MemberRequest) {
+  if (!['pending', 'approved', 'confirmed'].includes(request.status)) return false;
+  if (!request.preferred_date || !request.preferred_time) return request.kind === 'enrollment';
+  return `${request.preferred_date} ${request.preferred_time.slice(0, 5)}` > athensBookingTime.format(new Date());
 }
 
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
@@ -238,12 +237,16 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
-  async function cancelTrial(request: MemberRequest) {
-    if (cancelling || !window.confirm(t('student.cancelTrialConfirm', { title: request.title }))) return;
+  async function cancelRequest(request: MemberRequest) {
+    const confirmKey = request.kind === 'trial' ? 'student.cancelTrialConfirm' : 'student.cancelEnrollmentConfirm';
+    if (cancelling || !window.confirm(t(confirmKey, { title: request.title }))) return;
     setCancelling(request.id);
     setCancelError(null);
     try {
-      const { data, error } = await supabase.rpc('cancel_my_free_trial', { booking_id: request.id });
+      const { data, error } = await supabase.rpc(
+        request.kind === 'trial' ? 'cancel_my_free_trial' : 'cancel_my_enrollment_request',
+        { booking_id: request.id },
+      );
       if (error || data !== true) throw error ?? new Error('Booking is no longer cancellable');
       setRequests((current) => current?.map((row) => row.id === request.id ? { ...row, status: 'cancelled' } : row) ?? null);
     } catch {
@@ -253,10 +256,10 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
     }
   }
 
-  const renderCancelTrial = (request: MemberRequest) => !attendance.has(request.id) && canCancelTrial(request) && (
-    <button type="button" disabled={cancelling !== null} onClick={() => void cancelTrial(request)}
+  const renderCancelRequest = (request: MemberRequest) => !attendance.has(request.id) && canCancelRequest(request) && (
+    <button type="button" disabled={cancelling !== null} onClick={() => void cancelRequest(request)}
       className="mt-1 rounded bg-rose-100 px-2 py-1 text-xs text-rose-900 hover:bg-rose-200 disabled:opacity-60">
-      {t(cancelling === request.id ? 'student.cancellingTrial' : 'student.cancelTrial')}
+      {t(cancelling === request.id ? 'student.cancellingTrial' : request.kind === 'trial' ? 'student.cancelTrial' : 'student.cancelEnrollment')}
     </button>
   );
 
@@ -438,7 +441,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
               {activeSection === 'requests' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                   : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
-                  : <MemberCalendar requests={calendarRequests} renderBookingAction={renderCancelTrial} />
+                  : <MemberCalendar requests={calendarRequests} renderBookingAction={renderCancelRequest} />
               ) : activeSection === 'bookings' ? (
                 failed ? <p role="alert" className="text-sm text-rose-700">{t('student.requestsError')}</p>
                     : requests === null ? <p role="status" className="text-sm text-stone-600">{t('student.loading')}</p>
@@ -474,7 +477,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                                 <BookingQr key={request.id} bookingId={request.id} el={lang === 'el'} />
                               </div>
                             )}
-                            {renderCancelTrial(request)}
+                            {renderCancelRequest(request)}
                           </li>
                         ))}
                       </ul>
@@ -499,9 +502,8 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                   </>
                 ) : <p className="text-sm text-stone-600">{t('student.favoritesEmpty')}</p>
               )}
-              <aside className="hidden lg:block" aria-label={t('student.bookings')}>
+              {noteBookings.length > 0 && <aside className="hidden lg:block" aria-label={t('student.bookings')}>
                 <ul className="member-booking-notes">
-                  {noteBookings.length === 0 && <li className="member-booking-note" aria-hidden="true" />}
                   {noteBookings.map((booking) => {
                     const description = classesById.get(booking.class_id)?.description?.trim();
                     return (
@@ -518,7 +520,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
                     );
                   })}
                 </ul>
-              </aside>
+              </aside>}
             </section>
           </div>
           <aside className="isolate min-w-0 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mt-[calc(6.25rem-1px)]">
