@@ -1,6 +1,5 @@
 import { BookingCheckIn } from '@/components/BookingCheckIn';
-import { OwnerGuide } from '@/components/OwnerGuide';
-import { BookOpen } from 'lucide-react';
+import { OwnerGuide, OwnerGuideLink } from '@/components/OwnerGuide';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -230,11 +229,8 @@ export function PartnerPortal() {
                 </button>
               ))}
             </nav>
-            <div className="mx-auto flex max-w-5xl justify-end px-4 pt-4 sm:px-6 lg:px-8">
-              <button type="button" aria-pressed={section === 'guide'} onClick={() => setSection(section === 'guide' ? 'schedule' : 'guide')}
-                className="flex items-center gap-3 rounded-xl border border-teal-300 bg-white px-5 py-3 text-lg font-bold text-teal-900 shadow-sm hover:bg-teal-50">
-                <BookOpen size={24} aria-hidden="true" />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}
-              </button>
+            <div className={section === 'schedule' ? 'mx-auto max-w-5xl px-4 pt-3 sm:px-6 lg:hidden' : 'mx-auto max-w-5xl px-4 pt-3 sm:px-6 lg:px-8'}>
+              <OwnerGuideLink el={el} compact onOpen={() => setSection(section === 'guide' ? 'schedule' : 'guide')} />
             </div>
             {passwordUpdated && (
               <p role="status" className="mx-auto mt-4 max-w-5xl px-6 text-sm text-teal-800">
@@ -247,7 +243,7 @@ export function PartnerPortal() {
                   <OwnerGuide el={el} onBookings={() => setSection('bookings')} onSupport={() => setSection('support')} />
                 </div>
               )
-              : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} onOpenSupport={() => setSection('support')} embedded /></Suspense>
+              : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} onOpenSupport={() => setSection('support')} onOpenGuide={() => { setSection('guide'); window.scrollTo({ top: 0 }); }} embedded /></Suspense>
               : section === 'account' && user.email ? (
                 <div className="px-4">
                   <OwnerPasswordSetup key={user.id} el={el} account={{ id: user.id, email: user.email }} />

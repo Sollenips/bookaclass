@@ -8,6 +8,17 @@ import resetEn from './guide-reset-en.webp';
 type Props = { el: boolean; onBookings?: () => void; onSupport?: () => void };
 const card = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-teal-200 bg-white p-5 shadow-sm';
 
+export function OwnerGuideLink({ el, onOpen, compact = false }: { el: boolean; onOpen: () => void; compact?: boolean }) {
+  return (
+    <button type="button" onClick={onOpen}
+      className={compact
+        ? 'inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50'
+        : 'flex w-full items-center gap-3 rounded-xl border border-teal-300 bg-white px-4 py-3 text-lg font-bold text-teal-900 shadow-sm hover:bg-teal-50'}>
+      <BookOpen size={compact ? 18 : 24} aria-hidden="true" />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}
+    </button>
+  );
+}
+
 function SignInInstructions({ el }: { el: boolean }) {
   return (
     <section className="space-y-4 text-sm leading-6 text-stone-700">

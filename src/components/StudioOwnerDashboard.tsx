@@ -16,6 +16,7 @@ import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 import { SchoolReviewRating } from '@/components/SchoolReviews';
 import { OwnerLocationSidebar } from '@/components/OwnerLocationSidebar';
+import { OwnerGuideLink } from '@/components/OwnerGuide';
 import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { locatedSchool, schoolPhotos } from '@/lib/schoolGroups';
 import { OwnerPreviewLessons } from '@/components/OwnerPreviewLessons';
@@ -25,6 +26,7 @@ type Props = {
   embedded?: boolean;
   onOpenBookings?: () => void;
   onOpenSupport?: () => void;
+  onOpenGuide?: () => void;
 };
 
 type BranchLesson = Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedule' | 'published_at'> & {
@@ -33,7 +35,7 @@ type BranchLesson = Pick<ClassItem, 'id' | 'store_id' | 'title' | 'weekly_schedu
   reviewed: boolean;
 };
 
-export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings, onOpenSupport }: Props) {
+export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings, onOpenSupport, onOpenGuide }: Props) {
   const { user, signOut, signingOut, ownedStoreId } = useAuth();
   const { t, tArea, tCat, lang } = useI18n();
   const el = lang === 'el';
@@ -533,7 +535,8 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
             </div>
             </div>
             </div>
-            <div className="order-4 min-w-0 lg:order-none lg:sticky lg:top-4 lg:self-start">
+            <div className="order-4 min-w-0 space-y-4 lg:order-none lg:sticky lg:top-4 lg:self-start">
+              {onOpenGuide && <div className="hidden lg:block"><OwnerGuideLink el={el} onOpen={onOpenGuide} /></div>}
               <OwnerLocationSidebar key={store.id} store={store} el={el} onOpenSupport={onOpenSupport} onSaved={(point) => {
                 setStore((current) => current ? { ...current, ...point } : current);
               }} />
