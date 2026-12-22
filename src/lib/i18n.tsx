@@ -23,7 +23,7 @@ const dict: Dict = {
   'nav.listSchool': { en: 'List your school', el: 'Δήλωσε τη σχολή σου' },
 
   // Hero
-  'hero.badge': { en: 'Now in Athens too', el: 'Τώρα και στην Αθήνα' },
+  'hero.badge': { en: 'Now in Greece too', el: 'Τώρα και στην Ελλάδα' },
   'hero.showAllAreas': { en: 'Show all {count} areas', el: 'Εμφάνιση και των {count} περιοχών' },
   'hero.showFewerAreas': { en: 'Show fewer', el: 'Λιγότερες' },
   'hero.findClass': { en: 'Find a class', el: 'Βρες μάθημα' },
