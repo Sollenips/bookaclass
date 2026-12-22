@@ -14,7 +14,7 @@ export function OwnerGuideLink({ el, onOpen, compact = false }: { el: boolean; o
       className={compact
         ? 'inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50'
         : 'flex w-full items-center gap-3 rounded-xl border border-teal-300 bg-white px-4 py-3 text-lg font-bold text-teal-900 shadow-sm hover:bg-teal-50'}>
-      <BookOpen size={compact ? 18 : 24} aria-hidden="true" />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}
+      {el ? 'Οδηγίες' : 'Need help'}
     </button>
   );
 }
@@ -85,7 +85,7 @@ export function OwnerGuideButton({ el }: { el: boolean }) {
   return (
     <>
       <button type="button" aria-haspopup="dialog" className="flex items-center gap-1.5 font-semibold text-teal-800 hover:underline" onClick={() => dialog.current?.showModal()}>
-        <BookOpen size={18} />{el ? 'Οδηγίες' : 'Guide'}
+        {el ? 'Οδηγίες' : 'Need help'}
       </button>
       <dialog ref={dialog} aria-label={el ? 'Σύνδεση ιδιοκτήτη' : 'Owner sign-in'} className="m-auto max-h-[90dvh] w-[94vw] max-w-2xl overflow-auto rounded-2xl bg-white p-5 backdrop:bg-black/50">
         <div className="mb-3 flex justify-end"><button type="button" aria-label={el ? 'Κλείσιμο' : 'Close'} onClick={() => dialog.current?.close()}><X /></button></div>
