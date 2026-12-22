@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight, MapPin } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
@@ -20,6 +20,7 @@ import { OwnerGuideLink } from '@/components/OwnerGuide';
 import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { locatedSchool, schoolPhotos } from '@/lib/schoolGroups';
 import { OwnerPreviewLessons } from '@/components/OwnerPreviewLessons';
+import { OwnerBranchRequestModal } from '@/components/OwnerBranchRequestModal';
 
 type Props = {
   onBack: () => void;
@@ -51,6 +52,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   const [error, setError] = useState<string | null>(null);
   const [studioFormMode, setStudioFormMode] = useState<'profile' | 'add-class' | null>(null);
   const [showPhotosForm, setShowPhotosForm] = useState(false);
+  const [showBranchRequest, setShowBranchRequest] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
   const [removingClassId, setRemovingClassId] = useState<string | null>(null);
   const [ownerClassesTab, setOwnerClassesTab] = useState<'classes' | 'prices'>('classes');
@@ -326,7 +328,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
             </section>
 
             <section>
-              <div className="mb-4 flex items-stretch gap-1 border-b border-teal-100 sm:gap-2">
+              <div className="mb-4 flex flex-wrap items-stretch gap-1 border-b border-teal-100 sm:gap-2">
                 <button type="button" onClick={() => setStudioFormMode('add-class')}
                   className="inline-flex shrink-0 items-center gap-1 self-center rounded-lg border border-teal-200 bg-white px-2 py-2 text-xs sm:gap-2 sm:px-3 sm:text-sm font-semibold text-teal-800 hover:bg-teal-50">
                   <Plus className="h-4 w-4" aria-hidden="true" />
@@ -343,6 +345,11 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                     </button>
                   ))}
                 </div>
+                <button type="button" onClick={() => setShowBranchRequest(true)}
+                  className="inline-flex shrink-0 items-center gap-1.5 self-center rounded-lg border border-teal-200 bg-white px-2 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-50 sm:px-3 sm:text-sm">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  {el ? 'Προσθήκη παραρτήματος' : 'Add branch'}
+                </button>
               </div>
 
 
@@ -548,6 +555,13 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
         )}
       </div>
 
+      {showBranchRequest && store && (
+        <OwnerBranchRequestModal store={store} el={el} onClose={() => setShowBranchRequest(false)} onSubmitted={() => {
+          setShowBranchRequest(false);
+          showFlash(el ? 'Το αίτημα παραρτήματος στάλθηκε για έγκριση.' : 'Branch request sent for approval.');
+          void fetchData();
+        }} />
+      )}
       {studioFormMode && store && (
         <StudioFormModal
           addClass={studioFormMode === 'add-class'}
