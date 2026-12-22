@@ -14,7 +14,7 @@ export function OwnerGuideLink({ el, onOpen, compact = false }: { el: boolean; o
       className={compact
         ? 'inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50'
         : 'flex w-full items-center gap-3 rounded-xl border border-teal-300 bg-white px-4 py-3 text-lg font-bold text-teal-900 shadow-sm hover:bg-teal-50'}>
-      {el ? 'Οδηγίες' : 'Need help'}
+      {el ? 'Οδηγίες προσέλευσης μαθητών' : 'Student attendance instructions'}
     </button>
   );
 }
@@ -51,7 +51,7 @@ export function OwnerGuide({ el, onBookings, onSupport }: Props) {
   const button = 'rounded-lg border border-teal-200 bg-white px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50';
   return (
     <section className="space-y-4 text-sm leading-6 text-stone-700">
-      <h1 className="flex items-center gap-3 text-2xl font-bold text-teal-900"><BookOpen size={26} />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}</h1>
+      <h1 className="flex items-center gap-3 text-2xl font-bold text-teal-900"><BookOpen size={26} />{el ? 'Οδηγίες προσέλευσης μαθητών' : 'Student attendance instructions'}</h1>
       <div className="grid items-stretch gap-4 md:grid-cols-3">
         <article className={card}>
           <CalendarCheck size={30} className="text-teal-700" />

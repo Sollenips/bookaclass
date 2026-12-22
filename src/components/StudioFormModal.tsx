@@ -20,6 +20,7 @@ type Props = {
   store: Store | null;
   addClass?: boolean;
   branchOf?: Store;
+  ownerBranchRequest?: boolean;
   onAddBranch?: () => void;
   schoolGroup?: SchoolGroup;
   schoolClasses?: ClassItem[];
@@ -55,12 +56,16 @@ const toFormValues = (store: Store | null): ListingFormValues => ({
   schedule: [],
 });
 
-export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, schoolClasses, ownerMode = false, onClassPublished, showOwnerInvite = false, addClass = false, onClose, onSaved }: Props) {
+export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, onAddBranch, schoolGroup, schoolClasses, ownerMode = false, onClassPublished, showOwnerInvite = false, addClass = false, onClose, onSaved }: Props) {
   const { t, lang } = useI18n();
   const el = lang === 'el';
-  const { session, isAdmin } = useAuth();
+  const { session, isAdmin, user } = useAuth();
   const [form, setForm] = useState<ListingFormValues>(() => branchOf
-    ? { ...toFormValues(branchOf), area: '', address: '' }
+    ? { ...toFormValues(branchOf), area: '', address: '',
+        ...(ownerBranchRequest ? {
+          phone: '', email: user?.email ?? '', image_url: '', photo_url_1: '', photo_url_2: '',
+          photo_url_3: '', photo_url_4: '', disability_access: false, accessibility_info: '',
+        } : {}) }
     : toFormValues(store));
   const [rateInfo, setRateInfo] = useState(store?.rate_info ?? '');
   // The schedule starts as an editable table (read from schedule_rows or from the saved
@@ -304,6 +309,30 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
       ...geo,
     };
 
+    if (ownerBranchRequest && branchOf) {
+      try {
+        const plans = planClasses(parseScheduleRows(weeklySchedule) ?? []);
+        const lessons = plans.map((plan) => ({ ...plan, ...scheduledClassFields(branchOf.id, plan) }));
+        const { error: requestError } = await supabase.rpc('owner_submit_school_branch', {
+          p_parent: branchOf.id,
+          p_details: payload,
+          p_lessons: lessons,
+        });
+        if (requestError) {
+          setError(requestError.message.includes('branch_already_exists')
+            ? (el ? 'Υπάρχει ήδη παράρτημα ή αίτημα σε αυτή τη διεύθυνση.' : 'A branch or request already exists at this address.')
+            : (el ? 'Το αίτημα δεν στάλθηκε. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.' : 'The request could not be sent. Check the details and retry.'));
+          setSaving(false);
+          return;
+        }
+        onSaved();
+      } catch {
+        setError(el ? 'Το αίτημα δεν στάλθηκε. Δοκιμάστε ξανά.' : 'The request could not be sent. Please retry.');
+        setSaving(false);
+      }
+      return;
+    }
+
     let res;
     if (store) {
       const ids = schoolGroup ? [...schoolGroup.storeIds] : [store.id];
@@ -373,6 +402,10 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
+          {ownerBranchRequest && <p className="rounded-xl bg-teal-50 p-3 text-sm text-teal-900">
+            {el ? 'Το παράρτημα και τα μαθήματά του θα δημοσιευτούν μετά την έγκριση του διαχειριστή.'
+              : 'The branch and its lessons will be published after administrator approval.'}
+          </p>}
           {!addClass && <>
             <SchoolListingFields
               values={form}
@@ -563,7 +596,7 @@ export function StudioFormModal({ store, branchOf, onAddBranch, schoolGroup, sch
               className="flex-1 py-3 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-              {t('form.save')}
+              {ownerBranchRequest ? (el ? 'Αποστολή για έγκριση' : 'Submit for approval') : t('form.save')}
             </button>
             <button
               type="button"

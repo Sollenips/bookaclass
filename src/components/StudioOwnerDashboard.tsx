@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight, MapPin } from 'lucide-react';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
@@ -20,7 +20,8 @@ import { OwnerGuideLink } from '@/components/OwnerGuide';
 import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { locatedSchool, schoolPhotos } from '@/lib/schoolGroups';
 import { OwnerPreviewLessons } from '@/components/OwnerPreviewLessons';
-import { OwnerBranchRequestModal } from '@/components/OwnerBranchRequestModal';
+import { OwnerLessonCalendar } from '@/components/OwnerLessonCalendar';
+import type { CalendarLesson } from '@/lib/ownerCalendar';
 
 type Props = {
   onBack: () => void;
@@ -61,6 +62,13 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   const [flash, setFlash] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLesson, setPreviewLesson] = useState<ClassItem | null>(null);
+  const calendarLessons = useMemo<CalendarLesson[]>(() => [
+    ...(classes ?? []),
+    ...(branchLessons ?? []).map((lesson) => ({
+      ...lesson,
+      location: branches?.find((branch) => branch.id === lesson.store_id)?.name,
+    })),
+  ], [classes, branchLessons, branches]);
 
   const fetchData = useCallback(async () => {
     if (!ownedStoreId) return;
@@ -168,6 +176,9 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   return (
     <div className={embedded ? undefined : 'min-h-[calc(100vh-4rem)] bg-stone-50'}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {!loading && store && <div className="mb-4 lg:hidden">
+          <OwnerLessonCalendar lessons={calendarLessons} el={el} compact incomplete={classes === null || branchLessons === null} />
+        </div>}
         <div className="flex items-center justify-between mb-2">
           <button
             onClick={onBack}
@@ -544,6 +555,9 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
             </div>
             <div className="order-4 min-w-0 space-y-4 lg:order-none lg:sticky lg:top-4 lg:self-start">
               {onOpenGuide && <div className="hidden lg:block"><OwnerGuideLink el={el} onOpen={onOpenGuide} /></div>}
+              <div className="hidden lg:block">
+                <OwnerLessonCalendar lessons={calendarLessons} el={el} incomplete={classes === null || branchLessons === null} />
+              </div>
               <OwnerLocationSidebar key={store.id} store={store} el={el} onOpenSupport={onOpenSupport} onSaved={(point) => {
                 setStore((current) => current ? { ...current, ...point } : current);
               }} />
@@ -556,7 +570,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
       </div>
 
       {showBranchRequest && store && (
-        <OwnerBranchRequestModal store={store} el={el} onClose={() => setShowBranchRequest(false)} onSubmitted={() => {
+        <StudioFormModal store={null} branchOf={store} ownerBranchRequest onClose={() => setShowBranchRequest(false)} onSaved={() => {
           setShowBranchRequest(false);
           showFlash(el ? 'Το αίτημα παραρτήματος στάλθηκε για έγκριση.' : 'Branch request sent for approval.');
           void fetchData();
