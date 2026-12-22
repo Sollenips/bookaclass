@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, BarChart3, Cookie } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { AdminTrafficRequests } from '@/components/AdminTrafficRequests';
 
 type Metric = 'page_view' | 'session' | 'analytics_accepted' | 'analytics_declined';
 type Row = { metric_day: string; metric: Metric; total: number };
@@ -62,10 +63,10 @@ export function AdminTrafficTab({ greek }: { greek: boolean }) {
       <div className={card}>
         <h2 className="text-lg font-bold text-teal-900">{tr('Εγγραφές και αιτήματα', 'Registrations and requests')}</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {([[tr('Νέα μέλη', 'New members'), conversions?.members], [tr('Δωρεάν δοκιμαστικά', 'Trial requests'), conversions?.trials],
-            [tr('Αιτήματα εγγραφής', 'Enrollment requests'), conversions?.enrollments]] as const).map(([label, value]) =>
+          {([[tr('Νέα μέλη', 'New members'), conversions?.members]] as const).map(([label, value]) =>
             <div key={label} className="rounded-lg bg-teal-50 p-3"><p className="text-sm text-teal-900">{label}</p><strong className="text-xl">{value ?? '—'}</strong></div>)}
         </div>
+        <div className="mt-2"><AdminTrafficRequests key={period} greek={greek} period={period} counts={conversions} /></div>
         {!conversions && <p className="mt-2 text-sm text-rose-700">{tr('Τα στοιχεία εγγραφών δεν φορτώθηκαν.', 'Registration counts could not be loaded.')}</p>}
       </div>
       <div className={card}>
