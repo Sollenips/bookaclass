@@ -1,6 +1,7 @@
 import QRCode from "npm:qrcode@1.5.4";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.4.0/mod.ts";
+import { memberAccountUrl, memberAccountLinkLabel, memberAccountLinkHtml } from "../_shared/member-account-link.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -75,10 +76,10 @@ Deno.serve(async (req) => {
       const codeLabel = el ? "Κωδικός κράτησης" : "Booking code";
       const instructions = el ? "Άνοιξε τη συνημμένη εικόνα και δείξε το QR όταν φτάσεις στη σχολή." : "Open the attached image and show its QR code when you arrive at the school.";
       const farewell = el ? "Σε περιμένουμε!" : "See you there!";
-      const plain = [heading, "", lesson, schedule, "", `${codeLabel}: ${booking.code}`, "", instructions, farewell].join("\r\n");
+      const plain = [heading, "", lesson, schedule, "", `${codeLabel}: ${booking.code}`, "", instructions, farewell, "", memberAccountLinkLabel(el), memberAccountUrl].join("\r\n");
       const html = `<!doctype html><html lang="${el ? "el" : "en"}"><head><meta charset="utf-8"></head>
         <body><h2>${heading}</h2><p>${escapeHtml(lesson)}<br>${escapeHtml(schedule)}</p>
-        <p>${codeLabel}: <strong>${escapeHtml(booking.code)}</strong></p><p>${instructions}<br>${farewell}</p></body></html>`;
+        <p>${codeLabel}: <strong>${escapeHtml(booking.code)}</strong></p><p>${instructions}<br>${farewell}</p>${memberAccountLinkHtml(el)}</body></html>`;
       await client.send({
         from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
         to: user.email,

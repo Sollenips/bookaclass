@@ -21,6 +21,7 @@ import { AdminLiveActivity } from '@/components/AdminLiveActivity';
 import { AdminShell, type AdminTab } from '@/components/AdminShell';
 import { AdminOverview } from '@/components/AdminOverview';
 import { AdminTrafficTab } from '@/components/AdminTrafficTab';
+import { AdminStripeTest } from '@/components/AdminStripeTest';
 import { AdminReviewsTab } from '@/components/AdminReviewsTab';
 import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
@@ -36,7 +37,8 @@ type Props = {
 export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useState<AdminTab>(() =>
+    new URLSearchParams(window.location.search).get('stripeTest') === '1' ? 'settings' : 'overview');
   const [unreadOwnerChanges, setUnreadOwnerChanges] = useState(0);
   const [bookingKind, setBookingKind] = useState<'trial' | 'enrollment'>('trial');
   const ownerActivitySeenKey = `bookaclass-owner-activity-seen:${user?.id ?? user?.email ?? 'admin'}`;
@@ -348,6 +350,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
     <>
       <AdminShell greek={lang === 'el'} tab={tab} onTab={setTab} unread={unreadOwnerChanges}
         email={user?.email} onBack={onBack} onSignOut={() => void signOut()} signingOut={signingOut}>
+        {tab === 'settings' && <AdminStripeTest greek={lang === 'el'} />}
         {tab === 'overview' && <div>
           <h1 className="text-3xl font-bold tracking-tight text-[#103c38]">{lang === 'el' ? 'Πίνακας διαχείρισης' : 'Administration dashboard'}</h1>
           <p className="mt-1 text-stone-600">{lang === 'el' ? 'Επισκόπηση λειτουργίας και βασικές ενέργειες του Book@Class.' : 'Book@Class operations and key actions at a glance.'}</p>

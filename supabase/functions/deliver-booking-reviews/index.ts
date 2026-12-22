@@ -1,6 +1,7 @@
 import QRCode from "npm:qrcode@1.5.4";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.4.0/mod.ts";
+import { memberAccountUrl, memberAccountLinkLabel, memberAccountLinkHtml } from "../_shared/member-account-link.ts";
 
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
@@ -48,9 +49,9 @@ Deno.serve(async (req) => {
       const heading = "Η εγγραφή σου επιβεβαιώθηκε";
       const instructions = "Άνοιξε τη συνημμένη εικόνα και δείξε το QR όταν φτάσεις στη σχολή.";
       const lesson = `${row.title} · ${row.school}`;
-      const plain = [heading, lesson, instructions].join("\r\n");
+      const plain = [heading, lesson, instructions, "", memberAccountLinkLabel(true), memberAccountUrl].join("\r\n");
       const html = `<!doctype html><html lang="el"><meta charset="utf-8">
-        <h2>${heading}</h2><p>${escapeHtml(lesson)}</p><p>${instructions}</p></html>`;
+        <h2>${heading}</h2><p>${escapeHtml(lesson)}</p><p>${instructions}</p>${memberAccountLinkHtml(true)}</html>`;
       await smtp.send({
         from: `Book@Class <${Deno.env.get("MAIL_FROM") ?? username}>`,
         to: row.email,
