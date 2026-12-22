@@ -6,6 +6,7 @@ import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/lib/authUtils';
 import { useAuth } from '@/lib/authContext';
 import { signInAsAdmin } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
+import { OwnerGuideButton } from '@/components/OwnerGuide';
 
 type Props = {
   onBack: () => void;
@@ -241,6 +242,11 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
                 {lang === 'el' ? 'Ξέχασα τον κωδικό μου' : 'Forgot my password'}
               </button>
             )}
+            {partnerOnly && !adminOnly && !isSignUp && (
+              <div className="flex justify-center">
+                <OwnerGuideButton el={lang === 'el'} />
+              </div>
+            )}
             {!staffOnly && (
               <button
                 onClick={() => {
@@ -254,7 +260,7 @@ export function AuthPage({ onBack, student = false, adminOnly = false, partnerOn
                 {isSignUp ? t('auth.haveAccount') : t('auth.needAccount')}
               </button>
             )}
-            <div>
+            <div className={partnerOnly ? 'pt-4' : undefined}>
               <button
                 onClick={onBack}
                 className="text-sm text-stone-400 hover:text-stone-600 transition-colors"

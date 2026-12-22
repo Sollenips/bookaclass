@@ -1,5 +1,5 @@
 import { BookingCheckIn } from '@/components/BookingCheckIn';
-import { OwnerGuide, OwnerGuideButton } from '@/components/OwnerGuide';
+import { OwnerGuide } from '@/components/OwnerGuide';
 import { BookOpen } from 'lucide-react';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
@@ -191,7 +191,6 @@ export function PartnerPortal() {
             <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Σχολές' : 'Schools'}</span>
           </div>
           <div className="flex gap-4 text-sm">
-            {(!showOwnerDashboard || checkInId) && <OwnerGuideButton el={el} />}
             <LanguageFlags />
             {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut} disabled={signingOut}>{t(signingOut ? 'auth.signingOut' : 'auth.signOut')}</button>}
           </div>
