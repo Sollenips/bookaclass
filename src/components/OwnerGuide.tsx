@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, KeyRound, ScanLine, X } from 'lucide-react';
+import { BookOpen, KeyRound, QrCode, CalendarCheck, X } from 'lucide-react';
 import { useRef } from 'react';
 import loginEl from './guide-login-el.webp';
 import loginEn from './guide-login-en.webp';
@@ -6,67 +6,65 @@ import resetEl from './guide-reset-el.webp';
 import resetEn from './guide-reset-en.webp';
 
 type Props = { el: boolean; onBookings?: () => void; onSupport?: () => void };
+const card = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-teal-200 bg-white p-5 shadow-sm';
+
+function SignInInstructions({ el }: { el: boolean }) {
+  return (
+    <section className="space-y-4 text-sm leading-6 text-stone-700">
+      <h2 className="flex items-center gap-2 text-xl font-bold text-teal-900"><KeyRound size={22} />{el ? 'Σύνδεση ιδιοκτήτη' : 'Owner sign-in'}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <article className={card}>
+          <h3 className="text-lg font-bold text-teal-900">{el ? 'Σύνδεση' : 'Sign in'}</h3>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>{el ? 'Συμπληρώστε το δηλωμένο email σας.' : 'Enter your registered email.'}</li>
+            <li>{el ? 'Γράψτε τον κωδικό σας.' : 'Enter your password.'}</li>
+            <li>{el ? 'Πατήστε «Σύνδεση».' : 'Tap Sign In.'}</li>
+          </ol>
+          <img src={el ? loginEl : loginEn} className="mt-auto w-full rounded-xl border border-stone-200" alt={el ? 'Πεδία σύνδεσης' : 'Sign-in fields'} />
+        </article>
+        <article className={card}>
+          <h3 className="text-lg font-bold text-teal-900">{el ? 'Ξεχάσατε τον κωδικό;' : 'Forgot your password?'}</h3>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>{el ? 'Πατήστε «Ξέχασα τον κωδικό μου».' : 'Tap Forgot my password.'}</li>
+            <li>{el ? 'Συμπληρώστε το email και πατήστε «Αποστολή συνδέσμου».' : 'Enter your email and tap Send reset link.'}</li>
+            <li>{el ? 'Ανοίξτε τον σύνδεσμο στο email για να ορίσετε νέο κωδικό.' : 'Open the email link to set a new password.'}</li>
+          </ol>
+          <img src={el ? resetEl : resetEn} className="mt-auto w-full rounded-xl border border-stone-200" alt={el ? 'Φόρμα επαναφοράς κωδικού' : 'Password reset form'} />
+        </article>
+      </div>
+    </section>
+  );
+}
 
 export function OwnerGuide({ el, onBookings, onSupport }: Props) {
-  const button = 'rounded-lg border border-teal-200 bg-white px-3 py-2 font-semibold text-teal-800 hover:bg-teal-50';
-  const card = 'space-y-3 rounded-2xl border border-teal-100 bg-white p-4 sm:p-5';
-  const heading = 'flex items-center gap-2 text-base font-bold text-teal-900';
+  const button = 'rounded-lg border border-teal-200 bg-white px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50';
   return (
-    <section aria-labelledby="owner-guide-title" className="space-y-4 text-sm leading-6 text-stone-700">
-      <h1 id="owner-guide-title" className="text-xl font-bold text-stone-900">{el ? 'Οδηγίες για ιδιοκτήτες σχολών' : 'School owner guide'}</h1>
-      <div className="grid gap-4 md:grid-cols-2">
+    <section className="space-y-4 text-sm leading-6 text-stone-700">
+      <h1 className="flex items-center gap-3 text-2xl font-bold text-teal-900"><BookOpen size={26} />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}</h1>
+      <div className="grid items-stretch gap-4 md:grid-cols-3">
         <article className={card}>
-          <h2 className={heading}><KeyRound size={19} aria-hidden="true" />{el ? 'Σύνδεση από το κινητό' : 'Sign in on your phone'}</h2>
-          <p>{el ? 'Ανοίξτε το ' : 'Open '}<a href="https://schools.bookaclass.gr/" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-800 underline">schools.bookaclass.gr</a>{el
-            ? ' στο πρόγραμμα περιήγησης που ανοίγει τους συνδέσμους της κάμερας. Στο «Email» γράψτε το δηλωμένο email της σχολής, στο «Κωδικός» τον προσωπικό σας κωδικό και πατήστε «Σύνδεση».'
-            : ' in the browser your camera opens. Enter the registered school email in Email and your password in Password, then tap Sign in.'}</p>
-          <details>
-            <summary className="cursor-pointer font-semibold text-teal-800">{el ? 'Δείτε τη φόρμα σύνδεσης' : 'View the sign-in form'}</summary>
-            <img loading="lazy" src={el ? loginEl : loginEn} className="mx-auto mt-2 w-full max-w-xs rounded-xl border border-stone-200"
-              alt={el ? 'Παράδειγμα με τα πεδία Email και Κωδικός και το κουμπί Σύνδεση' : 'Example showing Email, Password and Sign In'} />
-          </details>
-          <details>
-            <summary className="cursor-pointer font-semibold text-teal-800">{el ? 'Πρώτη σύνδεση' : 'First sign-in'}</summary>
-            <p>{el ? 'Ανοίξτε τον σύνδεσμο στην πρόσκληση που λάβατε με email. Γράψτε τον νέο κωδικό δύο φορές και πατήστε «Αποθήκευση και είσοδος».'
-              : 'Open the invitation link in your email. Enter your new password twice and tap Save and sign in.'}</p>
-          </details>
-          <details>
-            <summary className="cursor-pointer font-semibold text-teal-800">{el ? 'Ξέχασα τον κωδικό μου' : 'Forgot my password'}</summary>
-            <p>{el ? 'Κάτω από το κουμπί «Σύνδεση» πατήστε «Ξέχασα τον κωδικό μου». Συμπληρώστε το email σύνδεσης και πατήστε «Αποστολή συνδέσμου». Ελέγξτε και τα ανεπιθύμητα. Ανοίξτε τον σύνδεσμο, γράψτε δύο φορές τον νέο κωδικό και πατήστε «Αποθήκευση και είσοδος».'
-              : 'Tap Forgot my password below Sign in. Enter your sign-in email and tap Send reset link. Check your spam folder too. Open the link, enter your new password twice and tap Save and sign in.'}</p>
-            <img loading="lazy" src={el ? resetEl : resetEn} className="mx-auto mt-2 w-full max-w-xs rounded-xl border border-stone-200"
-              alt={el ? 'Παράδειγμα επαναφοράς με το πεδίο Email σύνδεσης και το κουμπί Αποστολή συνδέσμου' : 'Reset form example with Sign-in email and Send reset link'} />
-          </details>
+          <CalendarCheck size={30} className="text-teal-700" />
+          <h2 className="text-xl font-bold text-teal-900">{el ? '1. Συνδεθείτε' : '1. Sign in'}</h2>
+          <p className="text-base">{el ? 'Μπείτε στην καρτέλα της σχολής σας από το κινητό πριν φτάσει ο μαθητής.' : 'Sign in to your school account on your phone before the student arrives.'}</p>
+          <p className="mt-auto rounded-lg bg-teal-50 p-3 font-semibold text-teal-900">{el ? 'Μείνετε συνδεδεμένοι.' : 'Stay signed in.'}</p>
+        </article>
+        <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-teal-700 bg-teal-800 p-5 text-white shadow-sm">
+          <QrCode size={30} aria-hidden="true" />
+          <h2 className="text-xl font-bold">{el ? '2. Σκανάρετε το QR' : '2. Scan the QR'}</h2>
+          <p className="text-base">{el ? 'Ζητήστε το QR της κράτησης από τον μαθητή. Ανοίξτε την κάμερα του κινητού και πατήστε τον σύνδεσμο που εμφανίζεται.' : 'Ask for the booking QR. Open your phone camera and tap the link that appears.'}</p>
+          <p className="mt-auto rounded-lg bg-white/10 p-3">{el ? 'Από 30 λεπτά πριν την έναρξη έως τη λήξη του μαθήματος.' : 'From 30 minutes before class until it ends.'}</p>
         </article>
         <article className={card}>
-          <h2 className={heading}><CalendarCheck size={19} aria-hidden="true" />{el ? 'Πριν φτάσει ο μαθητής' : 'Before the student arrives'}</h2>
-          <p>{el ? 'Κάθε φορά που περιμένετε μαθητή μέσω Book@Class, βεβαιωθείτε ότι είστε συνδεδεμένοι στο κινητό σας. Ανοίξτε τις «Κρατήσεις». Αν έχετε παραρτήματα, επιλέξτε τη σωστή «Τοποθεσία σχολής».'
-            : 'Whenever you expect a student through Book@Class, make sure you are signed in on your phone. Open Bookings. If you have branches, select the correct School location.'}</p>
-          <p>{el ? 'Ελέγξτε το όνομα, το μάθημα και την ώρα. Η σάρωση ισχύει για επιβεβαιωμένα ή εγκεκριμένα δοκιμαστικά και εγγραφές. Για εγγραφές ισχύει τον πρώτο μήνα από την έγκριση.'
-            : 'Check the name, class and time. Only confirmed or approved trials and enrollments qualify. For enrollments, check-in is available for the first month after approval.'}</p>
-          {onBookings && <button className={button} type="button" onClick={onBookings}>{el ? 'Κρατήσεις' : 'Bookings'}</button>}
+          <BookOpen size={30} className="text-teal-700" />
+          <h2 className="text-xl font-bold text-teal-900">{el ? '3. Αυτόματη καταγραφή' : '3. Automatic check-in'}</h2>
+          <p className="text-base">{el ? 'Η παρουσία καταγράφεται αυτόματα. Θα δείτε το μήνυμα επιβεβαίωσης με το όνομα και το μάθημα.' : 'Attendance is recorded automatically. You will see confirmation with the student and class.'}</p>
+          <p className="mt-auto rounded-lg bg-teal-50 p-3 font-semibold text-teal-900">{el ? 'Δεν χρειάζεται άλλη ενέργεια.' : 'No further action needed.'}</p>
         </article>
       </div>
-      <div className="rounded-2xl bg-teal-800 p-4 text-white sm:p-5">
-        <h2 className="flex items-center gap-2 text-lg font-bold"><ScanLine aria-hidden="true" />{el ? 'Υποδοχή μαθητή με QR' : 'Check in a student with QR'}</h2>
-        <p className="mt-2 font-semibold text-teal-50">{el ? 'Από 30 λεπτά πριν την έναρξη μέχρι τη λήξη του μαθήματος' : 'From 30 minutes before class until it ends'}</p>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 marker:font-bold">
-          <li>{el ? 'Όταν φτάσει ο μαθητής, ζητήστε από τον ίδιο ή τον κηδεμόνα του το QR της συγκεκριμένης κράτησης. Τα μέλη το βρίσκουν στις «Κρατήσεις» του λογαριασμού τους.'
-            : 'When the student arrives, ask them or their guardian for the QR code for this booking. Members can find it under Bookings in their account.'}</li>
-          <li>{el ? 'Ανοίξτε την κάμερα του κινητού σας, στρέψτε τη στο QR και πατήστε τον σύνδεσμο που εμφανίζεται. Αν σας ζητηθεί, συνδεθείτε ξανά με τον λογαριασμό της σχολής.'
-            : 'Point your phone camera at the code and tap the link. If prompted, sign in again with your school account.'}</li>
-          <li>{el ? 'Η καταγραφή γίνεται αυτόματα. Περιμένετε το μήνυμα «Η παρουσία καταγράφηκε.» και ελέγξτε το όνομα και το μάθημα. Αν δείτε «Η παρουσία έχει ήδη καταγραφεί.», δεν χρειάζεται νέα σάρωση.'
-            : 'Check-in is automatic. Wait for “Attendance recorded.” Check the name and class. If you see “Attendance was already recorded.”, no further scan is needed.'}</li>
-        </ol>
-        <p className="mt-3 border-t border-teal-600 pt-3">{el ? 'Για έλεγχο, πατήστε «Κρατήσεις σχολής» και δείτε την «Τελευταία παρουσία» στην κράτηση.' : 'To verify, tap School bookings and check Last attendance in the booking.'}</p>
-      </div>
-      <div className={card}>
-        <h2 className={heading}>{el ? 'Η παρουσία δεν καταγράφηκε;' : 'Check-in failed?'}</h2>
-        <p>{el ? 'Ελέγξτε τη σύνδεση στο διαδίκτυο, τον λογαριασμό της σχολής, την ώρα και το QR της κράτησης. Αν το πρόβλημα επιμένει, στείλτε μας τον κωδικό κράτησης από τη «Βοήθεια». Αν δεν μπορείτε να συνδεθείτε, γράψτε στο '
-          : 'Check your internet connection, school account, class time and booking QR. If the problem persists, send the booking code via Support. If you cannot sign in, email '}
-          <a className="font-semibold text-teal-800 underline" href="mailto:info@bookaclass.gr">info@bookaclass.gr</a>{el ? '. Μην στείλετε τον κωδικό πρόσβασής σας.' : '. Never share your password.'}</p>
+      {(onBookings || onSupport) && <div className="flex flex-wrap gap-2">
+        {onBookings && <button className={button} type="button" onClick={onBookings}>{el ? 'Κρατήσεις' : 'Bookings'}</button>}
         {onSupport && <button className={button} type="button" onClick={onSupport}>{el ? 'Βοήθεια' : 'Support'}</button>}
-      </div>
+      </div>}
     </section>
   );
 }
@@ -76,15 +74,11 @@ export function OwnerGuideButton({ el }: { el: boolean }) {
   return (
     <>
       <button type="button" aria-haspopup="dialog" className="flex items-center gap-1.5 font-semibold text-teal-800 hover:underline" onClick={() => dialog.current?.showModal()}>
-        <BookOpen size={18} aria-hidden="true" />{el ? 'Οδηγίες' : 'Guide'}
+        <BookOpen size={18} />{el ? 'Οδηγίες' : 'Guide'}
       </button>
-      <dialog ref={dialog} aria-labelledby="owner-guide-title" className="m-auto max-h-[90dvh] w-[94vw] max-w-4xl overscroll-contain rounded-2xl bg-stone-50 p-0 backdrop:bg-black/50">
-        <div className="sticky top-0 flex justify-end bg-stone-50 px-4 py-2">
-          <button type="button" onClick={() => dialog.current?.close()} className="flex items-center gap-1 rounded-lg p-2 font-semibold text-teal-800 hover:bg-teal-50">
-            {el ? 'Κλείσιμο' : 'Close'}<X size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="px-4 pb-5 sm:px-6"><OwnerGuide el={el} /></div>
+      <dialog ref={dialog} aria-label={el ? 'Σύνδεση ιδιοκτήτη' : 'Owner sign-in'} className="m-auto max-h-[90dvh] w-[94vw] max-w-2xl overflow-auto rounded-2xl bg-white p-5 backdrop:bg-black/50">
+        <div className="mb-3 flex justify-end"><button type="button" aria-label={el ? 'Κλείσιμο' : 'Close'} onClick={() => dialog.current?.close()}><X /></button></div>
+        <SignInInstructions el={el} />
       </dialog>
     </>
   );

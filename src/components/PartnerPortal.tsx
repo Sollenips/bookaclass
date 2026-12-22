@@ -1,5 +1,6 @@
 import { BookingCheckIn } from '@/components/BookingCheckIn';
 import { OwnerGuide, OwnerGuideButton } from '@/components/OwnerGuide';
+import { BookOpen } from 'lucide-react';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -176,7 +177,6 @@ export function PartnerPortal() {
     stats: el ? 'Στατιστικά' : 'Statistics',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
     account: el ? 'Ο λογαριασμός μου' : 'My account',
-    guide: el ? 'Οδηγίες' : 'Guide',
     support: el ? 'Βοήθεια' : 'Support',
   };
   return (
@@ -231,6 +231,12 @@ export function PartnerPortal() {
                 </button>
               ))}
             </nav>
+            <div className="mx-auto flex max-w-5xl justify-end px-4 pt-4 sm:px-6 lg:px-8">
+              <button type="button" aria-pressed={section === 'guide'} onClick={() => setSection(section === 'guide' ? 'schedule' : 'guide')}
+                className="flex items-center gap-3 rounded-xl border border-teal-300 bg-white px-5 py-3 text-lg font-bold text-teal-900 shadow-sm hover:bg-teal-50">
+                <BookOpen size={24} aria-hidden="true" />{el ? 'Οδηγίες ιδιοκτήτη' : 'Owner guide'}
+              </button>
+            </div>
             {passwordUpdated && (
               <p role="status" className="mx-auto mt-4 max-w-5xl px-6 text-sm text-teal-800">
                 {el ? 'Ο κωδικός ενημερώθηκε.' : 'Your password was updated.'}
