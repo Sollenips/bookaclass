@@ -1,4 +1,5 @@
 import { BookingCheckIn } from '@/components/BookingCheckIn';
+import { OwnerGuide, OwnerGuideButton } from '@/components/OwnerGuide';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import './MemberAuthBackground.css';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -155,7 +156,7 @@ export function PartnerPortal() {
   const { loading, roleLoading, user, session, isAdmin, ownedStoreId, signOut, signingOut } = useAuth();
   const { lang, t } = useI18n();
   const el = lang === 'el';
-  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account' | 'support'>('schedule');
+  const [section, setSection] = useState<'schedule' | 'bookings' | 'stats' | 'finance' | 'account' | 'support' | 'guide'>('schedule');
   const supportUnread = useSupportUnread('owner', ownedStoreId);
   const [checkInId, setCheckInId] = useState(() => new URLSearchParams(location.search).get('check-in'));
   const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null);
@@ -175,6 +176,7 @@ export function PartnerPortal() {
     stats: el ? 'Στατιστικά' : 'Statistics',
     finance: el ? 'Οικονομικά στοιχεία' : 'Finances',
     account: el ? 'Ο λογαριασμός μου' : 'My account',
+    guide: el ? 'Οδηγίες' : 'Guide',
     support: el ? 'Βοήθεια' : 'Support',
   };
   return (
@@ -189,6 +191,7 @@ export function PartnerPortal() {
             <span className="text-sm font-semibold text-teal-800 sm:text-base">{el ? 'Σχολές' : 'Schools'}</span>
           </div>
           <div className="flex gap-4 text-sm">
+            {(!showOwnerDashboard || checkInId) && <OwnerGuideButton el={el} />}
             <LanguageFlags />
             {user && !isAdmin && (!ownedStoreId || section !== 'schedule') && <button type="button" onClick={signOut} disabled={signingOut}>{t(signingOut ? 'auth.signingOut' : 'auth.signOut')}</button>}
           </div>
@@ -234,6 +237,11 @@ export function PartnerPortal() {
               </p>
             )}
             {section === 'support' ? <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8"><SchoolSupportCenter key={ownedStoreId} greek={el} role="owner" storeId={ownedStoreId} /></div>
+              : section === 'guide' ? (
+                <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+                  <OwnerGuide el={el} onBookings={() => setSection('bookings')} onSupport={() => setSection('support')} />
+                </div>
+              )
               : section === 'schedule' ? <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={goHome} onOpenBookings={() => setSection('bookings')} onOpenSupport={() => setSection('support')} embedded /></Suspense>
               : section === 'account' && user.email ? (
                 <div className="px-4">
