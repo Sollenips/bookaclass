@@ -5,7 +5,7 @@ import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 import { useSupportUnread } from '@/components/useSupportUnread';
 import { LifeBuoy } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'live' | 'bookings' | 'reports' | 'settings' | 'classes' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
+export type AdminTab = 'overview' | 'live' | 'bookings' | 'traffic' | 'settings' | 'classes' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
 
 export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut, signingOut, children }: {
   greek: boolean; tab: AdminTab; onTab: (tab: AdminTab) => void; unread: number; email?: string;
@@ -32,7 +32,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'support', label: tr('Μηνύματα υποστήριξης', 'Support messages'), icon: LifeBuoy },
   ] as const;
   const extra = [
-    { key: 'reports', label: tr('Αναφορές', 'Reports'), icon: BarChart3 },
+    { key: 'traffic', label: tr('Επισκεψιμότητα', 'Traffic'), icon: BarChart3 },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },

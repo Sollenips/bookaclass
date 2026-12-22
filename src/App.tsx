@@ -26,6 +26,7 @@ import { Footer } from '@/components/Footer';
 import { CookieConsentProvider, CookieFooterLinks } from '@/components/CookieConsent';
 import { ClassRecommendations } from '@/components/ClassRecommendations';
 import { rememberInterest, resolveInterest } from '@/lib/classRecommendations';
+import { useSiteMetrics } from '@/lib/siteMetrics';
 import { StudioListingModal } from '@/components/StudioListingModal';
 import { AuthPage } from '@/components/AuthPage';
 import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
@@ -128,6 +129,8 @@ function AppContent() {
   const [comparisonIds, setComparisonIds] = useState<string[]>([]);
   const [scheduleSelections, setScheduleSelections] = useState<Record<string, string>>({});
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null);
+  useSiteMetrics(authLoading || roleLoading || isAdmin || ownedStoreId ? null
+    : view === 'browse' ? `browse:${browseMode}` : view === 'detail' ? `detail:${selectedClass?.id ?? ''}` : null);
   const [requestKind, setRequestKind] = useState<RequestKind>('trial');
   const [listingOpen, setListingOpen] = useState(false);
   const openListing = () => setListingOpen(true);

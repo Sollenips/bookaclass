@@ -20,6 +20,7 @@ import { AdminOwnerActivityTab } from '@/components/AdminOwnerActivityTab';
 import { AdminLiveActivity } from '@/components/AdminLiveActivity';
 import { AdminShell, type AdminTab } from '@/components/AdminShell';
 import { AdminOverview } from '@/components/AdminOverview';
+import { AdminTrafficTab } from '@/components/AdminTrafficTab';
 import { AdminReviewsTab } from '@/components/AdminReviewsTab';
 import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
@@ -351,15 +352,16 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
           <h1 className="text-3xl font-bold tracking-tight text-[#103c38]">{lang === 'el' ? 'Πίνακας διαχείρισης' : 'Administration dashboard'}</h1>
           <p className="mt-1 text-stone-600">{lang === 'el' ? 'Επισκόπηση λειτουργίας και βασικές ενέργειες του Book@Class.' : 'Book@Class operations and key actions at a glance.'}</p>
         </div>}
-        {tab === 'reports' && <h1 className="text-2xl font-bold">{lang === 'el' ? 'Αναφορές' : 'Reports'}</h1>}
         {flash && (
           <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
             {flash}
           </div>
         )}
 
-        {tab === 'overview' || tab === 'reports' ? (
-          <AdminOverview greek={lang === 'el'} onNavigate={setTab} publishedSchoolCount={loading || storesError ? undefined : publishedSchoolGroups.length} reports={tab === 'reports'} />
+        {tab === 'overview' ? (
+          <AdminOverview greek={lang === 'el'} onNavigate={setTab} publishedSchoolCount={loading || storesError ? undefined : publishedSchoolGroups.length} />
+        ) : tab === 'traffic' ? (
+          <AdminTrafficTab greek={lang === 'el'} />
         ) : tab === 'bookings' ? (
           <section className="space-y-4">
             <h1 className="text-2xl font-bold">{lang === 'el' ? 'Κρατήσεις' : 'Bookings'}</h1>

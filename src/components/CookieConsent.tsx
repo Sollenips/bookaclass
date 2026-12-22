@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { ArrowLeft, Cookie, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { clearRecommendations, CONSENT_KEY, CONSENT_VERSION, readConsent, type CookieConsent } from '@/lib/classRecommendations';
+import { recordAnalyticsChoice } from '@/lib/siteMetrics';
 
 type CookieContextValue = { openSettings: () => void; openPolicy: () => void };
 const CookieContext = createContext<CookieContextValue | null>(null);
@@ -37,6 +38,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
 
   function save(a: boolean, m: boolean, p: boolean) {
     const next: CookieConsent = { necessary: true, analytics: a, marketing: m, personalization: p, date: new Date().toISOString(), version: CONSENT_VERSION };
+    if (!consent || consent.analytics !== a) recordAnalyticsChoice(a);
     try { localStorage.setItem(CONSENT_KEY, JSON.stringify(next)); } catch { /* Storage unavailable. */ }
     if (!p) clearRecommendations();
     setConsent(next);
@@ -88,8 +90,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
                 <span>{el ? 'Εξατομικευμένες προτάσεις' : 'Personalized recommendations'}</span>
                 <input type="checkbox" checked={personalization} onChange={(e) => setPersonalization(e.target.checked)} className="accent-teal-700" />
               </label>
-              <p className="text-xs text-stone-500">{el ? 'Θυμόμαστε την τελευταία κατηγορία ενδιαφέροντος στη συσκευή σου για 30 ημέρες. Τα αναλυτικά και το μάρκετινγκ δεν είναι ενεργά.'
-                : 'We remember your last interest category on this device for 30 days. Analytics and marketing tools are not currently enabled.'}</p>
+              <p className="text-xs text-stone-500">{el ? 'Με τη συγκατάθεσή σας μετράμε συγκεντρωτικά προβολές και συνεδρίες. Καταγράφουμε συγκεντρωτικά την επιλογή στατιστικών. Δεν χρησιμοποιούμε εργαλεία διαφήμισης.' : 'With consent we count aggregate page views and sessions. We record the analytics choice in aggregate. Advertising tools are not enabled.'}</p>
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -118,10 +119,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
             <h2 id="cookie-policy-title" className="mb-3 pr-7 text-xl font-bold text-teal-900">{el ? 'Πολιτική cookies' : 'Cookie policy'}</h2>
             <p>{el ? 'Το Book@Class χρησιμοποιεί αποθήκευση στον browser για τη σύνδεση, τη γλώσσα, την προσβασιμότητα και τις προτιμήσεις σου.'
               : 'Book@Class uses browser storage for account sessions, language, accessibility settings and preferences.'}</p>
-            <p className="mt-3">{el ? 'Με τη συγκατάθεσή σου αποθηκεύουμε στην ίδια συσκευή την τελευταία κατηγορία που αναζήτησες, για έως 30 ημέρες, ώστε να προτείνουμε σχετικά μαθήματα σε επόμενη επίσκεψη. Δεν αποθηκεύουμε εδώ το κείμενο αναζήτησης. Μπορείς να ανακαλέσεις τη συγκατάθεση στις ρυθμίσεις cookies και να διαγραφεί η προτίμηση.'
-              : 'With your consent, we store your last searched category on this device for up to 30 days to suggest related classes on a later visit. We do not store the search text for this purpose. You can withdraw consent in Cookie settings to delete the preference.'}</p>
-            <p className="mt-3">{el ? 'Η επιλογή cookies παραμένει στον browser μέχρι να την αλλάξεις ή να διαγράψεις τα δεδομένα του site. Τα εργαλεία αναλυτικών και διαφήμισης δεν είναι ενεργά.'
-              : 'Your cookie choice stays in your browser until you change it or clear site data. Analytics and advertising tools are not currently enabled.'}</p>
+            <p className="mt-3">{el ? 'Η επιλογή cookies παραμένει στον browser μέχρι να την αλλάξετε ή να διαγράψετε τα δεδομένα. Με τη συγκατάθεσή σας μετράμε συγκεντρωτικά προβολές και συνεδρίες. Καταγράφουμε συγκεντρωτικά αποδοχές και απορρίψεις στατιστικών χωρίς αναγνωριστικό επισκέπτη. Δεν χρησιμοποιούμε διαφημιστικά εργαλεία.' : 'Your cookie choice stays in your browser until you change it or clear site data. With consent we count aggregate page views and sessions. We count analytics acceptances and declines without a visitor identifier. Advertising tools are not enabled.'}</p>
             <p className="mt-3">{el ? 'Όταν ανοίγεις τον χάρτη, οι εικόνες του φορτώνονται από το OpenStreetMap. Δες την ' : 'When you open the map, tiles are loaded from OpenStreetMap. See its '}
               <a className="text-teal-800 underline" href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noreferrer">{el ? 'πολιτική απορρήτου του OpenStreetMap' : 'privacy policy'}</a>.
             </p>

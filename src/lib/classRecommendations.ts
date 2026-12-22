@@ -3,7 +3,7 @@ import { normalizeSearch } from './classSearch.ts';
 
 export const RECOMMENDATION_KEY = 'bookaclass_recommendation_v1';
 export const CONSENT_KEY = 'bookaclass_cookie_consent';
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 const SESSION_KEY = 'bookaclass_recommendation_session';
 const SESSION_TIME_KEY = 'bookaclass_recommendation_session_time';
 const DISMISSED_KEY = 'bookaclass_recommendation_dismissed';
