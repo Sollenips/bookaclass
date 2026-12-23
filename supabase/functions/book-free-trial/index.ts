@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   }).single();
   if (error || !data) {
     const message = error?.message ?? "";
-    return json({ error: error?.code === "23505" ? "duplicate" : message.includes("slot_")
+    return json({ error: error?.code === "23505" ? "duplicate" : message.includes("trial_school_limit") ? "trial_school_limit" : message.includes("slot_")
       ? "slot_unavailable" : message.includes("trial_rate_limit") ? "trial_rate_limit" : "booking_failed" }, 400);
   }
   const booking = data as { code: string; class_title: string; school_name: string };

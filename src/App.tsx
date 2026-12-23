@@ -13,7 +13,8 @@ import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
 import { groupSchools, schoolPhotos, combineSchoolSchedules, locatedSchool } from '@/lib/schoolGroups';
-import { LessonComparison, LESSON_COMPARISON_LIMIT } from '@/components/SchoolComparison';
+import { LessonComparison } from '@/components/SchoolComparison';
+import { MEMBER_PLANS, useMemberPlan } from '@/lib/memberPlans';
 import { ClassCard } from '@/components/ClassCard';
 import { ClassDetail } from '@/components/ClassDetail';
 import { RequestForm, RequestSuccess } from '@/components/RequestForm';
@@ -23,7 +24,7 @@ import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
 import { StudentAccount, type AccountSection } from '@/components/StudentAccount';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Footer } from '@/components/Footer';
-import { CookieConsentProvider, CookieFooterLinks } from '@/components/CookieConsent';
+import { CookieConsentProvider } from '@/components/CookieConsent';
 import { ClassRecommendations } from '@/components/ClassRecommendations';
 import { rememberInterest, resolveInterest } from '@/lib/classRecommendations';
 import { useSiteMetrics } from '@/lib/siteMetrics';
@@ -84,6 +85,8 @@ function AppContent() {
   const { user, isAdmin, ownedStoreId, roleLoading, roleError, isMember, signOut, loading: authLoading } = useAuth();
   const memberId = isMember && typeof user?.user_metadata.full_name === 'string'
     && user.user_metadata.full_name.trim() ? user.id : undefined;
+  const memberPlan = useMemberPlan(memberId);
+  const comparisonLimit = MEMBER_PLANS[memberPlan].comparison;
   const memberFavorites = useMemberFavorites(isMember ? user?.id : undefined);
   const { reviews, setReviews, failed: reviewsFailed, loaded: reviewsLoaded, refreshReviews } = useSchoolReviews(isAdmin);
   const [reviewCode, setReviewCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get('school-review'));
@@ -535,11 +538,25 @@ function AppContent() {
     const lesson = classes.find(item => item.id === id);
     return lesson ? [lesson] : [];
   });
+  const comparisonSchoolKey = (lesson: ClassItem) => {
+    const store = schools.find(school => school.id === lesson.store_id);
+    if (store && (store.parent_store_id || schools.some(school => school.parent_store_id === store.id))) {
+      return store.parent_store_id ?? store.id;
+    }
+    const group = [...schoolGroups.entries()].find(([, school]) => school.storeIds.has(lesson.store_id));
+    if (group) return group[0];
+    return schools.find(school => school.id === lesson.store_id)?.parent_store_id ?? lesson.store_id;
+  };
+  const distinctComparedLessons = comparedLessons.filter((lesson, index, all) =>
+    all.findIndex(other => comparisonSchoolKey(other) === comparisonSchoolKey(lesson)) === index
+  ).slice(0, comparisonLimit);
   const removeComparisonLesson = (id: string) => setComparisonIds(ids => ids.filter(item => item !== id));
 
   const renderCompareButton = (id: string) => {
-    const selected = comparedLessons.some(lesson => lesson.id === id);
-    const atLimit = !selected && comparedLessons.length >= LESSON_COMPARISON_LIMIT;
+    const selected = distinctComparedLessons.some(lesson => lesson.id === id);
+    const lesson = classes.find(item => item.id === id);
+    const sameSchool = lesson && distinctComparedLessons.some(item => comparisonSchoolKey(item) === comparisonSchoolKey(lesson));
+    const atLimit = !selected && !sameSchool && distinctComparedLessons.length >= comparisonLimit;
     return (
       <button type="button" aria-pressed={selected} disabled={atLimit}
         className="w-full rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 aria-pressed:bg-teal-100 disabled:opacity-50"
@@ -547,10 +564,15 @@ function AppContent() {
           if (selected) removeComparisonLesson(id);
           else setComparisonIds(ids => {
             const available = ids.filter(item => classes.some(lesson => lesson.id === item));
-            return available.length >= LESSON_COMPARISON_LIMIT || available.includes(id) ? available : [...available, id];
+            const existing = available.find(item => {
+              const other = classes.find(c => c.id === item);
+              return other && lesson && comparisonSchoolKey(other) === comparisonSchoolKey(lesson);
+            });
+            if (existing) return available.map(item => item === existing ? id : item);
+            return available.length >= comparisonLimit || available.includes(id) ? available : [...available, id];
           });
         }}>
-        {t(selected ? 'compare.remove' : atLimit ? 'compare.limit' : 'compare.add')}
+        {selected ? t('compare.remove') : atLimit ? t('plans.compareLimit', { count: comparisonLimit }) : t('plans.compareAdd')}
       </button>
     );
   };
@@ -902,7 +924,7 @@ function AppContent() {
       )}
 
       {memberFavorites.favoritesFailed && <p role="alert" className="mx-auto max-w-7xl px-4 text-sm text-rose-700">{t('student.favoriteError')}</p>}
-      <LessonComparison lessons={comparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
+      <LessonComparison lessons={distinctComparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
       <HowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
     </>
   );
@@ -1053,7 +1075,6 @@ function AppContent() {
           <p role="alert">{t('reviews.linkError')}</p>
           <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={closeReview}>{t('reviews.back')}</button>
         </div>) : renderView()}</main>
-      {!(view === 'dashboard' && isAdmin && !reviewCode) && <Footer />}
       {!reviewCode && view === 'browse' && browseMode === 'home' && !listingOpen && (
         <ClassRecommendations classes={classes} onOpenClass={handleSelectClass} onSelect={(category) => {
           clearFilters();
@@ -1062,6 +1083,7 @@ function AppContent() {
           browseResults('classes');
         }} />
       )}
+      {!(view === 'dashboard' && isAdmin && !reviewCode) && <Footer />}
       <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
     </div>
   );
@@ -1074,7 +1096,7 @@ function App() {
   if (!partnerPortal && params.has('school-partner-agreement')) {
     return <I18nProvider><CookieConsentProvider>
       <SchoolPartnerAgreement />
-      <footer className="flex flex-wrap justify-center gap-4 px-4 py-5"><CookieFooterLinks /></footer>
+      <Footer forSchools />
     </CookieConsentProvider></I18nProvider>;
   }
   return (

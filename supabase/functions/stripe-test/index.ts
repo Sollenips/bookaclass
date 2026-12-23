@@ -1,5 +1,4 @@
 import { returnUrl, serviceClient, stripeRequest, testKey } from "../_shared/stripe-test.ts";
-import { testPricing } from "../_shared/stripe-test-pricing.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,11 +25,20 @@ Deno.serve(async (req) => {
     let accountId: string | null = account.data?.account_id ?? null;
     if (body?.action === "status") {
       await stripeRequest("balance");
-      const payments = await db.from("stripe_test_payments").select("id,amount_cents,fee_cents,status,created_at,connected_account")
+      const payments = await db.from("stripe_test_payments").select("id,amount_cents,fee_cents,status,created_at,connected_account,student_email,school_id,first_enrollment")
         .eq("admin_id", user.id).order("created_at", { ascending: false }).limit(10);
       if (payments.error) throw new Error("database_error");
+      const schools = await db.from("stores").select("id,name").not("published_at", "is", null).is("parent_store_id", null).order("name");
+      if (schools.error) throw new Error("database_error");
       const connected = accountId ? await stripeRequest("accounts/" + accountId) : null;
-      return reply(200, { configured: true, connected: connected?.charges_enabled === true && connected?.capabilities?.transfers === "active", account: !!accountId, payments: payments.data });
+      return reply(200, { configured: true, connected: connected?.charges_enabled === true && connected?.capabilities?.transfers === "active", account: !!accountId, payments: payments.data, schools: schools.data });
+    }
+    if (body?.action === "quote") {
+      const { data, error } = await db.rpc("stripe_test_enrollment_quote", {
+        p_email: body.email, p_school_id: body.schoolId, p_plan: body.plan ?? "free",
+      });
+      if (error) return reply(400, { error: "invalid_test_identity" });
+      return reply(200, data);
     }
     if (body?.action === "onboard") {
       const url = returnUrl();
@@ -63,13 +71,14 @@ Deno.serve(async (req) => {
         }
         destination = accountId;
       }
-      // The administrator selects a simulated scenario. Prices are server-controlled.
-      const { amount, fee } = testPricing(body.firstEnrollment !== false);
-      const id = crypto.randomUUID();
-      const saved = await db.from("stripe_test_payments").insert({
-        id, admin_id: user.id, amount_cents: amount, fee_cents: fee, connected_account: destination,
+      // The sandbox identity is supplied by the administrator. The database
+      // determines eligibility and reserves the price atomically.
+      const { data: reservation, error: reserveError } = await db.rpc("reserve_stripe_test_enrollment", {
+        p_admin_id: user.id, p_email: body.email, p_school_id: body.schoolId, p_connected_account: destination,
+        p_plan: body.plan ?? "free",
       });
-      if (saved.error) throw new Error("database_error");
+      if (reserveError || !reservation) return reply(409, { error: reserveError?.message === "test_checkout_pending" ? "test_checkout_pending" : "invalid_test_identity" });
+      const { id, amount_cents: amount, fee_cents: fee } = reservation;
       const params = new URLSearchParams({
         mode: "payment", success_url: url, cancel_url: url,
         "line_items[0][price_data][currency]": "eur",

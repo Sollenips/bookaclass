@@ -1,6 +1,8 @@
 import { BookingQr } from '@/components/BookingCheckIn';
 import { loadAttendance } from '@/lib/bookingAttendance';
 import { MemberCalendar } from '@/components/MemberCalendar';
+import { MemberPlanSummary } from '@/components/MemberPlanSummary';
+import { useMemberPlan } from '@/lib/memberPlans';
 import './MemberAuthBackground.css';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import type { useMemberFavorites } from '@/lib/memberFavorites';
@@ -228,6 +230,8 @@ function canCancelRequest(request: MemberRequest) {
 
 export function StudentAccount({ memberFavorites, initialSection = 'requests', name, email, classes, schools, onClass, onSchool, onOpenSearch, onSignOut }: Props) {
   const { t, tArea, lang } = useI18n();
+  const { user } = useAuth();
+  const memberPlan = useMemberPlan(user?.id);
   const [completedLessons, setCompletedLessons] = useState<CompletedLesson[]>([]);
   const [attendance, setAttendance] = useState(new Map<string, string>());
   const [requests, setRequests] = useState<MemberRequest[] | null>(null);
@@ -401,6 +405,7 @@ export function StudentAccount({ memberFavorites, initialSection = 'requests', n
           </div>
         </div>
 
+        <MemberPlanSummary plan={memberPlan} />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)]">
           <div className="min-w-0">
             <button type="button" onClick={onOpenSearch}

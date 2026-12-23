@@ -163,7 +163,7 @@ export function RequestForm({ cls, kind, onBack, onDone, onOpenStudentAccount }:
           setTrialReceipt({ ...receipt, bookingId });
         } else {
           const failure = await invokeError?.context?.json?.().catch(() => null);
-          setError(t(failure?.error === 'trial_rate_limit' ? 'req.errRateLimit'
+          setError(t(failure?.error === 'trial_school_limit' ? 'plans.trialLimit' : failure?.error === 'trial_rate_limit' ? 'req.errRateLimit'
             : failure?.error === 'duplicate' ? 'req.errDuplicate'
             : failure?.error === 'slot_unavailable' ? 'req.errSlotGone' : 'req.errGeneric'));
         }
