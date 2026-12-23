@@ -2,6 +2,15 @@ export type DayKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' 
 export type ScheduleSlot = { day: DayKey | ''; start: string; end: string };
 
 export const ownerScheduleDays: DayKey[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+/** Insert a new time slot beside the existing slots for the same day. */
+export function addOwnerTimeForDay(slots: ScheduleSlot[], day: DayKey): ScheduleSlot[] {
+  let last = -1;
+  slots.forEach((slot, index) => { if (slot.day === day) last = index; });
+  const next = [...slots];
+  next.splice(last < 0 ? next.length : last + 1, 0, { day, start: '', end: '' });
+  return next;
+}
 const dayAliases: Record<DayKey, string[]> = {
   monday: ['monday', 'δευτερα'],
   tuesday: ['tuesday', 'τριτη'],

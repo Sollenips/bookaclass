@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseLessonCost } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18nContext';
 import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
-import { ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
+import { addOwnerTimeForDay, ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
 
 type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
 type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
@@ -132,7 +132,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium text-stone-700">{t('owner.daysAndTimes')}</legend>
             {slots.map((slot, index) => (
-              <div key={index} className="grid grid-cols-[1.25fr_1fr_1fr] items-end gap-2">
+              <Fragment key={index}>
+              <div className="grid grid-cols-[1.25fr_1fr_1fr] items-end gap-2">
                 <label className="min-w-0 text-sm font-medium text-stone-700">
                   {index === 0 ? t('owner.day') : `${t('owner.day')} ${index + 1}`}
                   <select value={slot.day} onChange={(event) => updateSlot(index, { day: event.target.value as DayKey | '' })}
@@ -160,6 +161,17 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
                 {slots.length > 1 && <button type="button" onClick={() => { setScheduleEdited(true); setSlots((current) => current.filter((_, slotIndex) => slotIndex !== index)); }}
                   className="col-span-3 justify-self-end rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-700 hover:bg-white">{t('owner.removeTime')}</button>}
               </div>
+              {slot.day && !slots.slice(index + 1).some((other) => other.day === slot.day) && (
+                <button type="button" onClick={() => {
+                  if (!slot.day) return;
+                  const day = slot.day;
+                  setScheduleEdited(true);
+                  setSlots((current) => addOwnerTimeForDay(current, day));
+                }} className="rounded-lg border border-teal-200 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50">
+                  + {t('owner.addSameDayTime')} · {t(`lf.${slot.day}`)}
+                </button>
+              )}
+              </Fragment>
             ))}
             <button type="button" onClick={() => { setScheduleEdited(true); setSlots((current) => [...current, { day: '', start: '', end: '' }]); }}
               className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50">{t('owner.addTime')}</button>

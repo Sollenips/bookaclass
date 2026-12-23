@@ -5,6 +5,7 @@ import { I18nContext, type Lang } from '@/lib/i18nContext';
 type Dict = Record<string, { en: string; el: string }>;
 
 const dict: Dict = {
+  'owner.addSameDayTime': { en: 'Add another time', el: 'Προσθήκη ώρας' },
   'plans.trialLimit': { en: 'You have reached the free trial school limit for your plan.', el: 'Έφτασες το όριο σχολών για δωρεάν δοκιμαστικά του πακέτου σου.' },
   'plans.compareTitle': { en: 'Compare schools', el: 'Σύγκριση σχολών' },
   'plans.compareAdd': { en: 'Add school to comparison', el: 'Προσθήκη σχολής στη σύγκριση' },
