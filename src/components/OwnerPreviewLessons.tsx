@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import { ClassCard } from '@/components/ClassCard';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
 import { categoryForClass } from '@/lib/classSearch';
@@ -13,15 +14,53 @@ import type { ClassItem, Store } from '@/lib/supabase';
 
 const noBooking = () => {};
 
-export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelect }: {
+export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelect, onSaveOrder }: {
   classes: ClassItem[];
   store: Store;
   reviews: SchoolReview[] | null;
   selected: ClassItem | null;
   onSelect: (cls: ClassItem | null) => void;
+  onSaveOrder: (groups: string[][]) => Promise<boolean>;
 }) {
   const { t, lang } = useI18n();
   const [selections, setSelections] = useState<Record<string, string>>({});
+  const [editingOrder, setEditingOrder] = useState(false);
+  const [draftOrder, setDraftOrder] = useState<string[] | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [orderError, setOrderError] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  const dragging = useRef<number | null>(null);
+  const baseGroups = [
+    ...groupClassSchedules(classes.filter((cls) => cls.published_at)),
+    ...groupClassSchedules(classes.filter((cls) => !cls.published_at)),
+  ];
+  const byId = new Map(baseGroups.map(group => [group[0].id, group]));
+  const groups = draftOrder
+    ? [...draftOrder.flatMap(id => byId.has(id) ? [byId.get(id)!] : []),
+      ...baseGroups.filter(group => !draftOrder.includes(group[0].id))]
+    : baseGroups;
+  const moveGroup = (from: number, to: number) => {
+    if (from === to || !groups[from] || !groups[to] ||
+      Boolean(groups[from][0].published_at) !== Boolean(groups[to][0].published_at)) return;
+    const ids = groups.map(group => group[0].id);
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    setDraftOrder(ids);
+    setOrderError(false);
+  };
+  const saveOrder = async () => {
+    setSavingOrder(true);
+    setOrderError(false);
+    try {
+      if (!await onSaveOrder(groups.map(group => group.map(lesson => lesson.id)))) {
+        setOrderError(true);
+        return;
+      }
+      setDraftOrder(null);
+      setEditingOrder(false);
+    } catch {
+      setOrderError(true);
+    } finally { setSavingOrder(false); }
+  };
   const cover = schoolPhotos([store])[0];
   if (selected) {
     const cls = { ...selected, store };
@@ -30,19 +69,50 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
       reviews={(reviews ?? []).filter((review) => review.class_id === cls.id)}
       reviewsFailed={reviews === null} reviewAdmin={false} />;
   }
-  const groups = [
-    ...groupClassSchedules(classes.filter((cls) => cls.published_at)),
-    ...groupClassSchedules(classes.filter((cls) => !cls.published_at)),
-  ];
   if (!groups.length) return <p className="rounded-xl bg-white p-4 text-sm text-stone-600">
     {lang === 'el' ? 'Δεν υπάρχουν μαθήματα ακόμη.' : 'No classes yet.'}
   </p>;
   return <section aria-labelledby="preview-lessons-title">
-    <h2 id="preview-lessons-title" className="mb-4 text-xl font-bold text-stone-900">
-      {lang === 'el' ? 'Μαθήματα σχολής' : 'School classes'}
-    </h2>
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {groups.map((options) => {
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="preview-lessons-title" className="text-xl font-bold text-stone-900">
+        {lang === 'el' ? 'Μαθήματα σχολής' : 'School classes'}
+      </h2>
+      {groups.length > 1 && (editingOrder ? <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={savingOrder || !draftOrder} onClick={() => void saveOrder()}
+          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {lang === 'el' ? 'Αποθήκευση σειράς' : 'Save order'}
+        </button>
+        <button type="button" disabled={savingOrder} onClick={() => { setEditingOrder(false); setDraftOrder(null); setOrderError(false); }}
+          className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">
+          {lang === 'el' ? 'Ακύρωση' : 'Cancel'}
+        </button>
+      </div> : <button type="button" onClick={() => setEditingOrder(true)}
+        className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">
+        {lang === 'el' ? 'Αλλαγή σειράς καρτών' : 'Reorder cards'}
+      </button>)}
+    </div>
+    {editingOrder && <p className="mb-3 text-sm text-teal-900">{lang === 'el'
+      ? 'Σύρε από τη λαβή ή χρησιμοποίησε τα βελάκια. Αποθήκευσε όταν τελειώσεις.'
+      : 'Drag the handle or use the arrows. Save when finished.'}</p>}
+    {orderError && <p role="alert" className="mb-3 text-sm text-rose-700">{lang === 'el'
+      ? 'Η σειρά δεν αποθηκεύτηκε. Δοκίμασε ξανά ή άνοιξε ξανά την προεπισκόπηση.'
+      : 'Could not save the order. Try again or reopen the preview.'}</p>}
+    <div ref={grid} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      onPointerMove={event => {
+        if (dragging.current === null) return;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-preview-card-index]');
+        if (!target || !grid.current?.contains(target)) return;
+        const index = Number(target.dataset.previewCardIndex);
+        const from = dragging.current;
+        if (from !== index && groups[index] && Boolean(groups[from]?.[0].published_at) === Boolean(groups[index][0].published_at)) {
+          moveGroup(from, index);
+          dragging.current = index;
+        }
+      }}
+      onPointerUp={() => { dragging.current = null; }}
+      onPointerCancel={() => { dragging.current = null; }}
+      onLostPointerCapture={() => { dragging.current = null; }}>
+      {groups.map((options, index) => {
         const first = options[0];
         const lesson = options.find((option) => option.id === selections[first.id]) ?? first;
         const cls = { ...lesson, store };
@@ -68,7 +138,24 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
         </div>;
         const reviewSummary = reviews && <ClassReviewSummary title={cls.title}
           reviews={reviews.filter((review) => !review.hidden && options.some((option) => option.id === review.class_id))} />;
-        return <div key={first.id} className="flex min-w-0 flex-col gap-2">
+        return <div key={first.id} data-preview-card-index={index} className="flex min-w-0 flex-col gap-2">
+          {editingOrder && <div className="flex items-center gap-2 rounded-lg border border-teal-200 bg-white p-1.5">
+            <button type="button" disabled={savingOrder} aria-label={lang === 'el' ? 'Σύρε την κάρτα' : 'Drag card'}
+              className="touch-none cursor-grab rounded p-2 text-teal-800 active:cursor-grabbing"
+              onPointerDown={event => {
+                if (savingOrder || event.button !== 0) return;
+                event.preventDefault();
+                dragging.current = index;
+                grid.current?.setPointerCapture(event.pointerId);
+              }}><GripVertical className="h-5 w-5" aria-hidden="true" /></button>
+            <span className="flex-1 text-sm font-semibold text-teal-900">#{index + 1}</span>
+            <button type="button" disabled={savingOrder || index === 0 || Boolean(groups[index - 1]?.[0].published_at) !== Boolean(first.published_at)}
+              aria-label={lang === 'el' ? 'Μετακίνηση πάνω' : 'Move up'} onClick={() => moveGroup(index, index - 1)}
+              className="rounded border border-teal-100 p-2 text-teal-800 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+            <button type="button" disabled={savingOrder || index === groups.length - 1 || Boolean(groups[index + 1]?.[0].published_at) !== Boolean(first.published_at)}
+              aria-label={lang === 'el' ? 'Μετακίνηση κάτω' : 'Move down'} onClick={() => moveGroup(index, index + 1)}
+              className="rounded border border-teal-100 p-2 text-teal-800 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+          </div>}
           {!cls.published_at && <span className="self-start rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
             {lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}
           </span>}

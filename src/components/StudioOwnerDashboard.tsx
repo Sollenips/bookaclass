@@ -107,6 +107,17 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
     setTimeout(() => setFlash(null), 3000);
   };
 
+  const saveCardOrder = async (groups: string[][]) => {
+    if (!ownedStoreId) return false;
+    const { error: saveError } = await supabase.rpc('owner_save_lesson_card_order', {
+      p_store_id: ownedStoreId, p_groups: groups,
+    });
+    if (saveError) return false;
+    const ranks = new Map(groups.flatMap((group, index) => group.map(id => [id, index] as const)));
+    setClasses(current => current?.map(lesson => ({ ...lesson, card_sort_order: ranks.get(lesson.id) ?? lesson.card_sort_order })) ?? null);
+    return true;
+  };
+
   const removeClass = async (item: ClassItem) => {
     if (removingClassId || !window.confirm(el
       ? `Να αφαιρεθεί το μάθημα «${item.title}»; Οι υπάρχουσες κρατήσεις θα διατηρηθούν.`
@@ -167,7 +178,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
           photos={schoolPhotos([store])} description={store.description?.trim()} />}
         {classes === null ? <p role="alert" className="text-sm text-rose-700">
           {el ? 'Δεν ήταν δυνατή η φόρτωση μαθημάτων.' : 'Could not load classes.'}
-        </p> : <OwnerPreviewLessons classes={classes} store={store} reviews={ownerReviews}
+        </p> : <OwnerPreviewLessons classes={classes} store={store} reviews={ownerReviews} onSaveOrder={saveCardOrder}
           selected={previewLesson} onSelect={(lesson) => { setPreviewLesson(lesson); window.scrollTo({ top: 0 }); }} />}
       </div>
     </div>;

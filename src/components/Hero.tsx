@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, CalendarCheck, Clock3, MapPin, Search, Sparkles, UsersRound, X } from 'lucide-react';
+import { CalendarCheck, MapPin, Search, Sparkles, UsersRound, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { INTEREST_OPTIONS } from '@/lib/constants';
 import { filterAreaOptions } from '@/lib/areas';
@@ -61,12 +61,6 @@ export function Hero({
       clips.forEach(clip => clip.pause());
     };
   }, []);
-  const bookingSteps = [
-    { label: t('hero.findClass'), Icon: Search },
-    { label: t('hero.pickTime'), Icon: Clock3 },
-    { label: t('hero.requestSpot'), Icon: CalendarCheck },
-  ];
-
   const AGE_OPTIONS = [
     { value: 'all', label: t('filter.allAges') },
     { value: '4', label: t('filter.age.4-6') },
@@ -171,20 +165,7 @@ export function Hero({
           </div>
 
 
-          <ol className="order-2 mt-3 grid max-w-xl sm:order-none sm:mt-5 grid-cols-3 gap-2 min-[430px]:gap-4">
-            {bookingSteps.map(({ label, Icon }, index) => (
-              <li key={label} className="relative flex flex-col items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-1.5 py-2 text-center text-[11px] font-semibold text-white min-[430px]:flex-row min-[430px]:gap-2 min-[430px]:px-3 min-[430px]:py-2.5 min-[430px]:text-left min-[430px]:text-sm">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span>{label}</span>
-                {index < bookingSteps.length - 1 && (
-                  <ArrowRight aria-hidden="true" className="absolute -right-4 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-teal-100 min-[430px]:block" />
-                )}
-              </li>
-            ))}
-          </ol>
-          <div className="order-2 mt-3 max-w-xl text-center text-white sm:order-none sm:text-left">
+          <div className="mt-3 max-w-xl text-left text-white">
             <BookaclassShareButton />
           </div>
         </div>

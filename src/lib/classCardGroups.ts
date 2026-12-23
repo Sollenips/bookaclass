@@ -10,5 +10,22 @@ export function groupClassSchedules(lessons: ClassItem[]): ClassItem[][] {
     if (group) group.push(lesson);
     else groups.set(key, [lesson]);
   }
-  return [...groups.values()];
+  // Reorder only cards belonging to the same school. Other schools retain
+  // their positions in search results.
+  const result = [...groups.values()];
+  const positions = new Map<string, number[]>();
+  result.forEach((group, index) => {
+    const school = group[0].store_id;
+    positions.set(school, [...(positions.get(school) ?? []), index]);
+  });
+  const rank = (group: ClassItem[]) => Math.min(...group.map(lesson => lesson.card_sort_order ?? Infinity));
+  for (const indexes of positions.values()) {
+    const ordered = indexes.map(index => result[index]).sort((a, b) => {
+      const left = rank(a);
+      const right = rank(b);
+      return left === right ? 0 : left < right ? -1 : 1;
+    });
+    indexes.forEach((index, i) => { result[index] = ordered[i]; });
+  }
+  return result;
 }

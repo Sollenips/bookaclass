@@ -157,6 +157,7 @@ export type PreRegistration = {
 };
 
 export type ClassItem = {
+  card_sort_order?: number | null;
   category_selected?: boolean;
   monthly_packages?: MonthlyPackages;
   published_at: string | null;
