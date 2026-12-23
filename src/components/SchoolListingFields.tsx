@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
+import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import { categoryOptionLabel } from '@/lib/constants';
 import {
@@ -202,7 +203,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         <div>
           <label className={studioLabelCls}>{t('lf.schedule')}</label>
           <p className="text-xs text-stone-500 mb-2">{t('lf.scheduleNote')}</p>
-          <div className="overflow-x-auto rounded-xl border border-stone-200">
+          <HorizontalScrollArea>
             <table className="w-full min-w-[820px] text-left border-collapse">
               <thead>
                 <tr className="bg-stone-100 text-xs font-semibold text-stone-600">
@@ -254,7 +255,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
                 ))}
               </tbody>
             </table>
-          </div>
+          </HorizontalScrollArea>
           <button
             type="button"
             onClick={addRow}

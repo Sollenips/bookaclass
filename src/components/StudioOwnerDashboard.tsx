@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight, MapPin } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight, MapPin, ArrowUpDown } from 'lucide-react';
+import { groupClassSchedules } from '@/lib/classCardGroups';
 import { supabase, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Teacher } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
 import { formatQualifications } from '@/lib/teacherFields';
@@ -62,6 +63,11 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
   const [flash, setFlash] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLesson, setPreviewLesson] = useState<ClassItem | null>(null);
+  const [orderRequest, setOrderRequest] = useState(0);
+  const canReorderCards = Boolean(classes && (
+    groupClassSchedules(classes.filter((lesson) => lesson.published_at)).length > 1 ||
+    groupClassSchedules(classes.filter((lesson) => !lesson.published_at)).length > 1
+  ));
   const calendarLessons = useMemo<CalendarLesson[]>(() => [
     ...(classes ?? []),
     ...(branchLessons ?? []).map((lesson) => ({
@@ -164,7 +170,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
     return <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#eef9f4] via-[#e5f5ee] to-[#dcefe7]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => { setPreviewOpen(false); setPreviewLesson(null); window.scrollTo({ top: 0 }); }}
+          <button type="button" onClick={() => { setPreviewOpen(false); setPreviewLesson(null); setOrderRequest(0); window.scrollTo({ top: 0 }); }}
             className="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {el ? 'Επιστροφή στην καρτέλα' : 'Back to dashboard'}
@@ -174,11 +180,21 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
             {el ? 'Προεπισκόπηση προφίλ σχολής · Ορατή μόνο σε εσάς' : 'School profile preview · Visible only to you'}
           </span>
         </div>
+        {!previewLesson && canReorderCards && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4">
+          <p className="text-sm text-teal-900">{el ? 'Αλλάξτε τη σειρά με την οποία εμφανίζονται τα μαθήματά σας στους επισκέπτες.' : 'Change the order in which visitors see your lesson cards.'}</p>
+          <button type="button" onClick={() => {
+            setOrderRequest((value) => value + 1);
+            document.getElementById('preview-lessons-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }} className="inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100">
+            <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+            {el ? 'Αλλαγή σειράς καρτών' : 'Reorder cards'}
+          </button>
+        </div>}
         {!previewLesson && <SchoolProfileOverview school={store} location={locatedSchool([store])}
           photos={schoolPhotos([store])} description={store.description?.trim()} />}
         {classes === null ? <p role="alert" className="text-sm text-rose-700">
           {el ? 'Δεν ήταν δυνατή η φόρτωση μαθημάτων.' : 'Could not load classes.'}
-        </p> : <OwnerPreviewLessons classes={classes} store={store} reviews={ownerReviews} onSaveOrder={saveCardOrder}
+        </p> : <OwnerPreviewLessons classes={classes} store={store} reviews={ownerReviews} onSaveOrder={saveCardOrder} orderRequest={orderRequest}
           selected={previewLesson} onSelect={(lesson) => { setPreviewLesson(lesson); window.scrollTo({ top: 0 }); }} />}
       </div>
     </div>;
@@ -254,11 +270,14 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                 {el ? '\u0395\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c6\u03af\u03bb' : 'Edit profile'}
               </button>
               <button type="button" onClick={() => { setPreviewOpen(true); window.scrollTo({ top: 0 }); }}
-                className="col-start-2 inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 sm:text-sm">
+                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg border-2 border-teal-600 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900 ring-2 ring-teal-100 hover:bg-teal-100 sm:text-sm">
                 <Eye className="h-4 w-4" aria-hidden="true" />
-                {el ? 'Προεπισκόπηση' : 'Preview'}
+                {el ? 'Προεπισκόπηση & διάταξη καρτών' : 'Preview & card layout'}
               </button>
               </div>
+              {canReorderCards && <p className="basis-full rounded-lg border-l-4 border-teal-600 bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                {el ? 'Στην προεπισκόπηση μπορείτε να αλλάξετε τη σειρά των καρτών μαθημάτων σας.' : 'In the preview you can change the order of your lesson cards.'}
+              </p>}
             </section>
 
             <div className="order-3 space-y-10 lg:order-none">

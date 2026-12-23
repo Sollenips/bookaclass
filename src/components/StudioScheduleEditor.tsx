@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
+import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 
 type Props = {
   rows: StudioScheduleRow[];
@@ -25,7 +26,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-stone-200">
+      <HorizontalScrollArea>
         <table className="w-full min-w-[900px] text-left border-collapse">
           <thead>
             <tr className="bg-stone-100 text-xs font-semibold text-stone-600">
@@ -83,7 +84,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
             })}
           </tbody>
         </table>
-      </div>
+      </HorizontalScrollArea>
       <button
         type="button"
         onClick={() => onChange([...rows, newStudioScheduleRow()])}

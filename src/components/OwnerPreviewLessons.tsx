@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import { ClassCard } from '@/components/ClassCard';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
@@ -14,13 +14,14 @@ import type { ClassItem, Store } from '@/lib/supabase';
 
 const noBooking = () => {};
 
-export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelect, onSaveOrder }: {
+export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelect, onSaveOrder, orderRequest = 0 }: {
   classes: ClassItem[];
   store: Store;
   reviews: SchoolReview[] | null;
   selected: ClassItem | null;
   onSelect: (cls: ClassItem | null) => void;
   onSaveOrder: (groups: string[][]) => Promise<boolean>;
+  orderRequest?: number;
 }) {
   const { t, lang } = useI18n();
   const [selections, setSelections] = useState<Record<string, string>>({});
@@ -30,6 +31,9 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   const [orderError, setOrderError] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const dragging = useRef<number | null>(null);
+  useEffect(() => {
+    if (orderRequest > 0) setEditingOrder(true);
+  }, [orderRequest]);
   const baseGroups = [
     ...groupClassSchedules(classes.filter((cls) => cls.published_at)),
     ...groupClassSchedules(classes.filter((cls) => !cls.published_at)),
@@ -74,7 +78,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   </p>;
   return <section aria-labelledby="preview-lessons-title">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 id="preview-lessons-title" className="text-xl font-bold text-stone-900">
+      <h2 id="preview-lessons-title" className="scroll-mt-24 text-xl font-bold text-stone-900">
         {lang === 'el' ? 'Μαθήματα σχολής' : 'School classes'}
       </h2>
       {groups.length > 1 && (editingOrder ? <div className="flex flex-wrap gap-2">
