@@ -36,7 +36,7 @@ const dict: Dict = {
   'hero.pickTime': { en: 'Pick a time', el: 'Διάλεξε ώρα' },
   'hero.requestSpot': { en: 'Request a spot', el: 'Ζήτησε θέση' },
   'hero.title1': { en: 'Book a class', el: 'Κλείσε ένα μάθημα' },
-  'hero.title2': { en: 'near you in Athens', el: 'κοντά σου στην Αθήνα' },
+  'hero.title2': { en: 'near you', el: 'κοντά σου' },
   'hero.desc': {
     en: 'Karate, music, dance, art, yoga, swimming and more. Browse trusted local studios, pick a time that works, and book your spot online — no phone calls, no visits, no hassle.',
     el: 'Καράτε, μουσική, χορός, ζωγραφική, γιόγκα, κολύμβηση και άλλα. Ψάξε τοπικά στούντιο, επίλεξε ώρα που σου βολεύει και κλείσε τη θέση σου online — χωρίς τηλεφωνήματα, χωρίς επισκέψεις, χωρίς ταλαιπωρία.',
@@ -208,7 +208,7 @@ const dict: Dict = {
   'hero.qrAlt': { en: 'QR code for bookaclass.gr', el: 'Κωδικός QR για το bookaclass.gr' },
   'footer.logoTagline': { en: 'Book a class', el: 'Κλείσε ένα μάθημα' },
   'footer.schoolInvitation': { en: 'Room for one more student? List your school now!', el: 'Έχεις χώρο για άλλον έναν μαθητή; Καταχώρισε τη σχολή σου τώρα!' },
-  'footer.desc': { en: 'Discover and book classes at trusted schools across Athens.', el: 'Ανακάλυψε και κλείσε μαθήματα από αξιόπιστες σχολές στην Αθήνα.' },
+  'footer.desc': { en: 'Discover and book classes at trusted schools.', el: 'Ανακάλυψε και κλείσε μαθήματα από αξιόπιστες σχολές.' },
   'footer.areasCover': { en: 'Areas we cover', el: 'ΠΕΡΙΟΧΕΣ ΠΟΥ ΚΑΛΥΠΤΟΥΜΕ' },
   'how.share': { en: 'Spread the word', el: 'Πρότεινέ μας' },
   'how.shareCopied': { en: 'Link copied', el: 'Ο σύνδεσμος αντιγράφηκε' },
