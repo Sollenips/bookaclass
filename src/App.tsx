@@ -924,7 +924,7 @@ function AppContent() {
       )}
 
       {memberFavorites.favoritesFailed && <p role="alert" className="mx-auto max-w-7xl px-4 text-sm text-rose-700">{t('student.favoriteError')}</p>}
-      <LessonComparison lessons={distinctComparedLessons} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
+      <LessonComparison lessons={distinctComparedLessons} covers={classSchoolCovers} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
       <HowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
     </>
   );
