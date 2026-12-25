@@ -35,7 +35,7 @@ export const CATEGORIES = [...ACTIVITY_CATEGORIES, MULTIPURPOSE_VENUE] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,
-  'Chess', 'Sports', 'Activities', 'Fine Arts', 'Storytime', 'Role Academy', 'Study',
+  'Chess', 'Sports', 'Activities', 'Fine Arts', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing',
   MULTIPURPOSE_VENUE, 'Other',
 ] as const;
 

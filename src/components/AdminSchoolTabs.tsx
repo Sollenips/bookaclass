@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight, Eye } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass } from '@/lib/studioClassApproval';
+import { AdminSchoolPreview } from '@/components/AdminSchoolPreview';
+import type { SchoolReview } from '@/lib/schoolReviews';
 import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
 import { adminClassGroups, nextPublicationWindowChange, publicationDate, recentPublishedClasses } from '@/lib/adminClassGroups';
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -197,6 +199,7 @@ function ClassApproval({ schoolPublished, busy, disabled, onApprove }: {
 export function StudiosTab({
   groups,
   publishedGroups,
+  publicReviews,
   allGroups,
   pendingLessons,
   approvingLessonKey,
@@ -215,6 +218,7 @@ export function StudiosTab({
 }: {
   groups: SchoolGroup[];
   publishedGroups: SchoolGroup[];
+  publicReviews: SchoolReview[] | null;
   allGroups: SchoolGroup[];
   pendingLessons: { group: SchoolGroup; lessons: Parameters<typeof publishStudioClass>[0][] }[];
   approvingLessonKey: string | null;
@@ -232,6 +236,7 @@ export function StudiosTab({
   tCat: (cat: string) => string;
 }) {
   const { t, tArea, lang } = useI18n();
+  const [previewGroup, setPreviewGroup] = useState<SchoolGroup | null>(null);
   const [registrationClock, setRegistrationClock] = useState(Date.now);
   useEffect(() => {
     const next = nextSchoolRegistrationChange(allGroups, registrationClock);
@@ -464,12 +469,19 @@ export function StudiosTab({
                           {group.school.email?.trim() || (lang === 'el' ? 'Δεν έχει δηλωθεί email' : 'No email provided')}
                         </p>
                       </div>
-                      <button type="button" onClick={() => onEdit(group)}
-                        aria-label={`${t('admin.editSchool')}: ${group.school.name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t('admin.edit')}
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => setPreviewGroup(group)} aria-haspopup="dialog"
+                          aria-label={`${t('admin.schoolPreview')}: ${group.school.name}`} title={t('admin.schoolPreview')}
+                          className="rounded-lg p-2 text-teal-700 hover:bg-teal-50">
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <button type="button" onClick={() => onEdit(group)}
+                          aria-label={`${t('admin.editSchool')}: ${group.school.name}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t('admin.edit')}
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -478,6 +490,8 @@ export function StudiosTab({
           </div>
         )}
       </section>
+      {previewGroup && <AdminSchoolPreview group={previewGroup} classes={classes} reviews={publicReviews}
+        onClose={() => setPreviewGroup(null)} />}
     </div>
   );
 }

@@ -1045,6 +1045,7 @@ function AppContent() {
                 void fetchClasses();
               }}
               onPublicationChanged={() => void fetchClasses(true)}
+              publicReviews={reviewsLoaded && !reviewsFailed ? reviews : null}
             /></Suspense>
           : <Suspense fallback={<PanelLoading />}><StudioOwnerDashboard onBack={() => goTo('browse')} /></Suspense>;
       default:

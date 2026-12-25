@@ -24,6 +24,7 @@ import { AdminTrafficTab } from '@/components/AdminTrafficTab';
 import { AdminStripeTest } from '@/components/AdminStripeTest';
 import { AdminReviewsTab } from '@/components/AdminReviewsTab';
 import { SchoolSupportCenter } from '@/components/SchoolSupportCenter';
+import type { SchoolReview } from '@/lib/schoolReviews';
 import { groupSchools, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
 import { geocodeAddress } from '@/lib/geocode';
@@ -31,10 +32,11 @@ import { geocodeAddress } from '@/lib/geocode';
 type Props = {
   onBack: () => void;
   onPublicationChanged: () => void;
+  publicReviews: SchoolReview[] | null;
 };
 
 
-export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
+export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
   const [tab, setTab] = useState<AdminTab>(() =>
@@ -423,6 +425,7 @@ export function AdminDashboard({ onBack, onPublicationChanged }: Props) {
             approvingLessonKey={approvingClassId}
             onApproveLesson={approveStudioLesson}
             publishedGroups={publishedSchoolGroups}
+            publicReviews={publicReviews}
             canLocate={stores.some((store) => !store.geocoded_at)}
             classes={classes}
             onAdd={() => { setEditingStore(null); setShowStudioForm(true); }}

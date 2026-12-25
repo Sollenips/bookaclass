@@ -20,7 +20,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   reviews: SchoolReview[] | null;
   selected: ClassItem | null;
   onSelect: (cls: ClassItem | null) => void;
-  onSaveOrder: (groups: string[][]) => Promise<boolean>;
+  onSaveOrder?: (groups: string[][]) => Promise<boolean>;
   orderRequest?: number;
 }) {
   const { t, lang } = useI18n();
@@ -31,9 +31,10 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   const [orderError, setOrderError] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const dragging = useRef<number | null>(null);
+  const canReorder = Boolean(onSaveOrder);
   useEffect(() => {
-    if (orderRequest > 0) setEditingOrder(true);
-  }, [orderRequest]);
+    if (canReorder && orderRequest > 0) setEditingOrder(true);
+  }, [canReorder, orderRequest]);
   const baseGroups = [
     ...groupClassSchedules(classes.filter((cls) => cls.published_at)),
     ...groupClassSchedules(classes.filter((cls) => !cls.published_at)),
@@ -52,6 +53,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
     setOrderError(false);
   };
   const saveOrder = async () => {
+    if (!onSaveOrder) return;
     setSavingOrder(true);
     setOrderError(false);
     try {
@@ -67,8 +69,8 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   };
   const cover = schoolPhotos([store])[0];
   if (selected) {
-    const cls = { ...selected, store };
-    return <ClassDetail cls={cls} schoolCover={cover} preview onBack={() => onSelect(null)}
+    const cls = { ...selected, store: onSaveOrder ? store : selected.store ?? store };
+    return <ClassDetail cls={cls} schoolCover={schoolPhotos([cls.store])[0] ?? cover} preview onBack={() => onSelect(null)}
       onTrial={noBooking} onEnroll={noBooking} onWaitlist={noBooking}
       reviews={(reviews ?? []).filter((review) => review.class_id === cls.id)}
       reviewsFailed={reviews === null} reviewAdmin={false} />;
@@ -81,7 +83,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
       <h2 id="preview-lessons-title" className="scroll-mt-24 text-xl font-bold text-stone-900">
         {lang === 'el' ? 'Μαθήματα σχολής' : 'School classes'}
       </h2>
-      {groups.length > 1 && (editingOrder ? <div className="flex flex-wrap gap-2">
+      {onSaveOrder && groups.length > 1 && (editingOrder ? <div className="flex flex-wrap gap-2">
         <button type="button" disabled={savingOrder || !draftOrder} onClick={() => void saveOrder()}
           className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           {lang === 'el' ? 'Αποθήκευση σειράς' : 'Save order'}
@@ -119,7 +121,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
       {groups.map((options, index) => {
         const first = options[0];
         const lesson = options.find((option) => option.id === selections[first.id]) ?? first;
-        const cls = { ...lesson, store };
+        const cls = { ...lesson, store: onSaveOrder ? store : lesson.store ?? store };
         const { timed, unparsed } = groupScheduleOptions(options);
         const select = (id: string) => setSelections((current) => ({ ...current, [first.id]: id }));
         const schedule = <div className="grid gap-1">
@@ -163,7 +165,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
           {!cls.published_at && <span className="self-start rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
             {lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}
           </span>}
-          {cls.schedule_key ? <ScheduledClassCard preview school={store} category={categoryForClass(cls)} cover={cover} schedule={schedule}
+          {cls.schedule_key ? <ScheduledClassCard preview school={cls.store ?? store} category={categoryForClass(cls)} cover={schoolPhotos([cls.store ?? store])[0] ?? cover} schedule={schedule}
             classDescription={cls.description} monthlyPackages={cls.monthly_packages} reviewSummary={reviewSummary}
             lesson={{ title: cls.title, weekly_schedule: cls.weekly_schedule, capacity: cls.capacity, submitted: {
               ages: cls.schedule_ages || (cls.age_max == null ? `${cls.age_min}+` : `${cls.age_min}–${cls.age_max}`),
@@ -171,7 +173,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
               availability: cls.schedule_availability || String(cls.capacity),
             } }}
             onSelect={() => onSelect(cls)} onTrial={noBooking} onAction={async () => false} />
-            : <ClassCard preview cls={cls} cover={cover} schedule={schedule} reviewSummary={reviewSummary}
+            : <ClassCard preview cls={cls} cover={schoolPhotos([cls.store ?? store])[0] ?? cover} schedule={schedule} reviewSummary={reviewSummary}
                 onSelect={() => onSelect(cls)} onTrial={noBooking} onEnroll={noBooking} onWaitlist={noBooking} />}
         </div>;
       })}

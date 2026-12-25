@@ -55,7 +55,12 @@ test('multi-purpose venues appear in home search and admin studio creation in bo
       const lessonSelect = [...admin.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/g)]
         .find(([html]) => html.includes(`aria-label="${lessonLabel}"`));
       assert.ok(lessonSelect, 'the admin form renders the lesson category select');
-      for (const value of ['Activities', 'Art', 'Fine Arts', 'Storytime', 'Role Academy', 'Study', 'Multi-purpose Venue']) {
+      assert.doesNotMatch(lessonSelect[0], /\p{Extended_Pictographic}/u);
+      const cooking = lang === 'el' ? '\u039c\u03b1\u03b3\u03b5\u03b9\u03c1\u03b9\u03ba\u03ae' : 'Cooking';
+      const sewing = lang === 'el' ? '\u03a1\u03b1\u03c0\u03c4\u03b9\u03ba\u03ae' : 'Sewing';
+      assert.ok(lessonSelect[0].includes(`<option value="Cooking">${cooking}</option>`));
+      assert.ok(lessonSelect[0].includes(`<option value="Sewing">${sewing}</option>`));
+      for (const value of ['Activities', 'Art', 'Fine Arts', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing', 'Multi-purpose Venue']) {
         assert.match(lessonSelect[0], new RegExp(`<option value="${value}">`));
       }
     }
