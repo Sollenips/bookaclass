@@ -51,6 +51,13 @@ test('multi-purpose venues appear in home search and admin studio creation in bo
       assert.match(home, new RegExp(`lucide-building-?2[^>]*>.*?</svg>.*?>${label}<`, 's'));
       const admin = render(StudioCreateModal, {});
       assert.match(admin, new RegExp(`<option value="Multi-purpose Venue">.*?${label}</option>`));
+      const lessonLabel = lang === 'el' ? '\u039a\u03b1\u03c4\u03b7\u03b3\u03bf\u03c1\u03af\u03b1 \u03bc\u03b1\u03b8\u03ae\u03bc\u03b1\u03c4\u03bf\u03c2' : 'Lesson category';
+      const lessonSelect = [...admin.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/g)]
+        .find(([html]) => html.includes(`aria-label="${lessonLabel}"`));
+      assert.ok(lessonSelect, 'the admin form renders the lesson category select');
+      for (const value of ['Activities', 'Art', 'Fine Arts', 'Storytime', 'Role Academy', 'Study', 'Multi-purpose Venue']) {
+        assert.match(lessonSelect[0], new RegExp(`<option value="${value}">`));
+      }
     }
   } finally {
     delete globalThis.window;

@@ -1,4 +1,4 @@
-import { MULTIPURPOSE_VENUE } from './constants.ts';
+import { LESSON_CATEGORIES, MULTIPURPOSE_VENUE } from './constants.ts';
 
 export type ClassSearchItem = {
   title: string;
@@ -32,13 +32,11 @@ function normalizedCategory(value: string) {
 }
 
 const categoryAliases = new Map<string, string>([
-  ...['Martial Arts', 'Music', 'Dance', 'Art', 'Yoga', 'Swimming', 'Languages', 'Secondary Education',
-    'Tennis', 'Basketball', 'Gym', 'Theater', 'Football', 'Seminars', 'Workshops', 'Chess',
-    'Robotics', 'Sports', 'Other'].map((name): [string, string] => [normalizedCategory(name), name]),
+  ...LESSON_CATEGORIES.map((name): [string, string] => [normalizedCategory(name), name]),
   ...Object.entries({
     'Foreign Languages': 'Languages', 'Ξένες γλώσσες': 'Languages',
     'Martial Art': 'Martial Arts', 'Πολεμικές Τέχνες': 'Martial Arts',
-    [MULTIPURPOSE_VENUE]: MULTIPURPOSE_VENUE, 'Πολυχώρος': MULTIPURPOSE_VENUE,
+    'Πολυχώρος': MULTIPURPOSE_VENUE,
     'Μέση Εκπαίδευση': 'Secondary Education', 'Theatre': 'Theater',
   }).map(([alias, name]): [string, string] => [normalizedCategory(alias), name]),
 ]);
@@ -81,7 +79,7 @@ export function matchesClassCategory(lesson: ClassSearchItem, selectedCategory: 
   const title = normalizedCategory(lesson.title);
   if (selected === 'all') return true;
   if (selected === normalizedCategory(MULTIPURPOSE_VENUE)) {
-    return canonicalCategory(lesson.store?.category ?? lesson.category ?? '') === MULTIPURPOSE_VENUE;
+    return category === selected || canonicalCategory(lesson.store?.category ?? '') === MULTIPURPOSE_VENUE;
   }
   if (selectedCategoryForClass(lesson)) return category === selected;
   if (selected === 'workshops') {
