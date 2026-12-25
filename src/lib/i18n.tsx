@@ -832,7 +832,7 @@ const dict: Dict = {
   'sched.cost.month': { en: 'per month', el: 'ανά μήνα' },
   'sched.cost.custom': { en: 'Custom price', el: 'Άλλη χρέωση' },
   'sched.category': { en: 'Lesson category', el: 'Κατηγορία μαθήματος' },
-  'sched.schoolCategory': { en: 'School category', el: 'Κατηγορία σχολής' },
+  'sched.schoolCategory': { en: 'Lesson category', el: 'Κατηγορία μαθήματος' },
   'sched.lesson': { en: "Class", el: "Μάθημα" },
   'sched.day': { en: "Day", el: "Ημέρα" },
   'sched.time': { en: "Time", el: "Ώρα" },
