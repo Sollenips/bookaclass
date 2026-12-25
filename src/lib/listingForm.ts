@@ -1,3 +1,5 @@
+import { MULTIPURPOSE_VENUE } from './constants';
+
 // Values and helpers for the public "List Your School" form.
 // Mirrors the form on the Coming Soon page (index.html).
 
@@ -17,6 +19,7 @@ export const LISTING_CATEGORIES = [
   { value: 'Theater', key: 'theatre' },
   { value: 'Seminars', key: 'seminars' },
   { value: 'Workshops', key: 'workshops' },
+  { value: MULTIPURPOSE_VENUE, key: 'multipurposeVenue' },
   { value: 'Other', key: 'other' },
 ] as const;
 

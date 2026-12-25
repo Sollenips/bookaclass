@@ -295,7 +295,9 @@ function AppContent() {
       if (!matchesAge(cls, filterAge)) return false;
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
       const classCategory = categoryForClass(cls);
+      const schoolCategory = cls.store?.category;
       return includesSearch(q, cls.title, cls.instructor, classCategory, cls.store?.name, cls.store?.address,
+        schoolCategory, schoolCategory ? tCat(schoolCategory, 'el') : undefined,
         tCat(classCategory, 'el'), tCat(classCategory, 'en'), cls.store?.area,
         cls.store ? tArea(cls.store.area) : undefined);
     });

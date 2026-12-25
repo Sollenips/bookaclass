@@ -52,6 +52,15 @@ test('age ranges overlap and unspecified max age is open ended', () => {
   assert.equal(matchesAge({ age_min: 4, age_max: 6 }, 'all'), true);
 });
 
+test('venue searches include explicitly categorized lessons at a multi-purpose venue', () => {
+  const robotics = { title: 'Robotics', category: 'Robotics', category_selected: true };
+  const atVenue = { ...robotics, store: { category: 'Multi-purpose Venue' } };
+  assert.equal(matchesClassCategory(atVenue, 'Πολυχώρος'), true);
+  assert.equal(matchesClassCategory(atVenue, 'Robotics'), true);
+  assert.equal(categoryTileForClass(atVenue), 'Robotics');
+  assert.equal(matchesClassCategory(robotics, 'Multi-purpose Venue'), false);
+});
+
 test('both workshop schools are shown under one Workshops group', () => {
   const results = [
     { title: 'Workshops', category: 'Workshops', store: { category: 'Workshops' } },

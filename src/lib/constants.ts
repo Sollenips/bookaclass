@@ -11,7 +11,9 @@ export const AREAS = [
 ] as const;
 export type Area = (typeof AREAS)[number];
 
-export const CATEGORIES = [
+export const MULTIPURPOSE_VENUE = 'Multi-purpose Venue';
+
+const ACTIVITY_CATEGORIES = [
   'Martial Arts',
   'Music',
   'Dance',
@@ -29,8 +31,9 @@ export const CATEGORIES = [
   'Seminars',
   'Workshops',
 ] as const;
+export const CATEGORIES = [...ACTIVITY_CATEGORIES, MULTIPURPOSE_VENUE] as const;
 export type Category = (typeof CATEGORIES)[number];
-export const LESSON_CATEGORIES = [...CATEGORIES, 'Chess', 'Sports', 'Other'] as const;
+export const LESSON_CATEGORIES = [...ACTIVITY_CATEGORIES, 'Chess', 'Sports', 'Other'] as const;
 
 export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training'] as const;
 
@@ -73,6 +76,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Gym: 'bg-red-100 text-red-800',
   Theater: 'bg-rose-100 text-rose-800',
   Football: 'bg-green-100 text-green-800',
+  [MULTIPURPOSE_VENUE]: 'bg-teal-100 text-teal-800',
 };
 
 export const CATEGORY_CB_BADGES: Record<string, string> = {
