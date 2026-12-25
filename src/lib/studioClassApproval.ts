@@ -73,7 +73,7 @@ export async function publishStudioClass(item: ClassItem | ScheduleDraft) {
         store_id: item.store.id,
         ...scheduledClassFields(item.store.id, item.lesson),
         title: item.lesson.title,
-        description: item.lesson.title,
+        description: item.lesson.note || item.lesson.title,
         category: item.lesson.category || item.store.category,
         instructor: item.store.name,
         age_min: item.lesson.age_min,

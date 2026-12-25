@@ -177,6 +177,8 @@ export type ScheduleRow = ScheduleTiming & {
   id: string;
   lesson: string;
   category?: string;
+  note?: string;
+  imported?: boolean;
   ages: string;
   cost: string;
   availability: string;
@@ -204,6 +206,11 @@ export type ListingFormValues = {
   schedule: ScheduleRow[];
   privacy_acknowledged: boolean;
 };
+
+export function appendImportedSchedule<T extends ScheduleRow>(current: T[], imported: T[]) {
+  return [...current.filter((row) => row.lesson || row.category || row.day || row.time
+    || row.ages || row.cost || row.availability || row.note || Object.keys(row.dayTimes ?? {}).length), ...imported];
+}
 
 export function emptyScheduleRow(): ScheduleRow {
   return { id: crypto.randomUUID(), lesson: '', day: '', time: '', ages: '', cost: '', availability: '' };

@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18nContext';
 import { useAuth } from '@/lib/authContext';
 import { geocodeAddress } from '@/lib/geocode';
 import { SchoolListingFields } from '@/components/SchoolListingFields';
-import { combineScheduleDays, emptyListingValues, expandScheduleDays, type ListingFormValues } from '@/lib/listingForm';
+import { appendImportedSchedule, combineScheduleDays, emptyListingValues, expandScheduleDays, type ListingFormValues } from '@/lib/listingForm';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
 import { combineSchoolSchedules, type SchoolGroup } from '@/lib/schoolGroups';
 import { publishStudioClass, studioClassIds, studioScheduleDrafts } from '@/lib/studioClassApproval';
@@ -14,6 +14,7 @@ import { localizeScheduleDays, parseScheduleRows, scheduleRowsForEditing } from 
 import { schoolLessonUpdates, syncSchoolLessons } from '@/lib/syncSchoolLessons';
 import { planClasses, scheduledClassFields } from '@/lib/schoolPublish';
 import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
+import { SchedulePhotoImport } from '@/components/SchedulePhotoImport';
 import { StudioScheduleEditor } from '@/components/StudioScheduleEditor';
 
 type Props = {
@@ -265,6 +266,7 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
           cost: r.cost.trim(),
           availability: r.availability.trim(),
         };
+        if (r.note?.trim()) row.note = r.note.trim();
         if (r.duration.trim()) row.duration = r.duration.trim();
         return row;
       })
@@ -422,6 +424,8 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
           </>}
           <div>
             <label className={studioLabelCls}>{t('form.studioSchedule')}</label>
+            {isAdmin && !ownerMode && !ownerBranchRequest && !addClass && <SchedulePhotoImport
+              onImport={(rows) => setScheduleRows((current) => appendImportedSchedule(current, rows.map((row) => ({ ...row, duration: '' }))))} />}
             <StudioScheduleEditor newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} schoolCategory={form.category} />
             {legacyText && (
               <div className="mt-3">

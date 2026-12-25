@@ -98,6 +98,7 @@ export type Store = {
 
 export type SubmittedScheduleRow = {
   lesson: string;
+  note?: string;
   category?: string;
   day: string;
   time: string;

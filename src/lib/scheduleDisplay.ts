@@ -4,6 +4,7 @@
 export type ScheduleDisplayRow = {
   lesson: string;
   category?: string;
+  note?: string;
   day: string;
   time: string;
   ages: string;
@@ -34,6 +35,7 @@ export function parseScheduleRows(value: unknown): ScheduleDisplayRow[] | null {
     .map((r) => ({
       lesson: asText(r.lesson),
       ...(asText(r.category) ? { category: asText(r.category) } : {}),
+      ...(asText(r.note) ? { note: asText(r.note) } : {}),
       day: asText(r.day),
       time: asText(r.time),
       ages: asText(r.ages),

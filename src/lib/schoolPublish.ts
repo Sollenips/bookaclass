@@ -7,6 +7,7 @@ import { parseScheduleRows } from '@/lib/scheduleDisplay';
 export type PlannedClass = {
   title: string;
   category?: string;
+  note?: string;
   weekly_schedule: string;
   age_min: number;
   age_max: number | null;
@@ -45,7 +46,7 @@ export function safeHttps(url: string | null | undefined): string | null {
 }
 
 export function parseAges(text: string): { min: number; max: number | null; ok: boolean } {
-  const nums = (text.match(/\d{1,2}/g) ?? []).map(Number);
+  const nums = (text.match(/\d{1,3}(?:[.,]\d+)?/g) ?? []).map((value) => Math.floor(Number(value.replace(',', '.'))));
   if (nums.length === 0) return { min: DEFAULT_AGE_MIN, max: null, ok: false };
   if (nums.length === 1) return { min: nums[0], max: null, ok: true };
   const [a, b] = nums;
@@ -101,17 +102,18 @@ function rangeDuration(time: string): number | undefined {
 /** One class per lesson. Rows with the same lesson, ages, cost and availability are merged
  *  into a single class that runs on several days. */
 export function planClasses(rows: SubmittedScheduleRow[] | null | undefined): PlannedClass[] {
-  const groups = new Map<string, { row: SubmittedScheduleRow; sessions: Array<{ day: string; time: string }> }>();
+  const groups = new Map<string, { row: SubmittedScheduleRow; notes: Set<string>; sessions: Array<{ day: string; time: string }> }>();
   for (const row of rows ?? []) {
     const lesson = (row.lesson ?? '').trim();
     if (!lesson) continue;
     const key = [lesson.toLowerCase(), (row.ages ?? '').trim(), (row.cost ?? '').trim(), (row.availability ?? '').trim(), (row.category ?? '').trim()].join('|');
-    const group = groups.get(key) ?? { row, sessions: [] };
+    const group = groups.get(key) ?? { row, notes: new Set<string>(), sessions: [] };
+    if (row.note?.trim()) group.notes.add(row.note.trim());
     group.sessions.push({ day: row.day ?? '', time: row.time ?? '' });
     groups.set(key, group);
   }
 
-  return [...groups.values()].map(({ row, sessions }) => {
+  return [...groups.values()].map(({ row, sessions, notes }) => {
     const ages = parseAges(row.ages ?? '');
     const price = parsePrice(row.cost ?? '');
     const capacity = parseCapacity(row.availability ?? '');
@@ -121,6 +123,7 @@ export function planClasses(rows: SubmittedScheduleRow[] | null | undefined): Pl
     if (!capacity.ok) guessed.push('capacity');
     return {
       title: row.lesson.trim(),
+      ...(notes.size ? { note: [...notes].join('\n') } : {}),
       ...(row.category?.trim() ? { category: row.category.trim() } : {}),
       weekly_schedule: scheduleText(sessions),
       age_min: ages.min,

@@ -4,6 +4,7 @@ import { Accessibility, Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
+import { SchedulePhotoImport } from '@/components/SchedulePhotoImport';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
@@ -12,6 +13,7 @@ import {
   LISTING_AREAS,
   LISTING_CATEGORIES,
   emptyScheduleRow,
+  appendImportedSchedule,
   insertLessonOnSameDay,
   type ListingFormValues,
   type ScheduleRow,
@@ -24,6 +26,7 @@ type Props = {
   onOpenPrivacy?: () => void;
   /** The public form needs the visitor's consent; the admin adding a school does not. */
   showPrivacy?: boolean;
+  allowPhotoImport?: boolean;
   /** The lessons table creates classes, so it is only used when adding a new school. */
   showSchedule?: boolean;
   showContact?: boolean;
@@ -34,7 +37,7 @@ type TextField = 'name' | 'description' | 'category' | 'area' | 'address' | 'pho
 const cellCls =
   'w-full min-w-0 px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-stone-800 placeholder:text-stone-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 text-sm';
 
-export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, showSchedule = true, showContact = true }: Props) {
+export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, allowPhotoImport = false, showSchedule = true, showContact = true }: Props) {
   const { t } = useI18n();
   const areaId = useId();
   const [newLessonId, setNewLessonId] = useState<string>();
@@ -211,6 +214,9 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
         <div>
           <label className={studioLabelCls}>{t('lf.schedule')}</label>
           <p className="text-xs text-stone-500 mb-2">{t('lf.scheduleNote')}</p>
+          {allowPhotoImport && <SchedulePhotoImport onImport={(rows) => onChange((current) => ({
+            ...current, schedule: appendImportedSchedule(current.schedule, rows),
+          }))} />}
           <HorizontalScrollArea>
             <table className="w-full min-w-[820px] text-left border-collapse">
               <thead>
@@ -230,6 +236,7 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
                   <tr key={row.id} className="border-t border-stone-200">
                     <td className="p-1.5 w-[20%]">
                       <input autoFocus={row.id === newLessonId} value={row.lesson} onChange={(e) => setRow(row.id, 'lesson', e.target.value)} required placeholder={t('lf.lessonHint')} className={cellCls} />
+                      {row.note && <p className="mt-1 break-words text-xs text-stone-600">{row.note}</p>}
                     </td>
                     <td className="p-1.5 min-w-[10rem]">
                       <LessonCategorySelect value={row.category} schoolCategory={values.category} onChange={(value) => setRow(row.id, 'category', value)} className={cellCls} />
@@ -243,10 +250,10 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
                       <ScheduleDayTimesInput compact timing={row} onChange={(times) => setRow(row.id, 'dayTimes', times)} required className={cellCls} />
                     </td>
                     <td className="p-1.5 w-[17%]">
-                      <input value={row.ages} onChange={(e) => setRow(row.id, 'ages', e.target.value)} required placeholder={t('lf.ageHint')} className={cellCls} />
+                      <input value={row.ages} onChange={(e) => setRow(row.id, 'ages', e.target.value)} required={!row.imported} placeholder={t('lf.ageHint')} className={cellCls} />
                     </td>
                     <td className="p-1.5 w-[17%]">
-                      <ScheduleCostInput value={row.cost} onChange={(cost) => setRow(row.id, 'cost', cost)} required className={cellCls} />
+                      <ScheduleCostInput value={row.cost} onChange={(cost) => setRow(row.id, 'cost', cost)} required={!row.imported} className={cellCls} />
                     </td>
                     <td className="p-1.5 w-[17%]">
                       <ScheduleAvailabilityInput value={row.availability} onChange={(value) => setRow(row.id, 'availability', value)} className={cellCls} />

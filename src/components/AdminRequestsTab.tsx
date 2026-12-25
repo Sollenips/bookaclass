@@ -138,7 +138,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
       const classes = planned.map((c) => ({
         ...scheduledClassFields(proposedStore, c),
         title: c.title,
-        description: description || `${c.title} - ${name}`,
+        description: c.note || description || `${c.title} - ${name}`,
         category: c.category || category,
         instructor: name,
         age_min: c.age_min,

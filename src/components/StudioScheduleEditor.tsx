@@ -56,6 +56,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
                 <tr key={row.id} className="border-t border-stone-200">
                   <td className="p-1.5 w-[18%]">
                     <input autoFocus={row.id === newClassId || row.id === newLessonId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
+                    {row.note && <p className="mt-1 break-words text-xs text-stone-600">{row.note}</p>}
                   </td>
                   <td className="p-1.5 min-w-[10rem]">
                     <LessonCategorySelect value={row.category} schoolCategory={schoolCategory} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />

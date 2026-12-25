@@ -36,8 +36,9 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
     const cover = safeHttps(form.image_url);
     const rows = expandScheduleDays(form.schedule)
       .filter((r) => r.lesson.trim())
-      .map(({ lesson, category, day, time, ages, cost, availability }) => ({
+      .map(({ lesson, category, day, time, ages, cost, availability, note }) => ({
         lesson: lesson.trim(),
+        ...(note?.trim() ? { note: note.trim() } : {}),
         ...(category ? { category } : {}),
         day,
         time,
@@ -96,7 +97,7 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <SchoolListingFields values={form} onChange={setForm} showPrivacy={false} />
+          <SchoolListingFields values={form} onChange={setForm} showPrivacy={false} allowPhotoImport />
 
           {error && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
