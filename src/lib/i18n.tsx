@@ -1004,7 +1004,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const tCat = (cat: string, language: Lang = lang) => {
     const key = cat.trim().toLowerCase().replace(/[_-]+/g, ' ');
     if (key === 'artistic activities') return dict['cat.Other'][language];
-    return Object.entries(dict).find(([entry]) => entry.toLowerCase() === 'cat.' + key)?.[1][language] ?? cat;
+    return Object.entries(dict).find(([entry]) => entry.toLowerCase().replace(/[_-]+/g, ' ') === 'cat.' + key)?.[1][language] ?? cat;
   };
   const tArea = (area: string) => dict[`area.${area}`]?.[lang] ?? area;
 

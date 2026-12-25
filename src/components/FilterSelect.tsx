@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ComponentType, type SVGProps } from 'react';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
-import { Bot } from 'lucide-react';
+import { MULTIPURPOSE_VENUE } from '@/lib/constants';
+import { Bot, Building2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import {
   Check, ChevronDown, LayoutGrid, Swords, Music2, Footprints, Palette, Sparkles, Waves,
@@ -27,6 +28,7 @@ const categoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Gym: Dumbbell, Theater: Drama, Football: FootballBall, Seminars: GraduationCap,
   'Secondary Education': Pencil, Boxing: BoxingGloves,
   Robotics: Bot,
+  [MULTIPURPOSE_VENUE]: Building2,
   Workshops: BookOpen, 'Kick Boxing': BoxingGloves, 'Cross Training': Zap,
 };
 

@@ -6,6 +6,7 @@ import { MULTIPURPOSE_VENUE } from './constants';
 // Labels come from the translations (lf.<key>); `value` is what gets stored,
 // using the same names the rest of the site already uses.
 export const LISTING_CATEGORIES = [
+  { value: MULTIPURPOSE_VENUE, key: 'multipurposeVenue' },
   { value: 'Martial Arts', key: 'martial' },
   { value: 'Languages', key: 'languages' },
   { value: 'Secondary Education', key: 'secondaryEducation' },
@@ -19,7 +20,6 @@ export const LISTING_CATEGORIES = [
   { value: 'Theater', key: 'theatre' },
   { value: 'Seminars', key: 'seminars' },
   { value: 'Workshops', key: 'workshops' },
-  { value: MULTIPURPOSE_VENUE, key: 'multipurposeVenue' },
   { value: 'Other', key: 'other' },
 ] as const;
 

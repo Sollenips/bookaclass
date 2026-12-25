@@ -39,6 +39,7 @@ export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training']
 
 /** Native select options cannot render SVG icons. */
 export function categoryOptionLabel(category: string, label: string) {
+  if (category === MULTIPURPOSE_VENUE) return `🏢 ${label}`;
   return category === 'Robotics' ? `🤖 ${label}` : label;
 }
 

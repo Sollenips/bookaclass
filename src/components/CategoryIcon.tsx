@@ -1,5 +1,5 @@
 import type { SVGProps } from 'react';
-import { Bot, Brain, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves } from 'lucide-react';
+import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves } from 'lucide-react';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 
 const icons = {
@@ -9,7 +9,7 @@ const icons = {
   music: Music2, dance: Footprints, yoga: Sparkles, pilates: Sparkles, swimming: Waves,
   chess: Brain, seminars: GraduationCap, workshops: GraduationCap, gym: Dumbbell,
   sports: Dumbbell, 'cross training': Dumbbell, basketball: Dumbbell, tennis: Dumbbell,
-  football: FootballBall,
+  football: FootballBall, 'multi purpose venue': Building2,
 };
 
 export function CategoryIcon({ category, ...props }: SVGProps<SVGSVGElement> & { category: string }) {
