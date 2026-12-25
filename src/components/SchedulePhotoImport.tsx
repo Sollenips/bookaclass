@@ -37,8 +37,8 @@ export function SchedulePhotoImport({ onImport }: { onImport: (rows: ScheduleRow
 
   async function readPhoto() {
     if (!file || busy) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
-      setError(el ? 'Επίλεξε εικόνα JPG, PNG ή WebP έως 5 MB.' : 'Choose a JPG, PNG, or WebP image up to 5 MB.');
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
+      setError(el ? 'Επίλεξε JPG, PNG, WebP ή PDF έως 5 MB.' : 'Choose a JPG, PNG, WebP, or PDF file up to 5 MB.');
       return;
     }
     const currentRequest = ++requestId.current;
@@ -53,7 +53,7 @@ export function SchedulePhotoImport({ onImport }: { onImport: (rows: ScheduleRow
       if (failure) {
         const response = failure.context;
         const details = response instanceof Response ? await response.json().catch(() => null) : null;
-        throw new Error(details?.error === 'not_configured' ? 'not_configured' : 'read_failed');
+        throw new Error(typeof details?.error === 'string' ? details.error : 'read_failed');
       }
       if (!Array.isArray(data?.rows)) throw new Error('read_failed');
       if (currentRequest !== requestId.current) return;
@@ -67,9 +67,14 @@ export function SchedulePhotoImport({ onImport }: { onImport: (rows: ScheduleRow
       }));
     } catch (failure) {
       if (currentRequest !== requestId.current) return;
-      setError(failure instanceof Error && failure.message === 'not_configured'
-        ? (el ? 'Η ανάγνωση φωτογραφιών δεν έχει ρυθμιστεί ακόμη.' : 'Photo recognition has not been configured yet.')
-        : (el ? 'Η φωτογραφία δεν διαβάστηκε. Δοκίμασε ξανά με καθαρότερη εικόνα.' : 'The photo could not be read. Try a clearer image.'));
+      const code = failure instanceof Error ? failure.message : '';
+      const errors: Record<string, string> = {
+        not_configured: el ? 'Η ανάγνωση προγράμματος δεν έχει ρυθμιστεί ακόμη.' : 'Timetable recognition has not been configured yet.',
+        api_billing: el ? 'Το OpenAI API δεν έχει διαθέσιμο υπόλοιπο ή έχει φτάσει το όριο χρέωσης.' : 'The OpenAI API has no available balance or has reached a billing limit.',
+        api_access: el ? 'Το κλειδί OpenAI δεν έχει πρόσβαση στην υπηρεσία ανάγνωσης.' : 'The OpenAI key does not have access to timetable recognition.',
+        api_busy: el ? 'Η υπηρεσία ανάγνωσης δέχεται πολλές αιτήσεις. Δοκίμασε ξανά σε λίγο.' : 'The recognition service is busy. Try again shortly.',
+      };
+      setError(errors[code] ?? (el ? 'Δεν ολοκληρώθηκε η ανάγνωση του αρχείου.' : 'The file could not be read.'));
     } finally {
       if (currentRequest === requestId.current) setBusy(false);
     }
@@ -91,7 +96,7 @@ export function SchedulePhotoImport({ onImport }: { onImport: (rows: ScheduleRow
     if (input.current) input.current.value = '';
   }
 
-  const title = el ? 'Εισαγωγή προγράμματος από φωτογραφία' : 'Import timetable from photo';
+  const title = el ? 'Εισαγωγή προγράμματος από φωτογραφία ή PDF' : 'Import timetable from photo or PDF';
   return <>
     <button type="button" aria-haspopup="dialog" className="mb-3 inline-flex items-center gap-2 rounded-xl border border-teal-300 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50"
       onClick={() => dialog.current?.showModal()}>
@@ -105,16 +110,16 @@ export function SchedulePhotoImport({ onImport }: { onImport: (rows: ScheduleRow
       </div>
       <div className="space-y-3 p-4">
         <p className="text-sm text-stone-600">{el
-          ? 'Η φωτογραφία αποστέλλεται στην OpenAI για ανάγνωση. Ανέβασε μόνο το πρόγραμμα, χωρίς ονόματα ή στοιχεία μαθητών.'
-          : 'The photo is sent to OpenAI for reading. Upload only the timetable, without student names or details.'}</p>
+          ? 'Το αρχείο αποστέλλεται στην OpenAI για ανάγνωση. Ανέβασε μόνο το πρόγραμμα, χωρίς ονόματα ή στοιχεία μαθητών.'
+          : 'The file is sent to OpenAI for reading. Upload only the timetable, without student names or details.'}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} className="max-w-full text-sm"
-            aria-label={el ? 'Φωτογραφία προγράμματος' : 'Timetable photo'}
+          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" disabled={busy} className="max-w-full text-sm"
+            aria-label={el ? 'Αρχείο προγράμματος' : 'Timetable file'}
             onChange={(event) => { setFile(event.target.files?.[0]); setRows(null); setError(''); }} />
           <button type="button" onClick={() => void readPhoto()} disabled={!file || busy}
             className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {busy ? (el ? 'Διαβάζω τη φωτογραφία…' : 'Reading photo…') : (el ? 'Ανάγνωση φωτογραφίας' : 'Read photo')}
+            {busy ? (el ? 'Διαβάζω το αρχείο…' : 'Reading file…') : (el ? 'Ανάγνωση αρχείου' : 'Read file')}
           </button>
         </div>
         {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}

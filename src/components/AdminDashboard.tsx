@@ -73,6 +73,7 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
   const [showStudioForm, setShowStudioForm] = useState(false);
   const [showDraftForm, setShowDraftForm] = useState(false);
   const [branchParent, setBranchParent] = useState<Store | null>(null);
+  const [deletingSchoolId, setDeletingSchoolId] = useState<string | null>(null);
   const [approvingStoreId, setApprovingStoreId] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -263,21 +264,34 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
   };
 
   const handleDeleteStore = async (group: SchoolGroup) => {
+    if (deletingSchoolId) return;
     const message = group.stores.length > 1
       ? t('admin.confirmDeleteSchoolGroup', { name: group.school.name, count: group.stores.length })
-      : t('admin.confirmDeleteStudio');
+      : t('admin.confirmDeleteStudio', { name: group.school.name });
     if (!confirm(message)) return;
-    const { data, error } = await supabase.from('stores').delete().in('id', [...group.storeIds]).select('id');
-    // no error but no row deleted means the database silently refused the delete
-    if (error || !data || data.length === 0) {
-      alert(`${t('admin.errorSave')} (${error?.message ?? 'school was not deleted'})`);
-      return;
+    setDeletingSchoolId(group.school.id);
+    try {
+      const { data, error } = await supabase.from('stores').delete().in('id', [...group.storeIds]).select('id');
+      if (error) {
+        alert(`${t('admin.errorSave')} (${error.message})`);
+        return;
+      }
+      const deleted = new Set(data?.map((row) => row.id) ?? []);
+      if (deleted.size) {
+        const deletedClasses = new Set(classes.filter((lesson) => deleted.has(lesson.store_id)).map((lesson) => lesson.id));
+        setStores((prev) => prev.filter((store) => !deleted.has(store.id)));
+        setClasses((prev) => prev.filter((lesson) => !deleted.has(lesson.store_id)));
+        setBookings((prev) => prev.filter((booking) => !deletedClasses.has(booking.class_id)));
+        onPublicationChanged();
+      }
+      if (deleted.size !== group.storeIds.size) {
+        alert(t('admin.schoolDeleteIncomplete'));
+        return;
+      }
+      showFlash(t('admin.studioDeleted'));
+    } finally {
+      setDeletingSchoolId(null);
     }
-    const deleted = new Set(data.map((row) => row.id));
-    setStores((prev) => prev.filter((s) => !deleted.has(s.id)));
-    setClasses((prev) => prev.filter((c) => !deleted.has(c.store_id)));
-    onPublicationChanged();
-    showFlash(t('admin.studioDeleted'));
   };
 
   // Look up exact map locations for schools that don't have one yet
@@ -432,6 +446,7 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
             onAddDraft={() => setShowDraftForm(true)}
             onEdit={(store) => { setEditingStore(store); setShowStudioForm(true); }}
             onDelete={handleDeleteStore}
+            deletingSchoolId={deletingSchoolId}
             onApprove={handleApproveStore}
             approvingStoreId={approvingStoreId}
             onLocateAll={() => void handleLocateAll()}

@@ -210,6 +210,7 @@ export function StudiosTab({
   onAddDraft,
   onEdit,
   onDelete,
+  deletingSchoolId,
   onApprove,
   approvingStoreId,
   onLocateAll,
@@ -229,6 +230,7 @@ export function StudiosTab({
   onAddDraft: () => void;
   onEdit: (group: SchoolGroup) => void;
   onDelete: (group: SchoolGroup) => void;
+  deletingSchoolId: string | null;
   onApprove: (group: SchoolGroup, inviteOwner?: boolean) => void;
   approvingStoreId: string | null;
   onLocateAll: () => void;
@@ -360,6 +362,7 @@ export function StudiosTab({
                     </button>
                     <button
                       onClick={() => onDelete(group)}
+                      disabled={deletingSchoolId !== null}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-50 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> {t('admin.deleteClass')}
@@ -480,6 +483,12 @@ export function StudiosTab({
                           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           {t('admin.edit')}
+                        </button>
+                        <button type="button" onClick={() => onDelete(group)} disabled={deletingSchoolId !== null}
+                          aria-label={`${t('admin.deleteSchool')}: ${group.school.name}`} title={t('admin.deleteSchool')}
+                          className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-50">
+                          {deletingSchoolId === group.school.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            : <Trash2 className="h-4 w-4" aria-hidden="true" />}
                         </button>
                       </div>
                     </li>
