@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { isUnlimitedAvailability, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { useI18n } from '@/lib/i18nContext';
-import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
+import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, singleScheduleWeekday, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
 
 type InputProps = { value: string; onChange: (value: string) => void; className: string };
 
-export function ScheduleDaysInput({ value, onChange, className }: InputProps) {
+export function ScheduleDaysInput({ value, onChange, className, compact }: InputProps & { compact?: boolean }) {
   const { t } = useI18n();
   const selected = scheduleDays(value);
   const days = [...new Set([ANY_DAY, ...WEEKDAYS, ...selected])];
@@ -18,7 +18,7 @@ export function ScheduleDaysInput({ value, onChange, className }: InputProps) {
   return (
     <details className={className}>
       <summary className="cursor-pointer break-words">
-        {selected.length ? selected.map(label).join(', ') : t('sched.chooseDays')}
+        {compact ? t('sched.changeDay') : selected.length ? selected.map(label).join(', ') : t('sched.chooseDays')}
       </summary>
       <div className="mt-2 space-y-1">
         {days.map((day) => (
@@ -31,6 +31,26 @@ export function ScheduleDaysInput({ value, onChange, className }: InputProps) {
         ))}
       </div>
     </details>
+  );
+}
+
+export function ScheduleLessonDayInput({ value, previousDay, nextDay, onAdd, ...props }: InputProps & {
+  previousDay?: string;
+  nextDay?: string;
+  onAdd: () => void;
+}) {
+  const { t } = useI18n();
+  const day = singleScheduleWeekday(value);
+  return (
+    <div className="space-y-1">
+      <ScheduleDaysInput {...props} value={value} compact={Boolean(day && day === singleScheduleWeekday(previousDay ?? ''))} />
+      {day && day !== singleScheduleWeekday(nextDay ?? '') && (
+        <button type="button" onClick={onAdd} aria-label={t('sched.addLessonSameDay')}
+          className="rounded-md px-2 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+          + {t('sched.addLessonShort')}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -87,11 +107,12 @@ export function ScheduleTimeRangeInput({ value, onChange, className, required = 
   );
 }
 
-export function ScheduleDayTimesInput({ timing, onChange, className, required }: {
+export function ScheduleDayTimesInput({ timing, onChange, className, required, compact }: {
   timing: ScheduleTiming;
   onChange: (dayTimes: ScheduleDayTimes) => void;
   className: string;
   required?: boolean;
+  compact?: boolean;
 }) {
   const { t } = useI18n();
   const days = scheduleDays(timing.day);
@@ -107,7 +128,7 @@ export function ScheduleDayTimesInput({ timing, onChange, className, required }:
         const setTimes = (next: string[]) => onChange({ ...timing.dayTimes, [day]: next });
         return (
           <fieldset key={day} className="rounded-lg border border-stone-200 p-2">
-            <legend className="px-1 text-xs font-semibold text-stone-700">{label === key ? day : label}</legend>
+            <legend className={compact && days.length === 1 ? 'sr-only' : 'px-1 text-xs font-semibold text-stone-700'}>{label === key ? day : label}</legend>
             {times.map((time, index) => (
               <div key={index} className="mb-2">
                 <ScheduleTimeRangeInput value={time}

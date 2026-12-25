@@ -1,7 +1,9 @@
 import { newStudioScheduleRow, type StudioScheduleRow } from '@/lib/studioScheduleRow';
+import { useState } from 'react';
+import { insertLessonOnSameDay } from '@/lib/listingForm';
 import { Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
-import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
+import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleLessonDayInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 
@@ -20,6 +22,13 @@ type EditableField = keyof Omit<StudioScheduleRow, 'id'>;
 
 export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategory }: Props) {
   const { t } = useI18n();
+  const [newLessonId, setNewLessonId] = useState<string>();
+
+  function addSameDayLesson(id: string) {
+    const lesson = newStudioScheduleRow();
+    setNewLessonId(lesson.id);
+    onChange(insertLessonOnSameDay(rows, id, lesson));
+  }
 
   const setField = <Field extends EditableField,>(id: string, field: Field, value: StudioScheduleRow[Field]) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
@@ -42,20 +51,21 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => {
+            {rows.map((row, index) => {
               return (
                 <tr key={row.id} className="border-t border-stone-200">
                   <td className="p-1.5 w-[18%]">
-                    <input autoFocus={row.id === newClassId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
+                    <input autoFocus={row.id === newClassId || row.id === newLessonId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
                   </td>
                   <td className="p-1.5 min-w-[10rem]">
                     <LessonCategorySelect value={row.category} schoolCategory={schoolCategory} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top w-[14%]">
-                    <ScheduleDaysInput value={row.day} onChange={(day) => setField(row.id, 'day', day)} className={cellCls} />
+                    <ScheduleLessonDayInput value={row.day} previousDay={rows[index - 1]?.day} nextDay={rows[index + 1]?.day}
+                      onAdd={() => addSameDayLesson(row.id)} onChange={(day) => setField(row.id, 'day', day)} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top min-w-[13rem] w-[21%]">
-                    <ScheduleDayTimesInput timing={row} onChange={(times) => setField(row.id, 'dayTimes', times)} className={cellCls} />
+                    <ScheduleDayTimesInput compact timing={row} onChange={(times) => setField(row.id, 'dayTimes', times)} className={cellCls} />
                   </td>
                   <td className="p-1.5 w-[15%]">
                     <input value={row.ages} onChange={(e) => setField(row.id, 'ages', e.target.value)} placeholder={t('lf.ageHint')} className={cellCls} />

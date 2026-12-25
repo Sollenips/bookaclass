@@ -1,4 +1,4 @@
-import { MULTIPURPOSE_VENUE } from './constants';
+import { MULTIPURPOSE_VENUE } from './constants.ts';
 
 // Values and helpers for the public "List Your School" form.
 // Mirrors the form on the Coming Soon page (index.html).
@@ -81,6 +81,18 @@ export const WEEKDAYS = [
 
 export function scheduleDays(value: string) {
   return [...new Set(value.split(',').map((day) => day.trim()).filter(Boolean))];
+}
+
+export function singleScheduleWeekday(value: string) {
+  const days = scheduleDays(value);
+  return days.length === 1 && WEEKDAYS.some((day) => day === days[0]) ? days[0] : undefined;
+}
+
+export function insertLessonOnSameDay<Row extends { id: string; day: string }>(rows: Row[], afterId: string, lesson: Row) {
+  const index = rows.findIndex((row) => row.id === afterId);
+  const day = index < 0 ? undefined : singleScheduleWeekday(rows[index].day);
+  if (!day) return rows;
+  return [...rows.slice(0, index + 1), { ...lesson, day }, ...rows.slice(index + 1)];
 }
 
 export function format24HourTime(value: string) {

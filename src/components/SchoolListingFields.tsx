@@ -1,4 +1,4 @@
-import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleDaysInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
+import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleLessonDayInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { useCallback, useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Accessibility, Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
@@ -12,6 +12,7 @@ import {
   LISTING_AREAS,
   LISTING_CATEGORIES,
   emptyScheduleRow,
+  insertLessonOnSameDay,
   type ListingFormValues,
   type ScheduleRow,
 } from '@/lib/listingForm';
@@ -36,6 +37,7 @@ const cellCls =
 export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, showSchedule = true, showContact = true }: Props) {
   const { t } = useI18n();
   const areaId = useId();
+  const [newLessonId, setNewLessonId] = useState<string>();
   const [customAreaSelected, setCustomAreaSelected] = useState(false);
   const usesCustomArea = customAreaSelected || Boolean(values.area && (values.area === 'Other' || !LISTING_AREAS.some(({ value }) => value === values.area)));
   const updateAddress = useCallback((address: string) => {
@@ -63,6 +65,12 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
   }
 
   const addRow = () => onChange({ ...values, schedule: [...values.schedule, emptyScheduleRow()] });
+
+  function addSameDayLesson(id: string) {
+    const lesson = emptyScheduleRow();
+    setNewLessonId(lesson.id);
+    onChange((current) => ({ ...current, schedule: insertLessonOnSameDay(current.schedule, id, lesson) }));
+  }
 
   const removeRow = (id: string) =>
     onChange({
@@ -218,19 +226,21 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
                 </tr>
               </thead>
               <tbody>
-                {values.schedule.map((row) => (
+                {values.schedule.map((row, index) => (
                   <tr key={row.id} className="border-t border-stone-200">
                     <td className="p-1.5 w-[20%]">
-                      <input value={row.lesson} onChange={(e) => setRow(row.id, 'lesson', e.target.value)} required placeholder={t('lf.lessonHint')} className={cellCls} />
+                      <input autoFocus={row.id === newLessonId} value={row.lesson} onChange={(e) => setRow(row.id, 'lesson', e.target.value)} required placeholder={t('lf.lessonHint')} className={cellCls} />
                     </td>
                     <td className="p-1.5 min-w-[10rem]">
                       <LessonCategorySelect value={row.category} schoolCategory={values.category} onChange={(value) => setRow(row.id, 'category', value)} className={cellCls} />
                     </td>
                     <td className="p-1.5 align-top w-[16%]">
-                      <ScheduleDaysInput value={row.day} onChange={(day) => setRow(row.id, 'day', day)} className={cellCls} />
+                      <ScheduleLessonDayInput value={row.day} previousDay={values.schedule[index - 1]?.day}
+                        nextDay={values.schedule[index + 1]?.day} onAdd={() => addSameDayLesson(row.id)}
+                        onChange={(day) => setRow(row.id, 'day', day)} className={cellCls} />
                     </td>
                     <td className="p-1.5 align-top min-w-[13rem] w-[21%]">
-                      <ScheduleDayTimesInput timing={row} onChange={(times) => setRow(row.id, 'dayTimes', times)} required className={cellCls} />
+                      <ScheduleDayTimesInput compact timing={row} onChange={(times) => setRow(row.id, 'dayTimes', times)} required className={cellCls} />
                     </td>
                     <td className="p-1.5 w-[17%]">
                       <input value={row.ages} onChange={(e) => setRow(row.id, 'ages', e.target.value)} required placeholder={t('lf.ageHint')} className={cellCls} />
