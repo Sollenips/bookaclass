@@ -322,6 +322,8 @@ const dict: Dict = {
   'admin.schoolPreview': { en: 'School preview', el: 'Προεπισκόπηση σχολής' },
   'admin.schoolPreviewPublic': { en: 'As shown on the site', el: 'Όπως στο site' },
   'admin.schoolPreviewComparison': { en: 'Compare classes', el: 'Σύγκριση μαθημάτων' },
+  'admin.schoolPreviewRetry': { en: 'Try again', el: 'Δοκίμασε ξανά' },
+  'admin.schoolPreviewUnavailable': { en: 'This school is no longer published.', el: 'Η σχολή δεν είναι πλέον δημοσιευμένη.' },
   'admin.schoolPreviewSearch': { en: 'Search classes', el: 'Αναζήτηση μαθήματος' },
   'admin.schoolPreviewCount': { en: '{visible} of {total} class entries', el: '{visible} από {total} καταχωρίσεις μαθημάτων' },
   'admin.schoolPreviewEmpty': { en: 'No published classes found.', el: 'Δεν βρέθηκαν δημοσιευμένα μαθήματα.' },

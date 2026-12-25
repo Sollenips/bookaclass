@@ -8,7 +8,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-test('multi-purpose venues appear in home search and admin studio creation in both languages', async () => {
+test('multi-purpose venues appear in home search and admin studio creation in both languages', async (context) => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'bookaclass-venue-'));
   const server = await createServer({
     configFile: false,
@@ -34,6 +34,24 @@ test('multi-purpose venues appear in home search and admin studio creation in bo
     const { Hero } = await server.ssrLoadModule('/src/components/Hero.tsx');
     const { StudioCreateModal } = await server.ssrLoadModule('/src/components/StudioCreateModal.tsx');
     const { I18nProvider } = await server.ssrLoadModule('/src/lib/i18n.tsx');
+    await context.test('editing an age range updates the published class at that time', async () => {
+      const { schoolLessonUpdates } = await server.ssrLoadModule('/src/lib/syncSchoolLessons.ts');
+      const fields = { lesson: 'Art Explorers', category: 'Fine Arts', day: 'wednesday', cost: '0', availability: 'unlimited' };
+      const before = [
+        { ...fields, time: '16:00-17:00', ages: '5-8' },
+        { ...fields, time: '19:00-20:00', ages: '3.5-5' },
+      ];
+      const after = [{ ...before[0], ages: '6-8' }, before[1]];
+      const classes = [
+        { id: 'early', store_id: 'school', published_at: '2026-12-25', title: fields.lesson,
+          weekly_schedule: 'Wed 16:00-17:00', age_min: 5, age_max: 8, capacity: 10, price_eur: 0, duration_minutes: 60 },
+        { id: 'late', store_id: 'school', published_at: '2026-12-25', title: fields.lesson,
+          weekly_schedule: 'Wed 19:00-20:00', age_min: 3, age_max: 5, capacity: 10, price_eur: 0, duration_minutes: 60 },
+      ];
+      const updates = schoolLessonUpdates(before, after, classes);
+      assert.deepEqual(updates.map(({ id, schedule_ages }) => [id, schedule_ages]), [['early', '6-8']]);
+    });
+
 
     for (const [lang, label] of [['el', '\u03a0\u03bf\u03bb\u03c5\u03c7\u03ce\u03c1\u03bf\u03c2'], ['en', 'Multi-purpose Venue']]) {
       globalThis.window = {};

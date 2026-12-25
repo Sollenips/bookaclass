@@ -499,7 +499,7 @@ export function StudiosTab({
           </div>
         )}
       </section>
-      {previewGroup && <AdminSchoolPreview group={previewGroup} classes={classes} reviews={publicReviews}
+      {previewGroup && <AdminSchoolPreview group={previewGroup} reviews={publicReviews}
         onClose={() => setPreviewGroup(null)} />}
     </div>
   );

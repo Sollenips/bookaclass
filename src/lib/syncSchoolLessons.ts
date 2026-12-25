@@ -19,17 +19,26 @@ export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: Submi
     const matches = classes.filter((c) => (reconcile || c.published_at) && titleKey(c.title) === title);
     if (!matches.length) continue;
     const plans = next.filter((p) => titleKey(p.title) === title);
-    const candidates = matches.length === 1 && plans.length === 1 ? matches
+    const oldPlans = previous.filter((p) => titleKey(p.title) === title);
+    const previousAtThisTime = !reconcile && oldPlans.filter((p) => p.weekly_schedule === lesson.weekly_schedule);
+    const canIdentifyByTime = previousAtThisTime && previousAtThisTime.length === 1
+      && plans.filter((p) => p.weekly_schedule === lesson.weekly_schedule).length === 1;
+    const matchedOldPlan = canIdentifyByTime ? previousAtThisTime[0] : undefined;
+    const scheduledMatches = matchedOldPlan ? matches.filter((c) =>
+      c.weekly_schedule === matchedOldPlan.weekly_schedule && c.age_min === matchedOldPlan.age_min
+      && c.age_max === matchedOldPlan.age_max) : [];
+    const candidates = scheduledMatches.length === 1 ? scheduledMatches
+      : matches.length === 1 && plans.length === 1 ? matches
       : matches.filter((c) => c.age_min === lesson.age_min && c.age_max === lesson.age_max);
-    if (candidates.length !== 1 || (plans.length > 1
+    if (candidates.length !== 1 || (scheduledMatches.length !== 1 && plans.length > 1
       && plans.filter((p) => p.age_min === lesson.age_min && p.age_max === lesson.age_max).length !== 1)) {
       throw new Error('Ambiguous lesson: ' + lesson.title);
     }
     const existing = candidates[0];
     if (updates.some((u) => u.id === existing.id)) throw new Error('Ambiguous lesson: ' + lesson.title);
-    const oldPlans = previous.filter((p) => titleKey(p.title) === title);
-    const old = oldPlans.length === 1 ? oldPlans[0] : oldPlans.find((p) =>
-      p.age_min === lesson.age_min && p.age_max === lesson.age_max);
+    const old = (scheduledMatches.length === 1 ? matchedOldPlan : undefined) ?? (oldPlans.length === 1
+      ? oldPlans[0]
+      : oldPlans.find((p) => p.age_min === lesson.age_min && p.age_max === lesson.age_max));
     if (!old && !reconcile) throw new Error('Ambiguous lesson: ' + lesson.title);
     const scheduleChanged = reconcile || old?.weekly_schedule !== lesson.weekly_schedule;
     const agesChanged = reconcile || old?.submitted.ages !== lesson.submitted.ages;
