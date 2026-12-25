@@ -1,13 +1,13 @@
 import { Fragment, useState, type FormEvent } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
-import { parseLessonCost } from '@/lib/listingForm';
+import { parseLessonCost, scheduleAgeDetails } from '@/lib/listingForm';
 import { useI18n } from '@/lib/i18nContext';
 import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 import { addOwnerTimeForDay, ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
-type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'teacher_id' | 'instructor'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
+type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
 const times = Array.from({ length: 24 * 4 }, (_, index) => {
   const minutes = index * 15;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -28,6 +28,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   const [capacity, setCapacity] = useState(unlimited ? '' : String(Math.max(0, item.capacity)));
   const [ageMin, setAgeMin] = useState(String(item.age_min));
   const [ageMax, setAgeMax] = useState(item.age_max?.toString() ?? '');
+  const [withCompanion, setWithCompanion] = useState(() => scheduleAgeDetails(item.schedule_ages ?? '').withCompanion);
   const parsedPrice = parseLessonCost(item.schedule_cost ?? '');
   const [priceAmount, setPriceAmount] = useState(parsedPrice.unit === 'legacy' ? String(item.price_eur) : parsedPrice.amount);
   const [priceUnit, setPriceUnit] = useState<'class' | 'month'>(parsedPrice.unit === 'month' ? 'month' : 'class');
@@ -63,6 +64,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
           ? description.trim() : item.description,
         age_min: mode === 'schedule' ? nextAgeMin : item.age_min,
         age_max: mode === 'schedule' ? nextAgeMax : item.age_max,
+        schedule_ages: item.schedule_ages,
         weekly_schedule: mode === 'schedule' && scheduleEdited ? nextSchedule : item.weekly_schedule || '-',
         capacity: mode === 'schedule' ? nextCapacity : item.capacity,
         price_eur: mode === 'price' ? nextPrice : item.price_eur,
@@ -79,6 +81,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         p_description: updates.description ?? '',
         p_age_min: updates.age_min,
         p_age_max: updates.age_max,
+        ...(mode === 'schedule' ? { p_with_companion: withCompanion } : {}),
       });
       if (saveError || !data) {
         setError(t('owner.saveError'));
@@ -94,7 +97,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
           return;
         }
       }
-      onSaved(updates);
+      onSaved({ ...updates, schedule_ages: data.schedule_ages ?? updates.schedule_ages });
     } catch {
       setError(t('owner.saveError'));
     } finally {
@@ -193,6 +196,15 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
                   className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
               </label>
             </div>
+            <label className="block text-sm font-medium text-stone-700">
+              {t('sched.companion')}
+              <select value={withCompanion ? 'yes' : 'no'}
+                onChange={(event) => setWithCompanion(event.target.value === 'yes')}
+                className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
+                <option value="no">{t('sched.withoutCompanion')}</option>
+                <option value="yes">{t('sched.withCompanion')}</option>
+              </select>
+            </label>
             {!validAgeRange && <p className="text-xs text-rose-700">{t('owner.ageRangeInvalid')}</p>}
           </fieldset>
           <div className="flex flex-wrap items-end gap-3">

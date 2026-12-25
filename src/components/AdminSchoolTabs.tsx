@@ -1,3 +1,4 @@
+import { schoolCategories } from '@/lib/schoolCategories';
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight, Eye } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
@@ -311,7 +312,7 @@ export function StudiosTab({
                 <div className="flex-1 p-3.5 flex flex-col justify-between">
                   <div>
                     <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-1 bg-stone-100 text-stone-700">
-                      {tCat(store.category)}
+                      {schoolCategories(store.category, store.categories).map((category) => tCat(category)).join(' / ')}
                     </span>
                     <h3 className="text-sm font-bold text-stone-900 leading-tight">{store.name}</h3>
                     <p className="text-xs text-stone-400 mt-0.5">

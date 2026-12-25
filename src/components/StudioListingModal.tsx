@@ -40,15 +40,6 @@ function loadTurnstile() {
   return widgetScript;
 }
 
-const APPLICATION_CATEGORIES: Record<string, string> = {
-  'Martial Arts': 'martial_arts',
-  Music: 'music',
-  Dance: 'dance',
-  Art: 'painting',
-  Languages: 'languages',
-  Theater: 'theatre',
-};
-
 async function submitSchoolApplication(form: ListingFormValues, token: string, branch: SchoolBranchDetails | null) {
   const data = new FormData();
   const fields = {
@@ -58,7 +49,8 @@ async function submitSchoolApplication(form: ListingFormValues, token: string, b
     email: form.email.trim().toLowerCase(),
     phone: form.phone.trim(),
     area: form.area.trim(),
-    category: APPLICATION_CATEGORIES[form.category] ?? form.category,
+    category: form.category,
+    categories: JSON.stringify(form.categories?.length ? form.categories : [form.category]),
     address: form.address.trim(),
     latitude: form.latitude == null ? '' : String(form.latitude),
     longitude: form.longitude == null ? '' : String(form.longitude),

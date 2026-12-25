@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES, categoryOptionLabel } from './constants.ts';
+import { LISTING_CATEGORIES } from './listingForm.ts';
 import {
   categoryForClass,
   categoryTileForClass,
@@ -11,6 +12,23 @@ import {
   matchesClassCategory,
   normalizeSearch,
 } from './classSearch.ts';
+
+test('ceramics and sensory play replace older categories', () => {
+  for (const [category, greek] of [
+    ['Ceramics', 'Κεραμική'],
+    ['Sensory Play', 'Αισθητηριακά παιχνίδια'],
+  ]) {
+    for (const options of [CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES, LISTING_CATEGORIES.map(item => item.value)]) {
+      assert.equal(options.filter(value => value === category).length, 1);
+      assert.ok(!options.includes('Clay') && !options.includes('Messy Play'));
+    }
+    const lesson = { title: 'Creative session', category, category_selected: true };
+    assert.equal(categoryTileForClass(lesson), category);
+    assert.equal(matchesClassCategory(lesson, greek), true);
+  }
+  assert.equal(categoryForClass({ title: 'Session', category: 'Clay', category_selected: true }), 'Ceramics');
+  assert.equal(categoryForClass({ title: 'Session', category: 'Messy Play', category_selected: true }), 'Sensory Play');
+});
 
 test('Greek search ignores accents and capitalization', () => {
   assert.equal(normalizeSearch('Πολεμικές Τέχνες'), normalizeSearch('πολεμικες τεχνες'));
@@ -52,13 +70,16 @@ test('age ranges overlap and unspecified max age is open ended', () => {
   assert.equal(matchesAge({ age_min: 4, age_max: 6 }, 'all'), true);
 });
 
-test('venue searches include explicitly categorized lessons at a multi-purpose venue', () => {
+test('legacy multi-purpose venues do not create a category filter or tile', () => {
   const robotics = { title: 'Robotics', category: 'Robotics', category_selected: true };
   const atVenue = { ...robotics, store: { category: 'Multi-purpose Venue' } };
-  assert.equal(matchesClassCategory(atVenue, 'Πολυχώρος'), true);
+  assert.equal(matchesClassCategory(atVenue, 'Multi-purpose Venue'), false);
   assert.equal(matchesClassCategory(atVenue, 'Robotics'), true);
   assert.equal(categoryTileForClass(atVenue), 'Robotics');
-  assert.equal(matchesClassCategory(robotics, 'Multi-purpose Venue'), false);
+  assert.equal(categoryTileForClass({ title: 'Session', category: 'Multi-purpose Venue' }), 'Other');
+  for (const options of [CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES, LISTING_CATEGORIES.map(item => item.value)]) {
+    assert.ok(!options.includes('Multi-purpose Venue'));
+  }
 });
 
 test('both workshop schools are shown under one Workshops group', () => {

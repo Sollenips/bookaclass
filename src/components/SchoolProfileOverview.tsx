@@ -3,6 +3,7 @@ import { ChevronDown, Info, MapPin } from 'lucide-react';
 import { SchoolLocationMap } from '@/components/DeferredMaps';
 import { useI18n } from '@/lib/i18nContext';
 import type { Store } from '@/lib/supabase';
+import { schoolCategories } from '@/lib/schoolCategories';
 
 export function SchoolProfileOverview({ school, location, photos, description, action }: {
   school: Store;
@@ -11,7 +12,7 @@ export function SchoolProfileOverview({ school, location, photos, description, a
   description?: string | null;
   action?: ReactNode;
 }) {
-  const { t, tArea } = useI18n();
+  const { t, tArea, tCat } = useI18n();
   return <>
     <section className="mb-8 grid gap-5 rounded-2xl border border-teal-100 bg-[#f7fcf9] p-5 sm:grid-cols-2">
       <div>
@@ -23,6 +24,7 @@ export function SchoolProfileOverview({ school, location, photos, description, a
           <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           {[tArea(school.area), school.address].filter(Boolean).join(' · ')}
         </p>
+        <p className="mt-2 text-sm text-teal-800">{schoolCategories(school.category, school.categories).map((category) => tCat(category)).join(' · ')}</p>
         <details key={school.id} className="group mt-4">
           <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
             <Info aria-hidden="true" className="h-4 w-4" />

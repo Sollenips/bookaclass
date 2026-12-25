@@ -1,3 +1,4 @@
+import { schoolCategories } from '@/lib/schoolCategories';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft, Building2, ImagePlus, Users, Eye, ChevronRight, MapPin, ArrowUpDown } from 'lucide-react';
 import { groupClassSchedules } from '@/lib/classCardGroups';
@@ -256,7 +257,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
               </div>
               <div className="min-w-0 flex-[1_1_14rem]">
                 <h1 title={store.name} className="overflow-x-auto whitespace-nowrap text-xl font-bold text-stone-900 sm:text-2xl">{store.name}</h1>
-                <p className="mt-0.5 text-sm text-stone-600 sm:truncate" title={[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(" | ")}>{[tCat(store.category), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
+                <p className="mt-0.5 text-sm text-stone-600 sm:truncate" title={[schoolCategories(store.category, store.categories).map((category) => tCat(category)).join(' / '), tArea(store.area), store.address].filter(Boolean).join(" | ")}>{[schoolCategories(store.category, store.categories).map((category) => tCat(category)).join(' / '), tArea(store.area), store.address].filter(Boolean).join(' · ')}</p>
               </div>
               <div className="grid w-full max-w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:ms-auto xl:w-auto xl:shrink-0">
               <button type="button" onClick={() => setShowPhotosForm(true)}

@@ -18,6 +18,11 @@ const ACTIVITY_CATEGORIES = [
   'Music',
   'Dance',
   'Art',
+  'Fine Arts',
+  'Chess',
+  'Sports',
+  'Ceramics',
+  'Sensory Play',
   'Yoga',
   'Swimming',
   'Languages',
@@ -31,19 +36,23 @@ const ACTIVITY_CATEGORIES = [
   'Seminars',
   'Workshops',
 ] as const;
-export const CATEGORIES = [...ACTIVITY_CATEGORIES, MULTIPURPOSE_VENUE] as const;
+export const CATEGORIES = [...ACTIVITY_CATEGORIES] as const;
 export type Category = (typeof CATEGORIES)[number];
+export function currentCategory(category: string) {
+  if (category === 'Clay') return 'Ceramics';
+  if (category === 'Messy Play') return 'Sensory Play';
+  return category;
+}
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,
-  'Chess', 'Sports', 'Activities', 'Fine Arts', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing',
-  MULTIPURPOSE_VENUE, 'Other',
+  'Activities', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing',
+  'Other',
 ] as const;
 
 export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training'] as const;
 
 /** Native select options cannot render SVG icons. */
 export function categoryOptionLabel(category: string, label: string) {
-  if (category === MULTIPURPOSE_VENUE) return `🏢 ${label}`;
   return category === 'Robotics' ? `🤖 ${label}` : label;
 }
 
@@ -59,7 +68,7 @@ function normalizeInterest(value: string) {
 
 export function matchesInterest(interest: string, category: string, title = '') {
   if (interest === 'all') return true;
-  const normalizedCategory = normalizeInterest(category);
+  const normalizedCategory = normalizeInterest(currentCategory(category));
   if (normalizedCategory === normalizeInterest(interest)) return true;
   const pattern = activityPatterns[interest];
   return Boolean(normalizeInterest(title) === normalizeInterest(interest) || (pattern && (pattern.test(normalizedCategory) || pattern.test(normalizeInterest(title)))));
@@ -71,6 +80,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Music: 'bg-violet-100 text-violet-800',
   Dance: 'bg-pink-100 text-pink-800',
   Art: 'bg-amber-100 text-amber-800',
+  Ceramics: 'bg-orange-100 text-orange-800',
+  'Sensory Play': 'bg-cyan-100 text-cyan-800',
   Yoga: 'bg-emerald-100 text-emerald-800',
   Swimming: 'bg-sky-100 text-sky-800',
   Languages: 'bg-indigo-100 text-indigo-800',
@@ -81,7 +92,6 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Gym: 'bg-red-100 text-red-800',
   Theater: 'bg-rose-100 text-rose-800',
   Football: 'bg-green-100 text-green-800',
-  [MULTIPURPOSE_VENUE]: 'bg-teal-100 text-teal-800',
 };
 
 export const CATEGORY_CB_BADGES: Record<string, string> = {
@@ -89,6 +99,8 @@ export const CATEGORY_CB_BADGES: Record<string, string> = {
   Music: 'ring-2 ring-stone-800',
   Dance: 'ring-2 ring-stone-600',
   Art: 'ring-2 ring-stone-500',
+  Ceramics: 'ring-2 ring-stone-500',
+  'Sensory Play': 'ring-2 ring-stone-400',
   Yoga: 'ring-2 ring-stone-700',
   Swimming: 'ring-2 ring-stone-400',
   Languages: 'ring-2 ring-stone-900',

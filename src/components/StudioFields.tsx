@@ -1,5 +1,6 @@
+import { SchoolCategoryPicker } from '@/components/SchoolCategoryPicker';
 import { Accessibility } from 'lucide-react';
-import { CATEGORIES, AREAS, categoryOptionLabel } from '@/lib/constants';
+import { CATEGORIES, AREAS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { ImageUploadField } from '@/components/ImageUploadField';
 import { studioInputCls, studioLabelCls, type StudioFormValues } from '@/lib/studioForm';
@@ -15,7 +16,7 @@ type Props = {
 };
 
 export function StudioFields({ values, onChange }: Props) {
-  const { t, tCat, tArea } = useI18n();
+  const { t, tArea } = useI18n();
 
   const set = <K extends keyof StudioFormValues>(field: K) => (value: StudioFormValues[K]) =>
     onChange({ ...values, [field]: value });
@@ -36,12 +37,8 @@ export function StudioFields({ values, onChange }: Props) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={studioLabelCls}>{t('form.studioCategory')}</label>
-          <select value={values.category} onChange={textOf('category')} className={studioInputCls}>
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>{categoryOptionLabel(cat, tCat(cat))}</option>
-            ))}
-          </select>
+          <SchoolCategoryPicker category={values.category} categories={values.categories} options={CATEGORIES}
+            onChange={(categories) => onChange({ ...values, category: categories[0] ?? '', categories })} />
         </div>
         <div>
           <label className={studioLabelCls}>{t('form.area')}</label>

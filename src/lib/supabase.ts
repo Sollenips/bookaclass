@@ -66,7 +66,7 @@ export async function signInAsAdmin(email: string, password: string, allowOwner 
   if (result.error) throw result.error;
 }
 
-export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,area,address,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4,school_manager,offers_free_trial,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
+export const STORE_DISPLAY_FIELDS = 'id,published_at,name,description,category,categories,area,address,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4,school_manager,offers_free_trial,disability_access,accessibility_info,rate_info,weekly_schedule,latitude,longitude,geocoded_at,created_at';
 
 export type Store = {
   parent_store_id?: string | null;
@@ -75,6 +75,7 @@ export type Store = {
   name: string;
   description: string;
   category: string;
+  categories?: string[] | null;
   area: string;
   address: string;
   phone?: string;
@@ -133,6 +134,7 @@ export type PreRegistration = {
   area: string | null;
   description: string | null;
   category: string | null;
+  categories?: string[] | null;
   address: string | null;
   latitude: number | null;
   longitude: number | null;

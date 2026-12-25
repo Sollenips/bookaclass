@@ -5,6 +5,15 @@ import { I18nContext, type Lang } from '@/lib/i18nContext';
 type Dict = Record<string, { en: string; el: string }>;
 
 const dict: Dict = {
+  'school.categories': { en: 'School categories (up to 3)', el: 'Κατηγορίες σχολής (έως 3)' },
+  'school.categoryNumber': { en: 'Category {count}', el: 'Κατηγορία {count}' },
+  'school.optionalCategory': { en: 'Additional category (optional)', el: 'Επιπλέον κατηγορία (προαιρετική)' },
+  'lf.fineArts': { en: 'Fine Arts', el: 'Εικαστικά' },
+  'cat.Ceramics': { en: 'Ceramics', el: 'Κεραμική' },
+  'lf.ceramics': { en: 'Ceramics', el: 'Κεραμική' },
+  'browse.groupPlay': { en: 'Sensory play', el: 'Αισθητηριακά παιχνίδια' },
+  'cat.Sensory Play': { en: 'Sensory Play', el: 'Αισθητηριακά παιχνίδια' },
+  'lf.sensoryPlay': { en: 'Sensory Play', el: 'Αισθητηριακά παιχνίδια' },
   'owner.addSameDayTime': { en: 'Add another time', el: 'Προσθήκη ώρας' },
   'plans.trialLimit': { en: 'You have reached the free trial school limit for your plan.', el: 'Έφτασες το όριο σχολών για δωρεάν δοκιμαστικά του πακέτου σου.' },
   'plans.compareTitle': { en: 'Compare schools', el: 'Σύγκριση σχολών' },
@@ -689,7 +698,6 @@ const dict: Dict = {
   'lf.painting': { en: "Painting", el: "Ζωγραφική" },
   'lf.chess': { en: "Chess", el: "Σκάκι" },
   'lf.yoga': { en: 'Yoga', el: 'Γιόγκα' },
-  'lf.multipurposeVenue': { en: 'Multi-purpose Venue', el: 'Πολυχώρος' },
   'lf.workshops': { en: 'Workshops', el: 'Εργαστήρια (Workshops)' },
   'lf.seminars': { en: "Seminars", el: "Σεμινάρια" },
   'lf.robotics': { en: "Robotics", el: "Ρομποτική" },
@@ -836,6 +844,8 @@ const dict: Dict = {
   'sched.addLessonShort': { en: 'Lesson', el: 'Μάθημα' },
   'sched.addLessonSameDay': { en: 'Add a lesson on the same day', el: 'Προσθήκη μαθήματος την ίδια μέρα' },
   'sched.changeDay': { en: 'Change day', el: 'Αλλαγή ημέρας' },
+  'sched.companion': { en: 'Accompaniment', el: 'Συνοδός' },
+  'sched.withoutCompanion': { en: 'Without an accompanying adult', el: 'Χωρίς συνοδό' },
   'sched.withCompanion': { en: 'With an accompanying adult', el: 'Με συνοδό' },
   'sched.addTime': { en: 'Add another time', el: 'Προσθήκη ώρας' },
   'sched.removeTime': { en: 'Remove time', el: 'Αφαίρεση ώρας' },
@@ -883,7 +893,6 @@ const dict: Dict = {
   'browse.groupSecondary': { en: 'Secondary Education', el: 'Μέση εκπαίδευση' },
   'browse.groupRobotics': { en: 'Robotics', el: 'Ρομποτική' },
   'cat.Chess': { en: 'Chess', el: 'Σκάκι' },
-  'cat.Multi-purpose Venue': { en: 'Multi-purpose Venue', el: 'Πολυχώρος' },
   'cat.Workshops': { en: 'Workshops', el: 'Εργαστήρια (Workshops)' },
   'cat.Seminars': { en: 'Seminars', el: 'Σεμινάρια' },
   'cat.Robotics': { en: 'Robotics', el: 'Ρομποτική' },
@@ -1023,9 +1032,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return str;
   }, [lang]);
   const tCat = (cat: string, language: Lang = lang) => {
-    const key = cat.trim().toLowerCase().replace(/[_-]+/g, ' ');
-    if (key === 'artistic activities') return dict['cat.Other'][language];
-    return Object.entries(dict).find(([entry]) => entry.toLowerCase().replace(/[_-]+/g, ' ') === 'cat.' + key)?.[1][language] ?? cat;
+    const current = cat === 'Clay' ? 'Ceramics' : cat === 'Messy Play' ? 'Sensory Play' : cat;
+    const key = current.trim().toLowerCase().replace(/[_-]+/g, ' ');
+    if (key === 'artistic activities' || key === 'multi purpose venue') return dict['cat.Other'][language];
+    return Object.entries(dict).find(([entry]) => entry.toLowerCase().replace(/[_-]+/g, ' ') === 'cat.' + key)?.[1][language] ?? current;
   };
   const tArea = (area: string) => dict[`area.${area}`]?.[lang] ?? area;
 

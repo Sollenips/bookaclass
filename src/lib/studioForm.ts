@@ -4,6 +4,7 @@ export type StudioFormValues = {
   name: string;
   description: string;
   category: string;
+  categories?: string[];
   area: string;
   address: string;
   phone: string;

@@ -1,3 +1,4 @@
+import { SchoolCategoryPicker } from '@/components/SchoolCategoryPicker';
 import { ScheduleAgesInput, ScheduleAvailabilityInput, ScheduleCostInput, ScheduleLessonDayInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { useCallback, useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Accessibility, Plus, Trash2 } from 'lucide-react';
@@ -7,7 +8,7 @@ import { SchoolAddressPicker } from '@/components/SchoolAddressPicker';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 import { studioInputCls, studioLabelCls } from '@/lib/studioForm';
-import { categoryOptionLabel } from '@/lib/constants';
+import { CATEGORIES } from '@/lib/constants';
 import {
   LISTING_AREAS,
   LISTING_CATEGORIES,
@@ -96,18 +97,9 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className={studioLabelCls}>{t('lf.category')}</label>
-          <select value={values.category} onChange={textOf('category')} required className={studioInputCls}>
-            <option value="" disabled>{t('lf.selectCategory')}</option>
-            {LISTING_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.value === 'Secondary Education' ? '✏️ ' : ''}{categoryOptionLabel(c.value, t(`lf.${c.key}`))}</option>
-            ))}
-            {values.category && !LISTING_CATEGORIES.some((c) => c.value === values.category) && (
-              <option value={values.category} disabled={values.category === 'Artistic Activities'}>
-                {values.category === 'Artistic Activities' ? t('lf.other') : values.category}
-              </option>
-            )}
-          </select>
+          <SchoolCategoryPicker category={values.category} categories={values.categories}
+            options={[...new Set([...CATEGORIES, ...LISTING_CATEGORIES.map((item) => item.value)])]}
+            onChange={(categories) => onChange((current) => ({ ...current, category: categories[0] ?? '', categories }))} />
         </div>
         <div>
           <label htmlFor={areaId} className={studioLabelCls}>{t('lf.area')}</label>

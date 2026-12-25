@@ -93,6 +93,17 @@ Deno.serve(async (req) => {
   const email = value("email").toLowerCase();
   const name = value("studio_name") || value("school_name") || value("name");
   const category = value("category");
+  let categories: string[];
+  try {
+    const raw = value("categories");
+    const parsed: unknown = raw ? JSON.parse(raw) : [category];
+    if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 3
+      || parsed.some((item) => typeof item !== "string" || !item.trim() || item.length > 100)
+      || new Set(parsed).size !== parsed.length || parsed[0] !== category) throw new Error();
+    categories = parsed;
+  } catch {
+    return respond("Select up to three distinct school categories", 400, origin);
+  }
   const area = value("area");
   const address = value("address");
   const phone = value("phone");
@@ -190,6 +201,7 @@ Deno.serve(async (req) => {
       role: "store",
       name,
       category,
+      categories,
       area,
       address,
       latitude: hasLatitude ? latitude : null,

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, type PreRegistration } from '@/lib/supabase';
 import { CATEGORIES } from '@/lib/constants';
+import { schoolCategories } from '@/lib/schoolCategories';
 import { useI18n } from '@/lib/i18nContext';
 import { geocodeAddress } from '@/lib/geocode';
 import { schoolApplicationPhotoUrl } from '@/lib/studioImageUpload';
@@ -289,7 +290,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
               <div>
                 {req.category && (
                   <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-1 bg-stone-100 text-stone-700">
-                    {tCat(req.category)}
+                    {schoolCategories(req.category, req.categories).map((category) => tCat(category)).join(' / ')}
                   </span>
                 )}
                 <h3 className="text-base font-bold text-stone-900 leading-tight">{req.name}</h3>

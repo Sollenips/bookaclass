@@ -1,4 +1,3 @@
-import { MULTIPURPOSE_VENUE } from './constants.ts';
 
 // Values and helpers for the public "List Your School" form.
 // Mirrors the form on the Coming Soon page (index.html).
@@ -6,13 +5,15 @@ import { MULTIPURPOSE_VENUE } from './constants.ts';
 // Labels come from the translations (lf.<key>); `value` is what gets stored,
 // using the same names the rest of the site already uses.
 export const LISTING_CATEGORIES = [
-  { value: MULTIPURPOSE_VENUE, key: 'multipurposeVenue' },
   { value: 'Martial Arts', key: 'martial' },
   { value: 'Languages', key: 'languages' },
   { value: 'Secondary Education', key: 'secondaryEducation' },
   { value: 'Music', key: 'music' },
   { value: 'Dance', key: 'dance' },
   { value: 'Art', key: 'painting' },
+  { value: 'Fine Arts', key: 'fineArts' },
+  { value: 'Ceramics', key: 'ceramics' },
+  { value: 'Sensory Play', key: 'sensoryPlay' },
   { value: 'Chess', key: 'chess' },
   { value: 'Robotics', key: 'robotics' },
   { value: 'Sports', key: 'sports' },
@@ -202,6 +203,7 @@ export type ListingFormValues = {
   name: string;
   description: string;
   category: string;
+  categories?: string[];
   area: string;
   address: string;
   latitude: number | null;

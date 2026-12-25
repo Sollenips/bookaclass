@@ -7,7 +7,7 @@ import { ANY_DAY, expandScheduleDays, scheduleDays, type ScheduleDayTimes } from
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
-import { CATEGORIES, categoryOptionLabel } from '@/lib/constants';
+import { CATEGORIES, categoryOptionLabel, currentCategory } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { useAuth } from '@/lib/authContext';
 import { StudioFormModal } from '@/components/StudioFormModal';
@@ -574,7 +574,7 @@ function ClassFormModal({
     store_id: cls?.store_id ?? stores[0]?.id ?? '',
     title: cls?.title ?? '',
     description: cls?.description ?? '',
-    category: cls?.category ?? 'Basketball',
+    category: currentCategory(cls?.category ?? 'Basketball'),
     instructor: cls?.instructor ?? '',
     age_min: cls?.age_min?.toString() ?? '6',
     age_max: cls?.age_max?.toString() ?? '',

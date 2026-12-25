@@ -1,3 +1,4 @@
+import { matchesSchoolInterest, schoolCategories } from '@/lib/schoolCategories';
 import { groupClassSchedules } from '@/lib/classCardGroups';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
@@ -6,7 +7,7 @@ import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 import { Hero } from '@/components/Hero';
@@ -33,7 +34,7 @@ import { AuthPage } from '@/components/AuthPage';
 import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
 
 const PartnerPortal = lazy(() => import('@/components/PartnerPortal').then((module) => ({ default: module.PartnerPortal })));
-import { CATEGORY_COLORS, matchesInterest } from '@/lib/constants';
+import { CATEGORY_COLORS } from '@/lib/constants';
 import {
   CLASS_GROUPS,
   categoryForClass,
@@ -60,6 +61,7 @@ type BrowseMode = 'home' | 'classes' | 'schools' | 'categories';
 type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | 'detail' | 'request' | 'waitlist' | 'success' | 'auth' | 'dashboard';
 
 const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
+  Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Palette,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
@@ -72,6 +74,7 @@ const classGroupIcons: Record<ClassGroup, typeof Shapes> = {
   groupDance: Footprints,
   groupMusic: Music2,
   groupArt: Palette,
+  groupPlay: Hand,
   groupLanguages: Languages,
   groupSports: Dumbbell,
   groupTheater: Drama,
@@ -336,8 +339,9 @@ function AppContent() {
   const filteredSchools = [...schoolGroups].filter(([, { school, stores, storeIds }]) => {
     if (filterArea !== 'all' && !areasMatch(school.area, filterArea)) return false;
     const matchesSchoolQuery = includesSearch(schoolQuery, school.name, tArea(school.area), school.address);
-    if (filterAge === 'all' && stores.some((entry) => matchesInterest(filterCategory, entry.category)
-      && (matchesSchoolQuery || includesSearch(schoolQuery, entry.category, tCat(entry.category, 'el'), tCat(entry.category, 'en'))))) return true;
+    if (filterAge === 'all' && stores.some((entry) => matchesSchoolInterest(filterCategory, entry)
+      && (matchesSchoolQuery || schoolCategories(entry.category, entry.categories).some((category) =>
+        includesSearch(schoolQuery, category, tCat(category, 'el'), tCat(category, 'en')))))) return true;
 
     return classes.some((cls) => storeIds.has(cls.store_id)
       && matchesAge(cls, filterAge)
@@ -351,9 +355,10 @@ function AppContent() {
 
     const matchingClasses = filteredClasses.filter((cls) => group.storeIds.has(cls.store_id));
     const matchesSchool = filterAge === 'all'
-      && matchesInterest(filterCategory, group.school.category)
+      && group.stores.some((school) => matchesSchoolInterest(filterCategory, school))
       && includesSearch(schoolQuery, group.school.name, group.school.address, tArea(group.school.area),
-        group.school.category, tCat(group.school.category, 'el'), tCat(group.school.category, 'en'));
+        ...group.stores.flatMap((school) => schoolCategories(school.category, school.categories)
+          .flatMap((category) => [category, tCat(category, 'el'), tCat(category, 'en')])));
     if (!matchingClasses.length && (todayOnly || (!filterSchool && !matchesSchool))) return [];
 
     const store = locatedSchool(group.stores);
