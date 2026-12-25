@@ -1,6 +1,6 @@
 import { MonthlyPackageDisclosure } from '@/components/MonthlyPackagePrices';
 import { type MonthlyPackages } from '@/lib/monthlyPackages';
-import { localizeLessonCost } from '@/lib/listingForm';
+import { formatScheduleAges, localizeLessonCost } from '@/lib/listingForm';
 import { isUnlimitedCapacity } from '@/lib/availability';
 import { useState, type ReactNode } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
@@ -33,7 +33,7 @@ export function ScheduledClassCard({ school, category, cover, lesson, classDescr
   const hasMonthlyPackages = Object.keys(monthlyPackages ?? {}).length > 0;
   const details = [
     { label: t('detail.schedule'), value: schedule ?? <WeeklySchedule schedule={lesson.weekly_schedule} /> },
-    { label: t('sched.ages'), value: lesson.submitted.ages || '\u2014' },
+    { label: t('sched.ages'), value: formatScheduleAges(lesson.submitted.ages, t('sched.withCompanion')) || '\u2014' },
     { label: t('sched.cost'), value: hasMonthlyPackages ? '' : localizeLessonCost(lesson.submitted.cost, t) },
     { label: t('sched.availability'), value: isUnlimitedCapacity(lesson.capacity) ? t('sched.unlimited') : full ? t('waitlist.full') : lesson.capacity.toString() },
   ];

@@ -1,3 +1,4 @@
+import { formatScheduleAges, scheduleAgeDetails } from '@/lib/listingForm';
 import type { ReactNode } from 'react';
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import { monthlyPackageSummary } from '@/lib/monthlyPackages';
@@ -35,7 +36,8 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
   const classDescription = getClassSpecificDescription(cls.description, store?.description);
   const cover = schoolCover || cls.image_url;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
-  const ageLabel = cls.age_max
+  const savedAges = cls.schedule_ages ?? '';
+  const ageLabel = scheduleAgeDetails(savedAges).withCompanion ? formatScheduleAges(savedAges, t('sched.withCompanion')) : cls.age_max
     ? `${cls.age_min}–${cls.age_max} ${t('detail.years')}`
     : `${cls.age_min}${t('detail.yearsPlus')}`;
 

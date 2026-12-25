@@ -1,6 +1,6 @@
 import { MonthlyPackagePrices } from '@/components/MonthlyPackagePrices';
 import type { ClassItem } from '@/lib/supabase';
-import { localizeLessonCost } from '@/lib/listingForm';
+import { formatScheduleAges, localizeLessonCost } from '@/lib/listingForm';
 import { isClassFull, isUnlimitedCapacity } from '@/lib/availability';
 import { Calendar } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
@@ -43,7 +43,7 @@ export function ScheduleTable({ rows, onSelectLesson }: {
                   </td>
                   <td className="px-2.5 py-2">{r.day ? dayLabel(r.day) : '—'}</td>
                   <td className="px-2.5 py-2">{r.time || '—'}</td>
-                  <td className="px-2.5 py-2">{r.ages || '—'}</td>
+                  <td className="px-2.5 py-2">{formatScheduleAges(r.ages, t('sched.withCompanion')) || '—'}</td>
                   <td className="px-2.5 py-2 align-top">
                     {r.lessonDetails.monthly_packages && Object.keys(r.lessonDetails.monthly_packages).length ? (
                       <details>

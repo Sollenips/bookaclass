@@ -834,6 +834,7 @@ const dict: Dict = {
   'sched.addLessonShort': { en: 'Lesson', el: 'Μάθημα' },
   'sched.addLessonSameDay': { en: 'Add a lesson on the same day', el: 'Προσθήκη μαθήματος την ίδια μέρα' },
   'sched.changeDay': { en: 'Change day', el: 'Αλλαγή ημέρας' },
+  'sched.withCompanion': { en: 'With an accompanying adult', el: 'Με συνοδό' },
   'sched.addTime': { en: 'Add another time', el: 'Προσθήκη ώρας' },
   'sched.removeTime': { en: 'Remove time', el: 'Αφαίρεση ώρας' },
   'sched.startTime': { en: 'Start', el: 'Έναρξη' },

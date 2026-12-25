@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyScheduleRow, expandScheduleDays, insertLessonOnSameDay } from './listingForm.ts';
+import { agesWithCompanion, formatScheduleAges, scheduleAgeDetails, emptyScheduleRow, expandScheduleDays, insertLessonOnSameDay } from './listingForm.ts';
 
 test('adds 15 independent lessons on the same day before the next day', () => {
   const first = { ...emptyScheduleRow(), lesson: 'First lesson', day: 'monday', time: '09:00-10:00' };
@@ -35,4 +35,14 @@ test('adds 15 independent lessons on the same day before the next day', () => {
   assert.equal(saved[14].category, 'Art');
   assert.equal(saved.at(-1).id, nextDay.id);
   assert.equal(saved.at(-1).day, 'tuesday');
+});
+
+test('a companion stays attached to its own lesson and is translated for display', () => {
+  const marked = agesWithCompanion('3.5-5', true);
+  const expanded = expandScheduleDays([{ ...emptyScheduleRow(), day: 'monday,tuesday', ages: marked }]);
+  assert.deepEqual(expanded.map(row => scheduleAgeDetails(row.ages)), [
+    { ages: '3.5-5', withCompanion: true }, { ages: '3.5-5', withCompanion: true },
+  ]);
+  assert.equal(formatScheduleAges(marked, 'With an accompanying adult'), '3.5-5 · With an accompanying adult');
+  assert.equal(agesWithCompanion(scheduleAgeDetails(marked).ages, false), '3.5-5');
 });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { insertLessonOnSameDay } from '@/lib/listingForm';
 import { Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18nContext';
-import { ScheduleAvailabilityInput, ScheduleCostInput, ScheduleLessonDayInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
+import { ScheduleAgesInput, ScheduleAvailabilityInput, ScheduleCostInput, ScheduleLessonDayInput, ScheduleDayTimesInput } from '@/components/ScheduleInputs';
 import { LessonCategorySelect } from '@/components/LessonCategorySelect';
 import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 
@@ -11,6 +11,7 @@ type Props = {
   rows: StudioScheduleRow[];
   newClassId?: string;
   schoolCategory?: string;
+  allowCompanion?: boolean;
   onChange: (next: StudioScheduleRow[]) => void;
 };
 
@@ -20,7 +21,7 @@ const cellCls =
 
 type EditableField = keyof Omit<StudioScheduleRow, 'id'>;
 
-export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategory }: Props) {
+export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategory, allowCompanion }: Props) {
   const { t } = useI18n();
   const [newLessonId, setNewLessonId] = useState<string>();
 
@@ -69,7 +70,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
                     <ScheduleDayTimesInput compact timing={row} onChange={(times) => setField(row.id, 'dayTimes', times)} className={cellCls} />
                   </td>
                   <td className="p-1.5 w-[15%]">
-                    <input value={row.ages} onChange={(e) => setField(row.id, 'ages', e.target.value)} placeholder={t('lf.ageHint')} className={cellCls} />
+                    <ScheduleAgesInput value={row.ages} onChange={(ages) => setField(row.id, 'ages', ages)} allowCompanion={allowCompanion} className={cellCls} />
                   </td>
                   <td className="p-1.5 w-[15%]">
                     <ScheduleCostInput value={row.cost} onChange={(cost) => setField(row.id, 'cost', cost)} className={cellCls} />

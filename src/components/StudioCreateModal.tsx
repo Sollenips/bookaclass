@@ -96,7 +96,7 @@ export function StudioCreateModal({ onClose, onSaved }: Props) {
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <SchoolListingFields values={form} onChange={setForm} showPrivacy={false} />
+          <SchoolListingFields values={form} onChange={setForm} showPrivacy={false} allowCompanion />
 
           {error && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">

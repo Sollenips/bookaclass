@@ -95,6 +95,21 @@ export function insertLessonOnSameDay<Row extends { id: string; day: string }>(r
   return [...rows.slice(0, index + 1), { ...lesson, day }, ...rows.slice(index + 1)];
 }
 
+const companionSuffix = /(?:^|\s*[*·]\s*|\s+)\(?(?:με συνοδ[όο]|with companion|accompanied by an adult)\)?$/iu;
+
+export function scheduleAgeDetails(value: string) {
+  return { ages: value.trim().replace(companionSuffix, '').trim(), withCompanion: companionSuffix.test(value.trim()) };
+}
+
+export function formatScheduleAges(value: string, withCompanion: string) {
+  const details = scheduleAgeDetails(value);
+  return details.withCompanion ? [details.ages, withCompanion].filter(Boolean).join(' · ') : details.ages;
+}
+
+export function agesWithCompanion(ages: string, withCompanion: boolean) {
+  return withCompanion ? [ages.trim(), 'με συνοδό'].filter(Boolean).join(' · ') : ages;
+}
+
 export function format24HourTime(value: string) {
   const time = value.trim();
   const match = time.match(/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?(?:\s*(am|pm))?$/i);

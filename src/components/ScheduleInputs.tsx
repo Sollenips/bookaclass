@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { isUnlimitedAvailability, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { useI18n } from '@/lib/i18nContext';
-import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, singleScheduleWeekday, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
+import { ANY_DAY, format24HourTime, parseLessonCost, scheduleDays, scheduleAgeDetails, agesWithCompanion, singleScheduleWeekday, WEEKDAYS, scheduleTimesForDay, type ScheduleDayTimes, type ScheduleTiming } from '@/lib/listingForm';
 
 type InputProps = { value: string; onChange: (value: string) => void; className: string };
 
@@ -65,6 +65,24 @@ export function ScheduleTimeInput({ value, onChange, className, required = false
   );
 }
 
+
+export function ScheduleAgesInput({ value, onChange, className, required, allowCompanion }: InputProps & {
+  required?: boolean;
+  allowCompanion?: boolean;
+}) {
+  const { t } = useI18n();
+  const { ages, withCompanion } = scheduleAgeDetails(value);
+  return (
+    <div className="space-y-1">
+      <input value={ages} required={required} onChange={(event) => onChange(agesWithCompanion(event.target.value, withCompanion))}
+        aria-label={t('sched.ages')} placeholder={t('lf.ageHint')} className={className} />
+      {allowCompanion ? <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-stone-700">
+        <input type="checkbox" checked={withCompanion} onChange={(event) => onChange(agesWithCompanion(ages, event.target.checked))} />
+        {t('sched.withCompanion')}
+      </label> : withCompanion && <p className="text-xs text-stone-600">{t('sched.withCompanion')}</p>}
+    </div>
+  );
+}
 
 export function ScheduleAvailabilityInput({ value, onChange, className, numeric = false }: InputProps & { numeric?: boolean }) {
   const { t } = useI18n();
