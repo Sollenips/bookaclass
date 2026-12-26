@@ -5,9 +5,10 @@ import { normalizeSearch } from '@/lib/classSearch';
 
 export type SchoolPanel = 'profile' | 'lessons' | 'owner' | 'teachers' | 'bookings' | 'reviews' | 'history';
 
-export function AdminSchoolWorkspace({ greek, groups, selectedId, onSelect, panel, onPanel, children }: {
+export function AdminSchoolWorkspace({ greek, groups, selectedId, onSelect, panel, onPanel, listActions, children }: {
   greek: boolean; groups: SchoolGroup[]; selectedId: string | null;
   onSelect: (id: string | null) => void; panel: SchoolPanel; onPanel: (panel: SchoolPanel) => void;
+  listActions?: ReactNode;
   children: (group: SchoolGroup, panel: SchoolPanel) => ReactNode;
 }) {
   const tr = (el: string, en: string) => greek ? el : en;
@@ -42,7 +43,10 @@ export function AdminSchoolWorkspace({ greek, groups, selectedId, onSelect, pane
       </div>
       {children(selected, panel)}
     </> : <>
-      <h1 className="text-2xl font-bold text-teal-950">{tr('Διαχείριση σχολών', 'School management')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-teal-950">{tr('Διαχείριση σχολών', 'School management')}</h1>
+        {listActions}
+      </div>
       <p className="text-sm text-stone-600">{tr('Επίλεξε σχολή για τα στοιχεία, τα μαθήματα και το ιστορικό της.', 'Select a school to manage its details, classes and history.')}</p>
       <label className="relative block">
         <Search className="absolute left-3 top-3 h-4 w-4 text-stone-500" />

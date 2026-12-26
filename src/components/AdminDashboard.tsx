@@ -467,6 +467,10 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
         ) : tab === 'studios' ? (
           <>
           <AdminSchoolWorkspace greek={lang === 'el'} groups={schoolGroups} selectedId={selectedSchoolId}
+            listActions={<div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setEditingStore(null); setShowStudioForm(true); }} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{trAdmin('Προσθήκη σχολής', 'Add school')}</button>
+              <button type="button" onClick={() => setShowDraftForm(true)} className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">{trAdmin('Προσθήκη αδημοσίευτης σχολής', 'Add unpublished school')}</button>
+            </div>}
             onSelect={(id) => { setSelectedSchoolId(id); setSchoolPanel('profile'); }} panel={schoolPanel} onPanel={setSchoolPanel}>
             {(group, panel) => {
               const el = lang === 'el';
@@ -523,10 +527,6 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
             }}
           </AdminSchoolWorkspace>
           {!schoolGroups.some(g => g.storeIds.has(selectedSchoolId ?? '')) && <>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => { setEditingStore(null); setShowStudioForm(true); }} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{trAdmin('Προσθήκη σχολής', 'Add school')}</button>
-            <button type="button" onClick={() => setShowDraftForm(true)} className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">{trAdmin('Προσθήκη αδημοσίευτης', 'Add unpublished')}</button>
-          </div>
           <details className="rounded-xl border border-teal-100 bg-white p-4">
           <summary className="cursor-pointer font-semibold text-teal-900">{trAdmin('Εγκρίσεις και επιπλέον επιλογές σχολών', 'Approvals and additional school options')}</summary>
           <StudiosTab
