@@ -4,6 +4,8 @@ export const AREAS = [
   'Zografou',
   'Acharnes',
   'Kato Patisia',
+  'Kato Petralona',
+  'Petralona',
   'Vironas',
   'Kaisariani',
   'Psychiko',

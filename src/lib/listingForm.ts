@@ -36,6 +36,8 @@ export const LISTING_AREAS = [
   { value: 'Athens Center', key: 'athens' },
   { value: 'Acharnes', key: 'acharnes' },
   { value: 'Kato Patisia', key: 'katoPatisia' },
+  { value: 'Kato Petralona', key: 'katoPetralona' },
+  { value: 'Petralona', key: 'petralona' },
   { value: 'Zografou', key: 'zografou' },
   { value: 'Ano Patisia', key: 'anoPatisia' },
   { value: 'Kypseli', key: 'kypseli' },
