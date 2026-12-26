@@ -200,6 +200,40 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
     }
   };
 
+  const cleanRejectedPhotos = async (id: string) => {
+    try {
+      const { error } = await supabase.functions.invoke('cleanup-rejected-school-photos', { body: { id } });
+      return !error;
+    } catch {
+      return false;
+    }
+  };
+
+  const checkedRejectedPhotos = useRef(new Set<string>());
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const pending = rejected.filter((request) =>
+      !checkedRejectedPhotos.current.has(request.id) &&
+      [request.image_url, request.photo_url_1, request.photo_url_2, request.photo_url_3, request.photo_url_4]
+        .some((photo) => typeof photo === 'string' && /[0-9a-f]{36}\/(?:image_url|photo_url_[1-4])\.(?:jpg|jpeg|png|webp)$/i.test(photo))
+    );
+    const retry = async () => {
+      let failed = false;
+      for (const request of pending) {
+        if (!active) return;
+        if (checkedRejectedPhotos.current.has(request.id)) continue;
+        try {
+          if (await cleanRejectedPhotos(request.id)) checkedRejectedPhotos.current.add(request.id);
+          else failed = true;
+        } catch { failed = true; }
+      }
+      if (active && failed) timer = setTimeout(retry, 30000);
+    };
+    void retry();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [rejected]);
+
   const handleReject = async (req: PreRegistration) => {
     if (!confirm(t('admin.confirmReject'))) return;
     setBusyId(req.id);
@@ -209,12 +243,15 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
       .update({ rejected_at: new Date().toISOString() })
       .eq('id', req.id)
       .select('id');
-    setBusyId(null);
     if (error || !data || data.length === 0) {
+      setBusyId(null);
       alert(`${t('admin.errorSave')} (${error?.message ?? 'application was not updated'})`);
       return;
     }
+    const cleaned = await cleanRejectedPhotos(req.id);
+    setBusyId(null);
     onFlash(t('admin.requestRejected'));
+    if (!cleaned) alert(lang === 'el' ? 'Η αίτηση απορρίφθηκε. Ο καθαρισμός φωτογραφιών εκκρεμεί· δοκίμασε ξανά από τις απορριφθείσες.' : 'Application rejected. Photo cleanup is pending; retry from rejected applications.');
     onChanged();
   };
 
@@ -244,6 +281,11 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
           {rejected.map((r) => (
             <li key={r.id} className="bg-white rounded-xl border border-stone-200 px-4 py-3 text-xs text-stone-600">
               <span className="font-semibold text-stone-800">{r.name}</span> · {r.email} · {t('admin.req.rejectedOn')}:{' '}
+              <button type="button" className="ml-2 underline text-teal-700" onClick={async () => {
+                const cleaned = await cleanRejectedPhotos(r.id);
+                alert(lang === 'el' ? (cleaned ? 'Ο έλεγχος φωτογραφιών ολοκληρώθηκε.' : 'Ο καθαρισμός απέτυχε. Δοκίμασε ξανά.') : (cleaned ? 'Photo check completed.' : 'Cleanup failed. Please retry.'));
+                if (cleaned) onChanged();
+              }}>{lang === 'el' ? 'Καθαρισμός φωτογραφιών' : 'Clean up photos'}</button>{' '}
               {new Date(r.rejected_at ?? r.created_at).toLocaleString(lang === 'el' ? 'el-GR' : 'en-GB', {
                 dateStyle: 'medium',
                 timeStyle: 'short',

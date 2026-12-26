@@ -220,13 +220,15 @@ Deno.serve(async (req) => {
     });
 
     if (error) {
-      if (error.code === "23505") return respond("This email is already registered", 409, origin);
       throw error;
     }
     return respond("Application submitted successfully", 201, origin);
   } catch (error) {
-    console.error("Application failed:", error);
     if (uploadedPaths.length > 0) await supabase.storage.from(bucket).remove(uploadedPaths);
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
+      return respond("This email is already registered", 409, origin);
+    }
+    console.error("Application failed:", error);
     return respond("Unable to save application", 500, origin);
   }
 });

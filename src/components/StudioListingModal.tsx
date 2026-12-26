@@ -76,9 +76,17 @@ async function submitSchoolApplication(form: ListingFormValues, token: string, b
     studio_photo_4: form.photo_url_4,
   }).map(async ([field, url]) => {
     if (!url) return;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Photo unavailable');
-    const image = await response.blob();
+    let image: Blob;
+    if (url.startsWith('data:')) {
+      const match = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(url);
+      if (!match) throw new Error('Photo unavailable');
+      const bytes = Uint8Array.from(atob(match[2]), (char) => char.charCodeAt(0));
+      image = new Blob([bytes], { type: match[1] });
+    } else {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Photo unavailable');
+      image = await response.blob();
+    }
     const extension = image.type === 'image/webp' ? 'webp' : image.type === 'image/png' ? 'png' : 'jpg';
     data.set(field, image, `${field}.${extension}`);
   }));
@@ -227,7 +235,7 @@ export function StudioListingModal({ open, onClose }: Props) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="px-6 py-6 space-y-4">
-            <SchoolListingFields values={form} onChange={setForm} onImageUploadingChange={setUploading} onOpenPrivacy={() => setPrivacyOpen(true)} />
+            <SchoolListingFields values={form} onChange={setForm} onImageUploadingChange={setUploading} localImages onOpenPrivacy={() => setPrivacyOpen(true)} />
             {branch ? (
               <fieldset className="space-y-2 rounded-xl border border-teal-200 p-3">
                 <legend className="font-semibold">{el ? 'Δεύτερο παράρτημα' : 'Second branch'}</legend>

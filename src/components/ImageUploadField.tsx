@@ -7,9 +7,19 @@ type Props = {
   value: string;
   onChange: (url: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  localOnly?: boolean;
 };
 
-export function ImageUploadField({ value, onChange, onUploadingChange }: Props) {
+function readImagePreview(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Unable to read image'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export function ImageUploadField({ value, onChange, onUploadingChange, localOnly = false }: Props) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -30,7 +40,7 @@ export function ImageUploadField({ value, onChange, onUploadingChange }: Props) 
     setUploading(true);
     onUploadingChange?.(true);
     try {
-      onChange(await uploadStudioImage(file));
+      onChange(localOnly ? await readImagePreview(file) : await uploadStudioImage(file));
     } catch (err) {
       const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
       setError(`${t('upload.failed')}${detail}`);

@@ -22,6 +22,7 @@ type Props = {
   values: ListingFormValues;
   onChange: Dispatch<SetStateAction<ListingFormValues>>;
   onImageUploadingChange?: (uploading: boolean) => void;
+  localImages?: boolean;
   onOpenPrivacy?: () => void;
   /** The public form needs the visitor's consent; the admin adding a school does not. */
   showPrivacy?: boolean;
@@ -36,7 +37,7 @@ type TextField = 'name' | 'description' | 'category' | 'area' | 'address' | 'pho
 const cellCls =
   'w-full min-w-0 px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-stone-800 placeholder:text-stone-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 text-sm';
 
-export function SchoolListingFields({ values, onChange, onImageUploadingChange, onOpenPrivacy, showPrivacy = true, allowCompanion = false, showSchedule = true, showContact = true }: Props) {
+export function SchoolListingFields({ values, onChange, onImageUploadingChange, localImages = false, onOpenPrivacy, showPrivacy = true, allowCompanion = false, showSchedule = true, showContact = true }: Props) {
   const { t } = useI18n();
   const areaId = useId();
   const [newLessonId, setNewLessonId] = useState<string>();
@@ -157,25 +158,25 @@ export function SchoolListingFields({ values, onChange, onImageUploadingChange, 
 
       <div>
         <label className={studioLabelCls}>{t('lf.cover')}</label>
-        <ImageUploadField value={values.image_url} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, image_url: url }))} />
+        <ImageUploadField localOnly={localImages} value={values.image_url} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, image_url: url }))} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className={studioLabelCls}>{t('lf.photo1')}</label>
-          <ImageUploadField value={values.photo_url_1} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_1: url }))} />
+          <ImageUploadField localOnly={localImages} value={values.photo_url_1} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_1: url }))} />
         </div>
         <div>
           <label className={studioLabelCls}>{t('lf.photo2')}</label>
-          <ImageUploadField value={values.photo_url_2} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_2: url }))} />
+          <ImageUploadField localOnly={localImages} value={values.photo_url_2} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_2: url }))} />
         </div>
         <div>
           <label className={studioLabelCls}>{t('lf.photo3')}</label>
-          <ImageUploadField value={values.photo_url_3} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_3: url }))} />
+          <ImageUploadField localOnly={localImages} value={values.photo_url_3} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_3: url }))} />
         </div>
         <div>
           <label className={studioLabelCls}>{t('lf.photo4')}</label>
-          <ImageUploadField value={values.photo_url_4} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_4: url }))} />
+          <ImageUploadField localOnly={localImages} value={values.photo_url_4} onUploadingChange={onImageUploadingChange} onChange={(url) => onChange((current) => ({ ...current, photo_url_4: url }))} />
         </div>
       </div>
 
