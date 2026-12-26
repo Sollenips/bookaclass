@@ -7,7 +7,7 @@ import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand, Film, PenLine } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand, Film, PenLine, Camera } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 import { Hero } from '@/components/Hero';
@@ -63,6 +63,7 @@ type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | '
 
 const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Palette,
+  Photography: Camera, Psychology: Brain, Arts: Palette,
   Cinema: Film, 'Creative Writing': PenLine,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,

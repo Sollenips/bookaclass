@@ -154,6 +154,10 @@ test('robotics is available in school, interest and lesson categories', () => {
 
 test('seminar topics are discoverable and available as lesson categories', () => {
   for (const [title, topic, label] of [
+    ['Φωτογραφία', 'Photography', 'Φωτογραφία'],
+    ['Ψυχολογία', 'Psychology', 'Ψυχολογία'],
+    ['Art Therapy', 'Psychology', 'Ψυχολογία'],
+    ['Ιστορία Σύγχρονης Τέχνης', 'Arts', 'Τέχνη'],
     ['Μοντάζ', 'Cinema', 'Κινηματογράφος'],
     ['Ιστορία Κινηματογράφου', 'Cinema', 'Κινηματογράφος'],
     ['Ορθοφωνία', 'Theater', 'Θέατρο'],
@@ -169,5 +173,5 @@ test('seminar topics are discoverable and available as lesson categories', () =>
     assert.equal(matchesClassCategory({ ...lesson, category: 'Music' }, label), false);
     assert.equal(matchesClassCategory({ ...lesson, category: topic }, label), true);
   }
-  assert.equal(categoryTileForClass({ title: 'Ψυχολογία', category: 'Seminars' }), 'Seminars');
+  assert.equal(categoryTileForClass({ title: 'Podcast & Ραδιόφωνο', category: 'Seminars' }), 'Seminars');
 });

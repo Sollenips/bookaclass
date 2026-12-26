@@ -39,6 +39,7 @@ const categoryAliases = new Map<string, string>([
     'Foreign Languages': 'Languages', 'Ξένες γλώσσες': 'Languages',
     'Martial Art': 'Martial Arts', 'Πολεμικές Τέχνες': 'Martial Arts',
     'Κινηματογράφος': 'Cinema', 'Film': 'Cinema', 'Δημιουργική γραφή': 'Creative Writing',
+    'Φωτογραφία': 'Photography', 'Ψυχολογία': 'Psychology', 'Τέχνη': 'Arts',
     'Θέατρο': 'Theater', 'Σεμινάρια': 'Seminars',
     'Πολυχώρος': MULTIPURPOSE_VENUE,
     'Μέση Εκπαίδευση': 'Secondary Education', 'Theatre': 'Theater',
@@ -79,6 +80,9 @@ export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'tit
 }
 
 const seminarTopics = [
+  ['Photography', /φωτογραφ|photograph/u],
+  ['Psychology', /ψυχολογ|psycholog|art therapy|εικαστικη θεραπεια/u],
+  ['Arts', /συγχρονησ? τεχνη|ιστορια τεχνη|επιμελεια εκθεσ|contemporary art|art history|exhibition curat/u],
   ['Cinema', /κινηματογραφ|μονταζ|ντοκιμαντερ|σκηνοθεσ|σεναρι|cinema|documentary|video editing|directing|screenwriting|filmmaking/u],
   ['Theater', /θεατρ|υποκριτικ|ορθοφων|σκηνογραφ|theater|theatre|acting|scenography/u],
   ['Creative Writing', /δημιουργικη γραφη|ποιηση|στιχουργ|συγγραφ|creative writing|poetry|songwriting/u],

@@ -43,7 +43,7 @@ export function currentCategory(category: string) {
   if (category === 'Messy Play') return 'Sensory Play';
   return category;
 }
-const SEMINAR_TOPICS = ['Cinema', 'Creative Writing'] as const;
+const SEMINAR_TOPICS = ['Cinema', 'Creative Writing', 'Photography', 'Psychology', 'Arts'] as const;
 
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,
