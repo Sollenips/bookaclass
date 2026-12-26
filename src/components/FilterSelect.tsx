@@ -4,7 +4,7 @@ import { Bot, Amphora, Hand } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import {
   Check, ChevronDown, LayoutGrid, Swords, Music2, Footprints, Palette, Sparkles, Waves,
-  Camera, Brain, Film, PenLine, Languages, Dribbble, Dumbbell, Drama, Pencil, GraduationCap, BookOpen, Zap,
+  Camera, Brain, PenLine, Languages, Dribbble, Dumbbell, Drama, Pencil, GraduationCap, BookOpen, Zap, BookOpenText, Clapperboard, CookingPot, Paintbrush, Landmark,
   type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
@@ -22,11 +22,11 @@ const TennisRacket = forwardRef<SVGSVGElement, LucideProps>(function TennisRacke
   );
 });
 const categoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
-  Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Palette, Chess: LayoutGrid, Sports: Dumbbell,
+  Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Paintbrush, Chess: LayoutGrid, Sports: Dumbbell,
   all: LayoutGrid, 'Martial Arts': Swords, Music: Music2, Dance: Footprints, Art: Palette,
   Yoga: Sparkles, Swimming: Waves, Languages, Tennis: TennisRacket, Basketball: Dribbble,
-  Photography: Camera, Psychology: Brain, Arts: Palette,
-  Cinema: Film, 'Creative Writing': PenLine,
+  Photography: Camera, Psychology: Brain, History: Landmark, Arts: Landmark,
+  Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
   Gym: Dumbbell, Theater: Drama, Football: FootballBall, Seminars: GraduationCap,
   'Secondary Education': Pencil, Boxing: BoxingGloves,
   Robotics: Bot,

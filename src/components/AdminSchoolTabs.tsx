@@ -91,8 +91,8 @@ export function ClassesTab({
             return (
               <div key={cls.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex">
                 <div className="w-24 h-24 flex-shrink-0 bg-stone-100">
-                  {cls.store?.image_url || cls.image_url ? (
-                    <AdminPhotoPreview value={(cls.store?.image_url || cls.image_url)!} label={cls.title} compact />
+                  {cls.image_url || cls.store?.image_url ? (
+                    <AdminPhotoPreview value={(cls.image_url || cls.store?.image_url)!} label={cls.title} compact />
                   ) : null}
                 </div>
                 <div className="flex-1 p-3.5 flex flex-col justify-between">

@@ -39,11 +39,12 @@ const ACTIVITY_CATEGORIES = [
 export const CATEGORIES = [...ACTIVITY_CATEGORIES] as const;
 export type Category = (typeof CATEGORIES)[number];
 export function currentCategory(category: string) {
+  if (category === 'Arts') return 'History';
   if (category === 'Clay') return 'Ceramics';
   if (category === 'Messy Play') return 'Sensory Play';
   return category;
 }
-const SEMINAR_TOPICS = ['Cinema', 'Creative Writing', 'Photography', 'Psychology', 'Arts'] as const;
+const SEMINAR_TOPICS = ['Cinema', 'Creative Writing', 'Photography', 'Psychology', 'History'] as const;
 
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,

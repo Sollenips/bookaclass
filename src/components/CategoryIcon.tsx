@@ -1,9 +1,11 @@
 import type { SVGProps } from 'react';
-import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves, Amphora, Hand } from 'lucide-react';
+import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves, Amphora, Hand, BookOpenText, PenLine, Clapperboard, Camera, CookingPot, Paintbrush, Landmark } from 'lucide-react';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 
 const icons = {
-  ceramics: Amphora, 'sensory play': Hand, 'fine arts': Palette,
+  ceramics: Amphora, 'sensory play': Hand, 'fine arts': Paintbrush,
+  storytime: BookOpenText, 'creative writing': PenLine, cinema: Clapperboard,
+  psychology: Brain, photography: Camera, cooking: CookingPot, history: Landmark, arts: Landmark,
   art: Palette, painting: Palette, theater: Drama, theatre: Drama, languages: Languages,
   'foreign languages': Languages, 'secondary education': Pencil, robotics: Bot,
   'martial arts': Swords, 'kick boxing': BoxingGloves, boxing: BoxingGloves,

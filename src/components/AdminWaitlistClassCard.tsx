@@ -15,7 +15,7 @@ export function AdminWaitlistClassCard({ lesson, school, count, selected, onSele
 }) {
   const { t, lang, tCat, tArea } = useI18n();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const cover = school?.image_url || lesson?.image_url;
+  const cover = lesson?.image_url || school?.image_url;
   const color = CATEGORY_COLORS[lesson?.category ?? ''] ?? 'bg-stone-100 text-stone-700';
   return <article className={`overflow-hidden rounded-xl border bg-white shadow-sm ${selected ? 'border-teal-500' : 'border-stone-200'}`}>
     <div className="relative flex h-28 items-center justify-center bg-stone-100">

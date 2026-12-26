@@ -253,7 +253,7 @@ const dict: Dict = {
   'cat.Cinema': { en: 'Cinema', el: 'Κινηματογράφος' },
   'cat.Photography': { en: 'Photography', el: 'Φωτογραφία' },
   'cat.Psychology': { en: 'Psychology', el: 'Ψυχολογία' },
-  'cat.Arts': { en: 'Arts', el: 'Τέχνη' },
+  'cat.History': { en: 'History', el: 'Ιστορία' },
   'cat.Creative Writing': { en: 'Creative Writing', el: 'Δημιουργική γραφή' },
   'cat.Theater': { en: 'Theater', el: 'Θέατρο' },
   'cat.Football': { en: 'Football', el: 'Ποδόσφαιρο' },

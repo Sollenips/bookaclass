@@ -157,7 +157,7 @@ test('seminar topics are discoverable and available as lesson categories', () =>
     ['Φωτογραφία', 'Photography', 'Φωτογραφία'],
     ['Ψυχολογία', 'Psychology', 'Ψυχολογία'],
     ['Art Therapy', 'Psychology', 'Ψυχολογία'],
-    ['Ιστορία Σύγχρονης Τέχνης', 'Arts', 'Τέχνη'],
+    ['Ιστορία Σύγχρονης Τέχνης', 'History', 'Ιστορία'],
     ['Μοντάζ', 'Cinema', 'Κινηματογράφος'],
     ['Ιστορία Κινηματογράφου', 'Cinema', 'Κινηματογράφος'],
     ['Ορθοφωνία', 'Theater', 'Θέατρο'],

@@ -117,32 +117,46 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
   }, [fetchData]);
 
   useEffect(() => {
-    if (tab !== 'studios') return;
     let cancelled = false;
     let refreshing = false;
-    const refreshSchools = async () => {
-      if (document.hidden || refreshing) return;
+    let pending = false;
+    const refresh = async () => {
+      if (document.hidden) return;
+      if (refreshing) { pending = true; return; }
       refreshing = true;
       try {
-        const result = await supabase.rpc('admin_list_stores');
-        const schools = result.error?.code === 'PGRST202'
+        const [classesResult, storesResult] = await Promise.all([
+          supabase.from('classes').select(`*, store:stores(${STORE_DISPLAY_FIELDS})`).is('archived_at', null).order('created_at', { ascending: false }),
+          supabase.rpc('admin_list_stores'),
+        ]);
+        const schools = storesResult.error?.code === 'PGRST202'
           ? await supabase.from('stores').select(STORE_DISPLAY_FIELDS).order('created_at', { ascending: true })
-          : result;
-        if (!cancelled && schools.data && !schools.error) setStores(schools.data as Store[]);
+          : storesResult;
+        if (!cancelled) {
+          if (classesResult.data && !classesResult.error) setClasses(classesResult.data as ClassItem[]);
+          if (schools.data && !schools.error) setStores(schools.data as Store[]);
+        }
       } finally {
         refreshing = false;
+        if (pending && !cancelled) { pending = false; void refresh(); }
       }
     };
-    void refreshSchools();
-    const timer = window.setInterval(() => void refreshSchools(), 30_000);
-    const onVisible = () => { if (!document.hidden) void refreshSchools(); };
+    const channel = supabase.channel('admin-dashboard-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'classes' }, () => void refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'stores' }, () => void refresh())
+      .subscribe((status) => { if (status === 'SUBSCRIBED') void refresh(); });
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    const onVisible = () => { if (!document.hidden) void refresh(); };
+    window.addEventListener('focus', onVisible);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      window.removeEventListener('focus', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
+      void supabase.removeChannel(channel);
     };
-  }, [tab]);
+  }, []);
 
   useEffect(() => {
     void fetchRequests();
