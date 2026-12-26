@@ -14,6 +14,7 @@ import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
 import { groupSchools, schoolPhotos, combineSchoolSchedules, locatedSchool } from '@/lib/schoolGroups';
+import { schoolIdFromSearch } from '@/lib/schoolBookingLinks';
 import { LessonComparison } from '@/components/SchoolComparison';
 import { MEMBER_PLANS, useMemberPlan } from '@/lib/memberPlans';
 import { ClassCard } from '@/components/ClassCard';
@@ -168,6 +169,9 @@ function AppContent() {
   const [selectedClassGroup, setSelectedClassGroup] = useState<ClassGroup | null>(null);
   const [filterAge, setFilterAge] = useState('all');
   const [filterSchool, setFilterSchool] = useState<string | null>(null);
+  const [linkedSchoolId] = useState(() => schoolIdFromSearch(window.location.search));
+  const linkedSchoolHandled = useRef(false);
+  const [linkedSchoolMissing, setLinkedSchoolMissing] = useState(false);
 
   const goTo = useCallback((next: View) => {
     setView(next);
@@ -241,6 +245,20 @@ function AppContent() {
   }, [user, view, goTo, authLoading, roleLoading, isMember, isAdmin, ownedStoreId]);
 
   const schoolGroups = useMemo(() => groupSchools(schools, classes), [schools, classes]);
+  useEffect(() => {
+    if (!linkedSchoolId || loading || loadError || linkedSchoolHandled.current) return;
+    linkedSchoolHandled.current = true;
+    const match = [...schoolGroups].find(([, group]) => group.storeIds.has(linkedSchoolId));
+    if (!match) {
+      setLinkedSchoolMissing(true);
+      return;
+    }
+    setFilterSchool(match[0]);
+    setBrowseMode('classes');
+    setLayout('list');
+    goTo('browse');
+    setScrollToResults(true);
+  }, [linkedSchoolId, loading, loadError, schoolGroups, goTo]);
   const selectedSchool = filterSchool === null ? undefined : schoolGroups.get(filterSchool);
   const schoolReviewIds = (ids: Set<string>) => new Set([
     ...ids,
@@ -418,6 +436,12 @@ function AppContent() {
 
   const schoolListFilters = useRef<{ search: string; area: string; category: string; age: string } | null>(null);
   const handleBackToSchools = () => {
+    if (linkedSchoolId) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('school');
+      url.searchParams.delete('via');
+      window.history.replaceState(window.history.state, '', url);
+    }
     const origin = schoolAccountOrigin.current;
     schoolAccountOrigin.current = null;
     if (origin && origin.memberId === user?.id) {
@@ -644,6 +668,9 @@ function AppContent() {
 
   const renderHome = () => (
     <>
+      {linkedSchoolMissing && <p role="status" className="mx-auto max-w-7xl px-4 py-3 text-sm text-stone-700">
+        {lang === 'el' ? 'Η σχολή αυτού του συνδέσμου δεν είναι διαθέσιμη.' : 'The school for this link is unavailable.'}
+      </p>}
       {browseMode !== 'categories' && <Hero
         schoolAreas={schools.map(({ area }) => area).filter((area) => area && area !== 'Other')}
         onSearch={setSearch}

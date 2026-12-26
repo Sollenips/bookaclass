@@ -14,6 +14,7 @@ import { TeacherFormModal } from '@/components/TeacherFormModal';
 import { OwnerClassEditor } from '@/components/OwnerClassEditor';
 import { TeacherStatusBadge } from '@/components/TeacherStatusBadge';
 import { BookaclassShareButton } from '@/components/BookaclassShareButton';
+import { OwnerBookingLinks } from '@/components/OwnerBookingLinks';
 import { OwnerSchoolPhotosModal } from '@/components/OwnerSchoolPhotosModal';
 import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 import { SchoolReviewRating } from '@/components/SchoolReviews';
@@ -281,6 +282,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
               </p>}
             </section>
 
+            <OwnerBookingLinks storeId={store.id} el={el} />
             <div className="order-3 space-y-10 lg:order-none">
             {(branches === null || branches.length > 0) && (
               <details className="group rounded-2xl border border-teal-100 bg-white p-4 sm:p-5">
