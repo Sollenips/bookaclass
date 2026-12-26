@@ -7,7 +7,7 @@ import { ANY_DAY, expandScheduleDays, scheduleDays, type ScheduleDayTimes } from
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Loader2, AlertCircle, X } from 'lucide-react';
 import { supabase, sendSchoolOwnerInvitation, STORE_DISPLAY_FIELDS, type ClassItem, type Store, type Booking, type PreRegistration } from '@/lib/supabase';
-import { CATEGORIES, categoryOptionLabel, currentCategory } from '@/lib/constants';
+import { LESSON_CATEGORIES, categoryOptionLabel, currentCategory } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
 import { useAuth } from '@/lib/authContext';
 import { StudioFormModal } from '@/components/StudioFormModal';
@@ -598,6 +598,7 @@ function ClassFormModal({
       title: form.title.trim(),
       description: form.description.trim(),
       category: form.category,
+      category_selected: !cls || form.category !== currentCategory(cls.category ?? '') || cls.category_selected,
       instructor: form.instructor.trim(),
       age_min: parseInt(form.age_min, 10) || 4,
       age_max: form.age_max ? parseInt(form.age_max, 10) : null,
@@ -671,7 +672,7 @@ function ClassFormModal({
             <div>
               <label className={labelCls}>{t('form.category')}</label>
               <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls}>
-                {CATEGORIES.map((cat) => (
+                {LESSON_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>{categoryOptionLabel(cat, tCat(cat))}</option>
                 ))}
               </select>

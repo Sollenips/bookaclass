@@ -7,7 +7,7 @@ import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand, Film, PenLine } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 import { Hero } from '@/components/Hero';
@@ -41,6 +41,7 @@ import {
   classGroup,
   groupClassesByCategory,
   includesSearch,
+  seminarTopicForClass,
   matchesAge,
   matchesClassCategory,
   normalizeSearch,
@@ -62,6 +63,7 @@ type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | '
 
 const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Palette,
+  Cinema: Film, 'Creative Writing': PenLine,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
@@ -299,7 +301,8 @@ function AppContent() {
       if (todayOnly && !isScheduledOnWeekday(cls.weekly_schedule, todayWeekday)) return false;
       const classCategory = categoryForClass(cls);
       const schoolCategory = cls.store?.category;
-      return includesSearch(q, cls.title, cls.instructor, classCategory, cls.store?.name, cls.store?.address,
+      const topic = seminarTopicForClass(cls);
+      return includesSearch(q, cls.title, cls.instructor, classCategory, ...(topic ? [topic, tCat(topic, 'el'), tCat(topic, 'en')] : []), cls.store?.name, cls.store?.address,
         schoolCategory, schoolCategory ? tCat(schoolCategory, 'el') : undefined,
         tCat(classCategory, 'el'), tCat(classCategory, 'en'), cls.store?.area,
         cls.store ? tArea(cls.store.area) : undefined);
@@ -343,10 +346,13 @@ function AppContent() {
       && (matchesSchoolQuery || schoolCategories(entry.category, entry.categories).some((category) =>
         includesSearch(schoolQuery, category, tCat(category, 'el'), tCat(category, 'en')))))) return true;
 
-    return classes.some((cls) => storeIds.has(cls.store_id)
-      && matchesAge(cls, filterAge)
-      && matchesClassCategory(cls, filterCategory)
-      && (matchesSchoolQuery || includesSearch(schoolQuery, cls.title, categoryForClass(cls), tCat(categoryForClass(cls), 'el'), tCat(categoryForClass(cls), 'en'))));
+    return classes.some((cls) => {
+      if (!storeIds.has(cls.store_id) || !matchesAge(cls, filterAge) || !matchesClassCategory(cls, filterCategory)) return false;
+      const category = categoryForClass(cls);
+      const topic = seminarTopicForClass(cls);
+      return matchesSchoolQuery || includesSearch(schoolQuery, cls.title, category, tCat(category, 'el'), tCat(category, 'en'),
+        ...(topic ? [topic, tCat(topic, 'el'), tCat(topic, 'en')] : []));
+    });
   });
 
   const mapSchools = [...schoolGroups].flatMap(([key, group]) => {

@@ -250,6 +250,8 @@ const dict: Dict = {
   'cat.Tennis': { en: 'Tennis', el: 'Τένις' },
   'cat.Basketball': { en: 'Basketball', el: 'Μπάσκετ' },
   'cat.Gym': { en: 'Gym', el: 'Γυμναστήριο' },
+  'cat.Cinema': { en: 'Cinema', el: 'Κινηματογράφος' },
+  'cat.Creative Writing': { en: 'Creative Writing', el: 'Δημιουργική γραφή' },
   'cat.Theater': { en: 'Theater', el: 'Θέατρο' },
   'cat.Football': { en: 'Football', el: 'Ποδόσφαιρο' },
 

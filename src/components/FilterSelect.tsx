@@ -4,7 +4,7 @@ import { Bot, Amphora, Hand } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import {
   Check, ChevronDown, LayoutGrid, Swords, Music2, Footprints, Palette, Sparkles, Waves,
-  Languages, Dribbble, Dumbbell, Drama, Pencil, GraduationCap, BookOpen, Zap,
+  Film, PenLine, Languages, Dribbble, Dumbbell, Drama, Pencil, GraduationCap, BookOpen, Zap,
   type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
@@ -25,6 +25,7 @@ const categoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Palette, Chess: LayoutGrid, Sports: Dumbbell,
   all: LayoutGrid, 'Martial Arts': Swords, Music: Music2, Dance: Footprints, Art: Palette,
   Yoga: Sparkles, Swimming: Waves, Languages, Tennis: TennisRacket, Basketball: Dribbble,
+  Cinema: Film, 'Creative Writing': PenLine,
   Gym: Dumbbell, Theater: Drama, Football: FootballBall, Seminars: GraduationCap,
   'Secondary Education': Pencil, Boxing: BoxingGloves,
   Robotics: Bot,

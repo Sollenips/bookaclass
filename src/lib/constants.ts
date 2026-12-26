@@ -43,13 +43,16 @@ export function currentCategory(category: string) {
   if (category === 'Messy Play') return 'Sensory Play';
   return category;
 }
+const SEMINAR_TOPICS = ['Cinema', 'Creative Writing'] as const;
+
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,
+  ...SEMINAR_TOPICS,
   'Activities', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing',
   'Other',
 ] as const;
 
-export const INTEREST_OPTIONS = [...CATEGORIES, 'Kick Boxing', 'Cross Training'] as const;
+export const INTEREST_OPTIONS = [...CATEGORIES, ...SEMINAR_TOPICS, 'Kick Boxing', 'Cross Training'] as const;
 
 /** Native select options cannot render SVG icons. */
 export function categoryOptionLabel(category: string, label: string) {

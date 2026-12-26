@@ -151,3 +151,23 @@ test('robotics is available in school, interest and lesson categories', () => {
   assert.equal(categoryOptionLabel('Robotics', 'Robotics'), '🤖 Robotics');
   assert.equal(classGroup({ title: 'Robotics', category: 'Robotics', category_selected: true }), 'groupRobotics');
 });
+
+test('seminar topics are discoverable and available as lesson categories', () => {
+  for (const [title, topic, label] of [
+    ['Μοντάζ', 'Cinema', 'Κινηματογράφος'],
+    ['Ιστορία Κινηματογράφου', 'Cinema', 'Κινηματογράφος'],
+    ['Ορθοφωνία', 'Theater', 'Θέατρο'],
+    ['Συγγραφή Θεατρικού Έργου', 'Theater', 'Θέατρο'],
+    ['Στιχουργική', 'Creative Writing', 'Δημιουργική γραφή'],
+  ]) {
+    assert.ok(INTEREST_OPTIONS.includes(topic));
+    assert.ok(LESSON_CATEGORIES.includes(topic));
+    const lesson = { title, category: 'Seminars', category_selected: true };
+    assert.equal(matchesClassCategory(lesson, label), true);
+    assert.equal(matchesClassCategory(lesson, 'Seminars'), true);
+    assert.equal(categoryTileForClass(lesson), topic);
+    assert.equal(matchesClassCategory({ ...lesson, category: 'Music' }, label), false);
+    assert.equal(matchesClassCategory({ ...lesson, category: topic }, label), true);
+  }
+  assert.equal(categoryTileForClass({ title: 'Ψυχολογία', category: 'Seminars' }), 'Seminars');
+});

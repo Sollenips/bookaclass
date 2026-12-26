@@ -38,6 +38,8 @@ const categoryAliases = new Map<string, string>([
     'Clay': 'Ceramics', 'Πηλός': 'Ceramics', 'Κεραμική': 'Ceramics', 'Messy Play': 'Sensory Play', 'Παιχνίδι με υλικά (Messy Play)': 'Sensory Play',
     'Foreign Languages': 'Languages', 'Ξένες γλώσσες': 'Languages',
     'Martial Art': 'Martial Arts', 'Πολεμικές Τέχνες': 'Martial Arts',
+    'Κινηματογράφος': 'Cinema', 'Film': 'Cinema', 'Δημιουργική γραφή': 'Creative Writing',
+    'Θέατρο': 'Theater', 'Σεμινάρια': 'Seminars',
     'Πολυχώρος': MULTIPURPOSE_VENUE,
     'Μέση Εκπαίδευση': 'Secondary Education', 'Theatre': 'Theater',
   }).map(([alias, name]): [string, string] => [normalizedCategory(alias), name]),
@@ -76,12 +78,27 @@ export function categoryForClass(lesson: Pick<ClassSearchItem, 'category' | 'tit
   return canonicalCategory(lesson.category ?? '') || 'Other';
 }
 
+const seminarTopics = [
+  ['Cinema', /κινηματογραφ|μονταζ|ντοκιμαντερ|σκηνοθεσ|σεναρι|cinema|documentary|video editing|directing|screenwriting|filmmaking/u],
+  ['Theater', /θεατρ|υποκριτικ|ορθοφων|σκηνογραφ|theater|theatre|acting|scenography/u],
+  ['Creative Writing', /δημιουργικη γραφη|ποιηση|στιχουργ|συγγραφ|creative writing|poetry|songwriting/u],
+] as const;
+
+export function seminarTopicForClass(lesson: ClassSearchItem) {
+  const category = selectedCategoryForClass(lesson) ?? canonicalCategory(lesson.category ?? '');
+  if (category !== 'Seminars') return undefined;
+  const title = normalizedCategory(lesson.title);
+  return seminarTopics.find(([, pattern]) => pattern.test(title))?.[0];
+}
+
 export function matchesClassCategory(lesson: ClassSearchItem, selectedCategory: string) {
   const selected = normalizedCategory(canonicalCategory(selectedCategory));
   const category = normalizedCategory(categoryForClass(lesson));
   const title = normalizedCategory(lesson.title);
   if (selected === 'all') return true;
   if (selected === normalizedCategory(MULTIPURPOSE_VENUE)) return false;
+  const seminarTopic = seminarTopicForClass(lesson);
+  if (seminarTopic && (selected === 'seminars' || selected === normalizedCategory(seminarTopic))) return true;
   if (selectedCategoryForClass(lesson)) return category === selected;
   if (selected === 'workshops') {
     if (category === 'robotics') return false;
@@ -128,6 +145,8 @@ export function classGroup(lesson: ClassSearchItem): ClassGroup {
 
 export function categoryTileForClass(lesson: ClassSearchItem) {
   const category = categoryForClass(lesson);
+  const seminarTopic = seminarTopicForClass(lesson);
+  if (seminarTopic) return seminarTopic;
   if (category === MULTIPURPOSE_VENUE) return 'Other';
   if (selectedCategoryForClass(lesson)) return category;
   if (category === 'Robotics') return category;
