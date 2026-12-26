@@ -482,6 +482,10 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={editSchool} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{tr('Επεξεργασία σχολής', 'Edit school')}</button>
                   <button type="button" onClick={() => setSchoolPreview(group)} className="rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-800">{tr('Προεπισκόπηση', 'Preview')}</button>
+                  <button type="button" disabled={deletingSchoolId !== null} onClick={() => void handleDeleteStore(group)}
+                    className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
+                    {tr('Κατάργηση σχολής', 'Remove school')}
+                  </button>
                   {group.stores.some(s => !s.published_at) && <button type="button" disabled={approvingStoreId !== null}
                     onClick={() => void handleApproveStore(group)} className="rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-800">{tr('Δημοσίευση σχολής', 'Publish school')}</button>}
                 </div>
