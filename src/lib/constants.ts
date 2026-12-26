@@ -55,9 +55,9 @@ export const LESSON_CATEGORIES = [
 
 export const INTEREST_OPTIONS = [...CATEGORIES, ...SEMINAR_TOPICS, 'Kick Boxing', 'Cross Training'] as const;
 
-/** Native select options cannot render SVG icons. */
+/** Keep category choices as plain text in native selects. */
 export function categoryOptionLabel(category: string, label: string) {
-  return category === 'Robotics' ? `🤖 ${label}` : label;
+  return label || category;
 }
 
 const activityPatterns: Record<string, RegExp> = {

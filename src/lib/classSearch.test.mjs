@@ -148,7 +148,7 @@ test('robotics is available in school, interest and lesson categories', () => {
   for (const options of [CATEGORIES, INTEREST_OPTIONS, LESSON_CATEGORIES]) {
     assert.equal(options.filter((option) => option === 'Robotics').length, 1);
   }
-  assert.equal(categoryOptionLabel('Robotics', 'Robotics'), '🤖 Robotics');
+  assert.equal(categoryOptionLabel('Robotics', 'Robotics'), 'Robotics');
   assert.equal(classGroup({ title: 'Robotics', category: 'Robotics', category_selected: true }), 'groupRobotics');
 });
 

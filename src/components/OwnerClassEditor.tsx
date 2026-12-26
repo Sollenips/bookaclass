@@ -94,17 +94,16 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         p_age_min: updates.age_min,
         p_age_max: updates.age_max,
       };
-      const { data, error: saveError } = mode === 'schedule'
-        ? await supabase.rpc('owner_edit_class_with_photo', {
-          ...details,
-          p_with_companion: withCompanion,
-          p_title: title.trim(),
-          p_category: category && category !== currentCategory(item.category ?? '') ? category : null,
-          p_teacher_id: updates.teacher_id,
-          p_instructor: manualMode ? manualInstructor.trim() : null,
-          p_image_url: imageUrl || null,
-        })
-        : await supabase.rpc('owner_update_class_details', details);
+      const { data, error: saveError } = await supabase.rpc('owner_save_class_synced', {
+        ...details,
+        p_edit_details: mode === 'schedule',
+        p_with_companion: withCompanion,
+        p_title: title.trim(),
+        p_category: category && category !== currentCategory(item.category ?? '') ? category : null,
+        p_teacher_id: updates.teacher_id,
+        p_instructor: manualMode ? manualInstructor.trim() : null,
+        p_image_url: imageUrl || null,
+      });
       if (saveError || !data) {
         setError(t('owner.saveError'));
         return;
@@ -121,7 +120,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
           instructor: data.instructor ?? item.instructor,
         }, data.school_weekly_schedule);
       } else {
-        onSaved({ ...updates, schedule_ages: data.schedule_ages ?? updates.schedule_ages });
+        onSaved({ ...updates, schedule_ages: data.schedule_ages ?? updates.schedule_ages,
+          schedule_key: data.schedule_key }, data.school_weekly_schedule);
       }
     } catch {
       setError(t('owner.saveError'));
