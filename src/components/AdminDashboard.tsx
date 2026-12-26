@@ -195,12 +195,14 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
 
   const handleDeleteClass = async (cls: ClassItem) => {
     if (!confirm(t('admin.confirmDelete'))) return;
-    const { error } = await supabase.from('classes').delete().eq('id', cls.id);
-    if (error) {
-      alert(t('admin.errorSave'));
+    const { data, error } = await supabase.rpc('owner_archive_class', { p_class_id: cls.id });
+    if (error || data !== true) {
+      alert(error ? `${t('admin.errorSave')} (${error.message})` : t('admin.errorSave'));
       return;
     }
     setClasses((prev) => prev.filter((c) => c.id !== cls.id));
+    void fetchData();
+    onPublicationChanged();
     showFlash(t('admin.deleted'));
   };
 

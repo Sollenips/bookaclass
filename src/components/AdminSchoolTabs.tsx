@@ -510,6 +510,8 @@ type SchoolOwnerAccess = {
   store_id: string;
   email: string | null;
   status: 'linked' | 'pending' | 'unconfirmed' | 'reserved';
+  last_sign_in_at: string | null;
+  password_updated_at: string | null;
 };
 
 export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
@@ -544,6 +546,9 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
     unconfirmed: el ? 'Εκκρεμεί επιβεβαίωση email' : 'Email confirmation pending',
     reserved: el ? 'Καταχωρισμένο email' : 'Email registered',
   };
+  const activityDate = new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB', {
+    dateStyle: 'medium', timeStyle: 'short',
+  });
   const ordered = [...schools].sort((a, b) => a.school.name.localeCompare(b.school.name, lang));
   return (
     <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
@@ -583,6 +588,22 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
                         <span className={row.status === 'linked' ? 'rounded-full bg-teal-50 px-2 py-1 text-xs text-teal-800' : 'rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800'}>
                           {labels[row.status]}
                         </span>
+                        {row.status !== 'reserved' && (
+                          <dl className="flex w-full flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
+                            <div>
+                              <dt className="font-medium">{el ? 'Τελευταία σύνδεση' : 'Last sign-in'}</dt>
+                              <dd>{row.last_sign_in_at ? activityDate.format(new Date(row.last_sign_in_at))
+                                : (el ? 'Δεν έχει συνδεθεί' : 'No sign-in recorded')}</dd>
+                            </div>
+                            <div>
+                              <dt className="font-medium">{el ? 'Αλλαγή κωδικού' : 'Password update'}</dt>
+                              <dd className={row.password_updated_at ? 'font-medium text-teal-800' : undefined}>
+                                {row.password_updated_at ? activityDate.format(new Date(row.password_updated_at))
+                                  : (el ? 'Άγνωστο' : 'Unknown')}
+                              </dd>
+                            </div>
+                          </dl>
+                        )}
                       </li>
                     ))}
                   </ul>

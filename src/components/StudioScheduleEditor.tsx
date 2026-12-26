@@ -10,7 +10,6 @@ import { HorizontalScrollArea } from '@/components/HorizontalScrollArea';
 type Props = {
   rows: StudioScheduleRow[];
   newClassId?: string;
-  schoolCategory?: string;
   allowCompanion?: boolean;
   onChange: (next: StudioScheduleRow[]) => void;
 };
@@ -21,7 +20,7 @@ const cellCls =
 
 type EditableField = keyof Omit<StudioScheduleRow, 'id'>;
 
-export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategory, allowCompanion }: Props) {
+export function StudioScheduleEditor({ rows, onChange, newClassId, allowCompanion }: Props) {
   const { t } = useI18n();
   const [newLessonId, setNewLessonId] = useState<string>();
 
@@ -60,7 +59,7 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, schoolCategor
                     {row.note && <p className="mt-1 break-words text-xs text-stone-600">{row.note}</p>}
                   </td>
                   <td className="p-1.5 min-w-[10rem]">
-                    <LessonCategorySelect value={row.category} schoolCategory={schoolCategory} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />
+                    <LessonCategorySelect value={row.category} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top w-[14%]">
                     <ScheduleLessonDayInput value={row.day} previousDay={rows[index - 1]?.day} nextDay={rows[index + 1]?.day}

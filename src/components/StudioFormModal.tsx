@@ -425,7 +425,7 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
           </>}
           <div>
             <label className={studioLabelCls}>{t('form.studioSchedule')}</label>
-            <StudioScheduleEditor allowCompanion={isAdmin && !ownerMode} newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} schoolCategory={form.category} />
+            <StudioScheduleEditor allowCompanion={isAdmin && !ownerMode} newClassId={newClass?.id} rows={scheduleRows} onChange={setScheduleRows} />
             {legacyText && (
               <div className="mt-3">
                 <textarea value={legacyText} onChange={(e) => setLegacyText(e.target.value)} className={studioInputCls} />
