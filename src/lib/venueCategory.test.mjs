@@ -53,6 +53,27 @@ test('new categories appear and multi-purpose venues are removed from forms', as
     });
 
 
+    await context.test('categorizes both copies of a duplicate session while keeping the other age group separate', async () => {
+      const { schoolLessonUpdates } = await server.ssrLoadModule('/src/lib/syncSchoolLessons.ts');
+      const fields = { lesson: 'Θεατρικό Εργαστήρι', day: 'saturday', cost: '0 € / class', availability: 'unlimited' };
+      const before = [
+        { ...fields, time: '13:00-14:00', ages: '4-8' },
+        { ...fields, time: '14:00-15:00', ages: '9-12' },
+      ];
+      const after = before.map((row) => ({ ...row, category: 'Theater' }));
+      const base = { store_id: 'school', published_at: '2026-12-25', title: fields.lesson,
+        capacity: 10, price_eur: 0, duration_minutes: 60 };
+      const early = { ...base, id: 'early', weekly_schedule: 'Sat 13:00-14:00', age_min: 4, age_max: 8 };
+      const late = { ...base, id: 'late', weekly_schedule: 'Sat 14:00-15:00', age_min: 9, age_max: 12 };
+      const duplicate = { ...late, id: 'duplicate', schedule_availability: '' };
+      const classes = [early, late, duplicate];
+      const updates = schoolLessonUpdates(before, after, classes);
+      assert.deepEqual(updates.map(({ id, category, age_min }) => [id, category, age_min]),
+        [['early', 'Theater', 4], ['late', 'Theater', 9], ['duplicate', 'Theater', 9]]);
+      assert.throws(() => schoolLessonUpdates(before, [after[0], { ...after[1], ages: '10-12' }], classes),
+        /Ambiguous lesson/);
+    });
+
     for (const lang of ['el', 'en']) {
       globalThis.window = {};
       Object.defineProperty(globalThis, 'localStorage', {

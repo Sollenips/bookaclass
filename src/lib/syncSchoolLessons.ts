@@ -27,16 +27,21 @@ export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: Submi
     const scheduledMatches = matchedOldPlan ? matches.filter((c) =>
       c.weekly_schedule === matchedOldPlan.weekly_schedule && c.age_min === matchedOldPlan.age_min
       && c.age_max === matchedOldPlan.age_max) : [];
-    const candidates = scheduledMatches.length === 1 ? scheduledMatches
+    // Legacy duplicate listings can represent the same session. Apply a category-only
+    // edit to all of them when the old and new plans identify that session uniquely.
+    const reclassifiesDuplicateSession = !reconcile && scheduledMatches.length > 1
+      && matchedOldPlan && lesson.category !== matchedOldPlan.category
+      && JSON.stringify({ ...lesson, category: undefined }) === JSON.stringify({ ...matchedOldPlan, category: undefined })
+      && scheduledMatches.every((c) => c.store_id === scheduledMatches[0].store_id);
+    const matchesBySchedule = scheduledMatches.length === 1 || reclassifiesDuplicateSession;
+    const candidates = matchesBySchedule ? scheduledMatches
       : matches.length === 1 && plans.length === 1 ? matches
       : matches.filter((c) => c.age_min === lesson.age_min && c.age_max === lesson.age_max);
-    if (candidates.length !== 1 || (scheduledMatches.length !== 1 && plans.length > 1
+    if ((!reclassifiesDuplicateSession && candidates.length !== 1) || (!matchesBySchedule && plans.length > 1
       && plans.filter((p) => p.age_min === lesson.age_min && p.age_max === lesson.age_max).length !== 1)) {
       throw new Error('Ambiguous lesson: ' + lesson.title);
     }
-    const existing = candidates[0];
-    if (updates.some((u) => u.id === existing.id)) throw new Error('Ambiguous lesson: ' + lesson.title);
-    const old = (scheduledMatches.length === 1 ? matchedOldPlan : undefined) ?? (oldPlans.length === 1
+    const old = (matchesBySchedule ? matchedOldPlan : undefined) ?? (oldPlans.length === 1
       ? oldPlans[0]
       : oldPlans.find((p) => p.age_min === lesson.age_min && p.age_max === lesson.age_max));
     if (!old && !reconcile) throw new Error('Ambiguous lesson: ' + lesson.title);
@@ -44,21 +49,24 @@ export function schoolLessonUpdates(before: SubmittedScheduleRow[], after: Submi
     const agesChanged = reconcile || old?.submitted.ages !== lesson.submitted.ages;
     const costChanged = reconcile || old?.submitted.cost !== lesson.submitted.cost;
     const capacityChanged = reconcile || old?.submitted.availability !== lesson.submitted.availability;
-    const merged = { ...lesson, submitted: {
-      ages: agesChanged ? lesson.submitted.ages : existing.schedule_ages ?? old?.submitted.ages ?? '',
-      cost: costChanged ? lesson.submitted.cost : existing.schedule_cost ?? old?.submitted.cost ?? '',
-      availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old?.submitted.availability ?? '',
-    } };
-    updates.push({
-      ...(lesson.category ? { category: lesson.category } : {}),
-      id: existing.id, title: existing.title, ...scheduledClassFields(existing.store_id, merged),
-      weekly_schedule: scheduleChanged ? lesson.weekly_schedule || '-' : existing.weekly_schedule || '-',
-      capacity: capacityChanged ? lesson.capacity : existing.capacity,
-      age_min: agesChanged ? lesson.age_min : existing.age_min,
-      age_max: agesChanged ? lesson.age_max : existing.age_max,
-      price_eur: costChanged ? lesson.price_eur : Number(existing.price_eur),
-      duration_minutes: scheduleChanged ? lesson.duration_minutes : existing.duration_minutes,
-    });
+    for (const existing of candidates) {
+      if (updates.some((u) => u.id === existing.id)) throw new Error('Ambiguous lesson: ' + lesson.title);
+      const merged = { ...lesson, submitted: {
+        ages: agesChanged ? lesson.submitted.ages : existing.schedule_ages ?? old?.submitted.ages ?? '',
+        cost: costChanged ? lesson.submitted.cost : existing.schedule_cost ?? old?.submitted.cost ?? '',
+        availability: capacityChanged ? lesson.submitted.availability : existing.schedule_availability ?? old?.submitted.availability ?? '',
+      } };
+      updates.push({
+        ...(lesson.category ? { category: lesson.category } : {}),
+        id: existing.id, title: existing.title, ...scheduledClassFields(existing.store_id, merged),
+        weekly_schedule: scheduleChanged ? lesson.weekly_schedule || '-' : existing.weekly_schedule || '-',
+        capacity: capacityChanged ? lesson.capacity : existing.capacity,
+        age_min: agesChanged ? lesson.age_min : existing.age_min,
+        age_max: agesChanged ? lesson.age_max : existing.age_max,
+        price_eur: costChanged ? lesson.price_eur : Number(existing.price_eur),
+        duration_minutes: scheduleChanged ? lesson.duration_minutes : existing.duration_minutes,
+      });
+    }
   }
   return updates;
 }
