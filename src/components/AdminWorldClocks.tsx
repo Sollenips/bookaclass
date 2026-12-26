@@ -5,8 +5,9 @@ const cities = [
   { el: 'Λονδίνο', en: 'London', zone: 'Europe/London', landmark: 'london' },
   { el: 'Νέα Υόρκη', en: 'New York', zone: 'America/New_York', landmark: 'newyork' },
   { el: 'Ντουμπάι', en: 'Dubai', zone: 'Asia/Dubai', landmark: 'dubai' },
-  { el: 'Σενζέν', en: 'Shenzhen', zone: 'Asia/Shanghai', landmark: 'shenzhen' },
+  { el: 'Σαγκάη', en: 'Shanghai', zone: 'Asia/Shanghai', landmark: 'shanghai' },
   { el: 'Σίδνεϊ', en: 'Sydney', zone: 'Australia/Sydney', landmark: 'sydney' },
+  { el: 'Ρίο ντε Τζανέιρο', en: 'Rio de Janeiro', zone: 'America/Sao_Paulo', landmark: 'rio' },
 ] as const;
 
 function useClock() {
@@ -27,8 +28,16 @@ export function AdminDate({ greek }: { greek: boolean }) {
 
 function Landmark({ city }: { city: typeof cities[number]['landmark'] }) {
   switch (city) {
-    case 'shenzhen':
-      return <g><path d="M27 71h78M52 69V44l5-8 3-17 5-10 5 10 3 17 5 8v25M60 19h10m-13 17h16m-21 8h26m-26 8h26m-20 8h15M36 69V51h10v18m37 0V46h9v23m4 0V56h7v13" /></g>;
+    case 'shanghai':
+      return <g>
+        <path d="M27 71h77M61 70V50m8 0v20M58 70l4-22m10 22-4-22M64 34V22m2 0V12M64 41v-2M36 70V57h11v13m34 0V44l5-8 5 8v26m4 0V53h7v17" />
+        <circle cx="65" cy="36" r="3" /><circle cx="65" cy="46" r="5" />
+      </g>;
+    case 'rio':
+      return <g>
+        <path d="M27 72q13-4 22-11 5-4 10-3m12 0q8 2 15 9m-3 3q5-7 11-7 5 0 11 7M57 60h16v5H57zM62 59l1-17-15-6v-4l14 3h6l14-3v4l-15 6 1 17" />
+        <circle cx="65" cy="31" r="3" />
+      </g>;
     case 'sydney':
       return <g><path d="M25 69h82M32 65h70l-5 5H38l-6-5Zm5-2q3-18 17-28-3 17 3 28m-2 0q1-25 16-39-5 22 4 39m-2 0q5-22 20-31-7 18 2 31m-6 0q5-14 17-19-4 12 0 19" /></g>;
     case 'athens':

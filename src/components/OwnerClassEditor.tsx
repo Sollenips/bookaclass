@@ -1,3 +1,6 @@
+import { ImageUploadField } from '@/components/ImageUploadField';
+import { LessonCategorySelect } from '@/components/LessonCategorySelect';
+import { currentCategory } from '@/lib/constants';
 import { Fragment, useState, type FormEvent } from 'react';
 import { isUnlimitedCapacity, UNLIMITED_CAPACITY } from '@/lib/availability';
 import { parseLessonCost, scheduleAgeDetails } from '@/lib/listingForm';
@@ -6,8 +9,9 @@ import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 import { addOwnerTimeForDay, ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
-type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'image_url' | 'title' | 'category' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
+type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>
+  & Partial<Pick<ClassItem, 'title' | 'category' | 'category_selected' | 'schedule_key' | 'image_url'>>;
 const times = Array.from({ length: 24 * 4 }, (_, index) => {
   const minutes = index * 15;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -19,9 +23,13 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   schoolName: string;
   teachers: Teacher[];
   mode: 'schedule' | 'price';
-  onSaved: (changes: ClassChanges) => void;
+  onSaved: (changes: ClassChanges, schoolSchedule?: string | null) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [imageUrl, setImageUrl] = useState(item.image_url ?? '');
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [title, setTitle] = useState(item.title);
+  const [category, setCategory] = useState(() => currentCategory(item.category ?? ''));
   const [slots, setSlots] = useState(() => parseOwnerSchedule(item.weekly_schedule ?? '', item.duration_minutes));
   const [scheduleEdited, setScheduleEdited] = useState(false);
   const [unlimited, setUnlimited] = useState(isUnlimitedCapacity(item.capacity));
@@ -36,9 +44,13 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   const [error, setError] = useState('');
   const [description, setDescription] = useState(() => getClassSpecificDescription(item.description, schoolDescription) ?? '');
   const [teacherId, setTeacherId] = useState(item.teacher_id ?? '');
+  const [manualInstructor, setManualInstructor] = useState(() => !item.teacher_id && item.instructor && item.instructor !== schoolName ? item.instructor : '');
+  const [manualMode, setManualMode] = useState(() => Boolean(!item.teacher_id && item.instructor && item.instructor !== schoolName));
+  const validInstructor = !manualMode || (manualInstructor.trim().length > 0 && manualInstructor.trim().length <= 160);
 
   const nextCapacity = unlimited ? UNLIMITED_CAPACITY : Number(capacity);
   const nextPrice = Number(priceAmount.replace(',', '.'));
+  const validTitle = title.trim().length > 0 && title.trim().length <= 160;
   const validCapacity = unlimited || (capacity.trim() !== '' && Number.isInteger(nextCapacity)
     && nextCapacity >= 0 && nextCapacity < UNLIMITED_CAPACITY);
   const nextAgeMin = Number(ageMin);
@@ -55,7 +67,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || (mode === 'schedule' && (!validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
+    if (saving || uploadingImage || (mode === 'schedule' && (!validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
     setSaving(true);
     setError('');
     try {
@@ -69,10 +81,10 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         capacity: mode === 'schedule' ? nextCapacity : item.capacity,
         price_eur: mode === 'price' ? nextPrice : item.price_eur,
         schedule_cost: mode === 'price' ? `${priceAmount.trim().replace(',', '.')} / ${priceUnit}` : item.schedule_cost,
-        teacher_id: mode === 'schedule' ? teacherId || null : item.teacher_id ?? null,
-        instructor: mode === 'schedule' ? teachers.find((teacher) => teacher.id === teacherId)?.name ?? schoolName : item.instructor,
+        teacher_id: mode === 'schedule' ? (manualMode ? null : teacherId || null) : item.teacher_id ?? null,
+        instructor: mode === 'schedule' ? (manualMode ? manualInstructor.trim() : teachers.find((teacher) => teacher.id === teacherId)?.name ?? schoolName) : item.instructor,
       };
-      const { data, error: saveError } = await supabase.rpc('owner_update_class_details', {
+      const details = {
         p_class_id: item.id,
         p_weekly_schedule: updates.weekly_schedule,
         p_capacity: updates.capacity,
@@ -81,23 +93,36 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         p_description: updates.description ?? '',
         p_age_min: updates.age_min,
         p_age_max: updates.age_max,
-        ...(mode === 'schedule' ? { p_with_companion: withCompanion } : {}),
-      });
+      };
+      const { data, error: saveError } = mode === 'schedule'
+        ? await supabase.rpc('owner_edit_class_with_photo', {
+          ...details,
+          p_with_companion: withCompanion,
+          p_title: title.trim(),
+          p_category: category && category !== currentCategory(item.category ?? '') ? category : null,
+          p_teacher_id: updates.teacher_id,
+          p_instructor: manualMode ? manualInstructor.trim() : null,
+          p_image_url: imageUrl || null,
+        })
+        : await supabase.rpc('owner_update_class_details', details);
       if (saveError || !data) {
         setError(t('owner.saveError'));
         return;
       }
-      if (mode === 'schedule' && (updates.teacher_id !== (item.teacher_id ?? null))) {
-        const { error: teacherError } = await supabase.rpc('owner_assign_class_teacher', {
-          p_class_id: item.id,
-          p_teacher_id: updates.teacher_id,
-        });
-        if (teacherError) {
-          setError(t('owner.saveError'));
-          return;
-        }
+      if (mode === 'schedule') {
+        onSaved({
+          ...updates,
+          image_url: data.image_url,
+          title: data.title,
+          category: data.category,
+          category_selected: data.category_selected,
+          schedule_key: data.schedule_key,
+          schedule_ages: data.schedule_ages ?? updates.schedule_ages,
+          instructor: data.instructor ?? item.instructor,
+        }, data.school_weekly_schedule);
+      } else {
+        onSaved({ ...updates, schedule_ages: data.schedule_ages ?? updates.schedule_ages });
       }
-      onSaved({ ...updates, schedule_ages: data.schedule_ages ?? updates.schedule_ages });
     } catch {
       setError(t('owner.saveError'));
     } finally {
@@ -109,6 +134,22 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
     <form onSubmit={(event) => void save(event)} className="space-y-3 rounded-xl bg-stone-50 p-3 sm:p-4">
       {mode === 'schedule' ? (
         <>
+          <div>
+            <p className="mb-1 text-sm font-medium text-stone-700">{lang === 'el' ? 'Φωτογραφία μαθήματος' : 'Class photo'}</p>
+            <ImageUploadField value={imageUrl} onChange={setImageUrl} onUploadingChange={setUploadingImage} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm font-medium text-stone-700">
+              {t('form.title')}
+              <input required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)}
+                className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+            </label>
+            <label className="text-sm font-medium text-stone-700">
+              {t('sched.category')}
+              <LessonCategorySelect value={category} onChange={setCategory}
+                className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+            </label>
+          </div>
           <label className="block text-sm font-medium text-stone-700">
             {t('owner.classDescription')}
             <textarea
@@ -126,12 +167,22 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
           </label>
           <label className="block text-sm font-medium text-stone-700">
             {t('owner.classInstructor')} <span className="font-normal text-stone-400">({t('teachers.optional')})</span>
-            <select value={teacherId} onChange={(event) => setTeacherId(event.target.value)}
+            <select value={manualMode ? 'manual' : teacherId} onChange={(event) => {
+              setManualMode(event.target.value === 'manual');
+              setTeacherId(event.target.value === 'manual' ? '' : event.target.value);
+            }}
               className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal">
               <option value="">{t('owner.noInstructor')}</option>
+              <option value="manual">{lang === 'el' ? 'Χειροκίνητη εισαγωγή ονόματος' : 'Enter a name manually'}</option>
               {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name}</option>)}
             </select>
           </label>
+          {manualMode && <label className="block text-sm font-medium text-stone-700">
+            {lang === 'el' ? 'Όνομα εκπαιδευτή' : 'Instructor name'}
+            <input required maxLength={160} value={manualInstructor}
+              onChange={(event) => setManualInstructor(event.target.value)}
+              className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+          </label>}
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium text-stone-700">{t('owner.daysAndTimes')}</legend>
             {slots.map((slot, index) => (
@@ -240,7 +291,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
       )}
 
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <button type="submit" disabled={saving || (mode === 'schedule' && (!validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)}
+      <button type="submit" disabled={saving || uploadingImage || (mode === 'schedule' && (!validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)}
         className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
         {t('form.save')}
       </button>

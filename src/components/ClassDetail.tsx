@@ -34,7 +34,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
   const { t, tCat, tArea, lang } = useI18n();
   const store = cls.store;
   const classDescription = getClassSpecificDescription(cls.description, store?.description);
-  const cover = schoolCover || cls.image_url;
+  const cover = cls.image_url || schoolCover;
   const categoryColor = CATEGORY_COLORS[cls.category] ?? 'bg-stone-100 text-stone-700';
   const savedAges = cls.schedule_ages ?? '';
   const ageLabel = scheduleAgeDetails(savedAges).withCompanion ? formatScheduleAges(savedAges, t('sched.withCompanion')) : cls.age_max

@@ -165,7 +165,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
           {!cls.published_at && <span className="self-start rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
             {lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}
           </span>}
-          {cls.schedule_key ? <ScheduledClassCard preview school={cls.store ?? store} category={categoryForClass(cls)} cover={schoolPhotos([cls.store ?? store])[0] ?? cover} schedule={schedule}
+          {cls.schedule_key ? <ScheduledClassCard preview school={cls.store ?? store} category={categoryForClass(cls)} cover={cls.image_url || schoolPhotos([cls.store ?? store])[0] || cover} schedule={schedule}
             classDescription={cls.description} monthlyPackages={cls.monthly_packages} reviewSummary={reviewSummary}
             lesson={{ title: cls.title, weekly_schedule: cls.weekly_schedule, capacity: cls.capacity, submitted: {
               ages: cls.schedule_ages || (cls.age_max == null ? `${cls.age_min}+` : `${cls.age_min}–${cls.age_max}`),
@@ -173,7 +173,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
               availability: cls.schedule_availability || String(cls.capacity),
             } }}
             onSelect={() => onSelect(cls)} onTrial={noBooking} onAction={async () => false} />
-            : <ClassCard preview cls={cls} cover={schoolPhotos([cls.store ?? store])[0] ?? cover} schedule={schedule} reviewSummary={reviewSummary}
+            : <ClassCard preview cls={cls} cover={cls.image_url || schoolPhotos([cls.store ?? store])[0] || cover} schedule={schedule} reviewSummary={reviewSummary}
                 onSelect={() => onSelect(cls)} onTrial={noBooking} onEnroll={noBooking} onWaitlist={noBooking} />}
         </div>;
       })}

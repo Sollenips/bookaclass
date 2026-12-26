@@ -435,7 +435,8 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                           </div>
                         </div>
                         {open && <div id={`class-changes-${item.id}`} className="mt-3 border-t border-stone-100 pt-3">
-                          <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} schoolName={store.name} teachers={teachers} onSaved={(updates) => {
+                          <OwnerClassEditor mode="schedule" item={item} schoolDescription={store.description} schoolName={store.name} teachers={teachers} onSaved={(updates, schoolSchedule) => {
+                            if (schoolSchedule !== undefined) setStore((current) => current ? { ...current, weekly_schedule: schoolSchedule } : current);
                             setClasses((current) => current?.map((row) => row.id === item.id ? { ...row, ...updates } : row) ?? null);
                             setEditingAvailability(null);
                             showFlash(t('owner.classUpdated'));

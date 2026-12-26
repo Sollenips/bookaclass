@@ -27,7 +27,7 @@ type Props = {
 
 export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTrial, onEnroll, onWaitlist, preview = false }: Props) {
   const { t, tCat, tArea, lang } = useI18n();
-  const imageUrl = cover ?? cls.image_url;
+  const imageUrl = cls.image_url || cover;
   const category = categoryForClass(cls);
   const categoryColor = CATEGORY_COLORS[category] ?? 'bg-stone-100 text-stone-700';
   const savedAges = cls.schedule_ages ?? '';

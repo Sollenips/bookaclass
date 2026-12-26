@@ -516,7 +516,7 @@ function AppContent() {
         schedule={schedule}
         school={school}
         category={categoryForClass(cls)}
-        cover={classSchoolCovers.get(cls.store_id)}
+        cover={cls.image_url || classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
         reviewSummary={reviewSummary}
         classDescription={cls.description}
@@ -539,7 +539,7 @@ function AppContent() {
         schedule={schedule}
         cls={cls}
         reviewSummary={reviewSummary}
-        cover={classSchoolCovers.get(cls.store_id)}
+        cover={cls.image_url || classSchoolCovers.get(cls.store_id)}
         onSelect={handleSelectClass}
         onTrial={(c) => handleStartRequest(c, 'trial')}
         onEnroll={(c) => handleStartRequest(c, 'enrollment')}
