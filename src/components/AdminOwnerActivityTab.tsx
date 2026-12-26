@@ -103,8 +103,8 @@ function WeeklyScheduleValue({ value, el, t, storeId }: { value: string | null; 
   </div>;
 }
 
-export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool }: {
-  seenKey: string; onRead: () => void; onEditSchool: (storeId: string) => void;
+export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool, storeIds }: {
+  seenKey: string; onRead: () => void; onEditSchool: (storeId: string) => void; storeIds?: Set<string>;
 }) {
   const { lang, t } = useI18n();
   const el = lang === 'el';
@@ -125,14 +125,14 @@ export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool }: {
     const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 30_000);
     return () => window.clearInterval(timer);
   }, [attempt, load]);
-  const [history, setHistory] = useState(false);
+  const [history, setHistory] = useState(Boolean(storeIds));
   const [seenAt, setSeenAt] = useState(() => {
     try { return Date.parse(localStorage.getItem(seenKey) ?? '') || 0; }
     catch { return 0; }
   });
   const recentUnread = (rows ?? []).filter(({ created_at }) =>
     Date.parse(created_at) > seenAt && Date.parse(created_at) >= Date.now() - 86_400_000);
-  const visibleRows = history ? rows ?? [] : recentUnread;
+  const visibleRows = (history ? rows ?? [] : recentUnread).filter(row => !storeIds || storeIds.has(row.store_id));
   const fieldLabel = (field: string) => labels[field]?.[el ? 'el' : 'en'] ?? field;
   const timeLabel = (value: string) => new Date(value).toLocaleString(el ? 'el-GR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Athens' });
   const schoolGroups = [...visibleRows.reduce((groups, row) => {
@@ -155,7 +155,7 @@ export function AdminOwnerActivityTab({ seenKey, onRead, onEditSchool }: {
       <button type="button" aria-pressed={history} className="rounded-lg border bg-white px-3 py-2 text-sm text-teal-800" onClick={() => setHistory(!history)}>
         {history ? (el ? 'Πρόσφατες αδιάβαστες' : 'Recent unread') : (el ? 'Ιστορικό αλλαγών' : 'Change history')}
       </button>
-      {recentUnread.length > 0 && !history && (
+      {!storeIds && recentUnread.length > 0 && !history && (
         <button type="button" className="rounded-lg border bg-white px-3 py-2 text-sm text-teal-800" onClick={() => {
           const latest = Math.max(...recentUnread.map((row) => Date.parse(row.created_at)));
           try { localStorage.setItem(seenKey, new Date(latest).toISOString()); } catch { /* storage may be unavailable */ }

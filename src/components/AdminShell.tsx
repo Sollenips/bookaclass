@@ -41,6 +41,16 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'enrollments', label: tr('Εγγραφές', 'Enrollments'), icon: ClipboardList },
     { key: 'settings', label: tr('Ρυθμίσεις λογαριασμού', 'Account settings'), icon: Settings },
   ] as const;
+  const sections: Record<AdminTab, AdminTab> = {
+    overview: 'overview', live: 'live', requests: 'requests', reviews: 'reviews',
+    waitlist: 'bookings', bookings: 'bookings', enrollments: 'bookings',
+    activity: 'studios', studios: 'studios', classes: 'studios', owners: 'studios', teachers: 'studios',
+    support: 'support', members: 'members', settings: 'settings', traffic: 'settings',
+  };
+  const allItems = [...primary, ...extra];
+  const mainItems = (['overview', 'live', 'studios', 'requests', 'bookings', 'reviews', 'members', 'support', 'settings'] as const)
+    .map(key => allItems.find(item => item.key === key)!);
+  const relatedItems = allItems.filter(item => sections[item.key] === sections[tab]);
   const noticeItems: { key: AdminTab; label: string; count: number }[] = [
     { key: 'support', label: tr('Μηνύματα υποστήριξης', 'Support messages'), count: supportUnread },
     { key: 'requests', label: tr('Αιτήσεις σχολών', 'School applications'), count: counts.requests },
@@ -63,18 +73,17 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     if (bell.current) bell.current.open = false;
   };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
-    <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => navigate(key)}
+    <button key={key} type="button" aria-current={sections[tab] === key ? 'page' : undefined} onClick={() => navigate(key)}
       className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
       <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{label}</span>
-      {badge(noticeItems.find(n => n.key === key)?.count ?? 0)}
+      {badge(noticeItems.filter(n => sections[n.key] === key).reduce((sum, n) => sum + n.count, 0))}
     </button>;
   return <div className="min-h-screen bg-[#f5f3ed] text-[#173c38]">
     <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)_250px] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
       <aside className="bg-[#073d3b] text-white lg:min-h-screen">
         <div className={menu ? 'block' : 'hidden lg:block'}>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
-            {primary.map(navButton)}
-            {extra.map(navButton)}
+            {mainItems.map(navButton)}
           </nav>
 
         </div>
@@ -113,7 +122,13 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
           </details>
           </div>
         </header>
-        <div className="space-y-5 p-4 sm:p-6">{children}</div>
+        <div className="space-y-5 p-4 sm:p-6">
+          {relatedItems.length > 1 && <nav aria-label={tr('Ενότητες', 'Sections')} className="flex flex-wrap gap-2">
+            {relatedItems.map(({ key, label }) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined}
+              onClick={() => navigate(key)} className="rounded-lg border border-teal-200 bg-white px-3 py-1.5 text-sm font-semibold text-teal-900 hover:bg-teal-50 aria-[current=page]:bg-teal-100">{label}</button>)}
+          </nav>}
+          {children}
+        </div>
       </div>
       <aside className="bg-[#073d3b] px-3 py-4 text-white lg:min-h-screen">
         <AdminWorldClocks greek={greek} />

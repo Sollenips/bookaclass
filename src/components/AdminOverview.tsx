@@ -40,8 +40,8 @@ function monthBounds() {
     athensMidnight(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1, 1).toISOString()];
 }
 
-export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports = false }: {
-  greek: boolean; onNavigate: (tab: Destination) => void; publishedSchoolCount: number | undefined; reports?: boolean;
+export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports = false, ownerSeenKey }: {
+  greek: boolean; onNavigate: (tab: Destination) => void; publishedSchoolCount: number | undefined; reports?: boolean; ownerSeenKey?: string;
 }) {
   const tr = (el: string, en: string) => greek ? el : en;
   const [data, setData] = useState<Overview | null>(null);
@@ -82,7 +82,10 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
   const time = (v: string) => new Intl.DateTimeFormat(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v));
   const date = new Intl.DateTimeFormat(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   const number = (n: number | undefined) => n === undefined ? '—' : n.toLocaleString(greek ? 'el-GR' : 'en-GB');
-  const changeCount = data?.changes.length;
+  let seenAt = 0;
+  try { if (ownerSeenKey) seenAt = Date.parse(localStorage.getItem(ownerSeenKey) ?? '') || 0; } catch { /* storage unavailable */ }
+  const unreadChanges = data?.changes.filter(change => Date.parse(change.created_at) > seenAt);
+  const changeCount = unreadChanges?.length;
   const categories = [
     { label: tr('Επιβεβαιωμένες', 'Confirmed'), n: data?.confirmed ?? 0, color: '#26986c' },
     { label: tr('Εκκρεμείς', 'Pending'), n: data?.pending ?? 0, color: '#78c6a0' },
@@ -156,13 +159,13 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
       <p className="mt-1 text-sm text-stone-600">{tr('Πρόσφατες αλλαγές στις σχολές.', 'Recent changes to school profiles.')}</p>
       <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
         <thead className="bg-[#dce9e1] text-[#124a43]"><tr>{[tr('Ημερομηνία', 'Date'), tr('Σχολή', 'School'), tr('Πεδίο', 'Field'), tr('Κατάσταση', 'Status')].map(h => <th key={h} className="p-2 font-semibold">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-stone-200">{data?.changes.slice(0, 5).map(a => <tr key={a.id}>
+        <tbody className="divide-y divide-stone-200">{unreadChanges?.slice(0, 5).map(a => <tr key={a.id}>
           <td className="whitespace-nowrap p-2">{new Intl.DateTimeFormat(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(a.created_at))}</td>
           <td className="p-2 font-medium">{a.school_name}</td><td className="p-2">{a.field_name}</td>
           <td className="p-2"><span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs text-emerald-900"><Check className="h-3 w-3" />{tr('Καταγράφηκε', 'Recorded')}</span></td>
         </tr>)}</tbody>
       </table></div>
-      {data && !data.changes.length && <p className="py-4 text-sm text-stone-600"><Clock3 className="mr-1 inline h-4 w-4" />{tr('Δεν υπάρχουν αλλαγές τις τελευταίες 24 ώρες.', 'No changes in the last 24 hours.')}</p>}
+      {data && !unreadChanges?.length && <p className="py-4 text-sm text-stone-600"><Clock3 className="mr-1 inline h-4 w-4" />{tr('Δεν υπάρχουν πρόσφατες αδιάβαστες αλλαγές.', 'No recent unread changes.')}</p>}
       <button type="button" onClick={() => onNavigate('activity')} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-teal-700">
         {tr('Προβολή όλων των αλλαγών', 'View all changes')} <ArrowRight className="h-4 w-4" />
       </button>

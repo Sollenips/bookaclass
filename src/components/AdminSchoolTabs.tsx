@@ -531,13 +531,16 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
       try {
         const { data, error } = await supabase.rpc('admin_list_school_owner_access');
         if (error || !Array.isArray(data)) throw error ?? new Error('Invalid owner access list');
-        if (active) setRows(data);
+        if (active) { setRows(data); setFailed(false); }
       } catch {
         if (active) setFailed(true);
       }
     }
     void load();
-    return () => { active = false; };
+    const refresh = () => { if (!document.hidden) void load(); };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [attempt]);
 
   const labels = {

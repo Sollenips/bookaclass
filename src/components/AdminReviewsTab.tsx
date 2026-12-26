@@ -6,7 +6,7 @@ import { normalizeSchoolReviews, type SchoolReview } from '@/lib/schoolReviews';
 type Filter = 'all' | 'positive' | 'neutral' | 'negative';
 const PAGE_SIZE = 500;
 
-export function AdminReviewsTab({ greek, stores }: { greek: boolean; stores: Store[] }) {
+export function AdminReviewsTab({ greek, stores, storeIds }: { greek: boolean; stores: Store[]; storeIds?: Set<string> }) {
   const tr = (el: string, en: string) => greek ? el : en;
   const [reviews, setReviews] = useState<SchoolReview[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -36,11 +36,11 @@ export function AdminReviewsTab({ greek, stores }: { greek: boolean; stores: Sto
     return () => window.clearInterval(timer);
   }, [load]);
   const names = useMemo(() => new Map(stores.map(s => [s.id, s.name])), [stores]);
-  const schoolOptions = useMemo(() => [...new Set((reviews ?? []).map(r => r.store_id))]
-    .map(id => ({ id, name: names.get(id) ?? id })).sort((a, b) => a.name.localeCompare(b.name, greek ? 'el' : 'en')), [reviews, names, greek]);
+  const schoolOptions = useMemo(() => [...new Set((reviews ?? []).filter(r => !storeIds || storeIds.has(r.store_id)).map(r => r.store_id))]
+    .map(id => ({ id, name: names.get(id) ?? id })).sort((a, b) => a.name.localeCompare(b.name, greek ? 'el' : 'en')), [reviews, names, greek, storeIds]);
   const matches = (r: SchoolReview, f: Filter) => f === 'all' || (f === 'positive' && r.rating >= 4)
     || (f === 'neutral' && r.rating === 3) || (f === 'negative' && r.rating <= 2);
-  const visible = (reviews ?? []).filter(r => (school === 'all' || r.store_id === school) && matches(r, filter));
+  const visible = (reviews ?? []).filter(r => (!storeIds || storeIds.has(r.store_id)) && (school === 'all' || r.store_id === school) && matches(r, filter));
   const moderate = async (review: SchoolReview) => {
     setBusy(review.id);
     setSaveError(false);
@@ -67,7 +67,7 @@ export function AdminReviewsTab({ greek, stores }: { greek: boolean; stores: Sto
     <div className="flex flex-wrap gap-2">
       {filters.map(f => <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
         className={`rounded-lg border px-3 py-2 text-sm font-semibold ${filter === f.key ? f.color + ' border-current' : 'border-stone-200 bg-white text-stone-700'}`}>
-        {f.label} {reviews && <span className="ms-1">({reviews.filter(r => (school === 'all' || r.store_id === school) && matches(r, f.key)).length})</span>}
+        {f.label} {reviews && <span className="ms-1">({reviews.filter(r => (!storeIds || storeIds.has(r.store_id)) && (school === 'all' || r.store_id === school) && matches(r, f.key)).length})</span>}
       </button>)}
     </div>
     <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">

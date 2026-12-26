@@ -19,6 +19,9 @@ import { AdminBookingRequestsTab } from '@/components/AdminBookingRequestsTab';
 import { AdminOwnerActivityTab } from '@/components/AdminOwnerActivityTab';
 import { AdminLiveActivity } from '@/components/AdminLiveActivity';
 import { AdminShell, type AdminTab } from '@/components/AdminShell';
+import { AdminSchoolWorkspace, type SchoolPanel } from '@/components/AdminSchoolWorkspace';
+import { AdminSchoolPreview } from '@/components/AdminSchoolPreview';
+import { prepareAdminClassSchedule } from '@/lib/adminClassSchedule';
 import { AdminOverview } from '@/components/AdminOverview';
 import { AdminTrafficTab } from '@/components/AdminTrafficTab';
 import { AdminStripeTest } from '@/components/AdminStripeTest';
@@ -39,8 +42,20 @@ type Props = {
 export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: Props) {
   const { user, signOut, signingOut } = useAuth();
   const { t, tCat, lang } = useI18n();
+  const trAdmin = (el: string, en: string) => lang === 'el' ? el : en;
   const [tab, setTab] = useState<AdminTab>(() =>
     new URLSearchParams(window.location.search).get('stripeTest') === '1' ? 'settings' : 'overview');
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string | null>(null);
+  const [schoolPanel, setSchoolPanel] = useState<SchoolPanel>('profile');
+  const [schoolPreview, setSchoolPreview] = useState<SchoolGroup | null>(null);
+  const [classStoreIds, setClassStoreIds] = useState<Set<string> | undefined>();
+  const [addingSchoolClass, setAddingSchoolClass] = useState<SchoolGroup | null>(null);
+  const [chooseSchoolForClass, setChooseSchoolForClass] = useState(false);
+  const [classSchoolChoice, setClassSchoolChoice] = useState('');
+  const navigateTab = (next: AdminTab) => {
+    if (next !== tab) { setSelectedSchoolId(null); setSchoolPanel('profile'); }
+    setTab(next);
+  };
   const [unreadOwnerChanges, setUnreadOwnerChanges] = useState(0);
   const [bookingKind, setBookingKind] = useState<'trial' | 'enrollment'>('trial');
   const ownerActivitySeenKey = `bookaclass-owner-activity-seen:${user?.id ?? user?.email ?? 'admin'}`;
@@ -366,7 +381,9 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
   const handleSaveClass = () => {
     setShowClassForm(false);
     setEditingClass(null);
+    setClassStoreIds(undefined);
     fetchData();
+    onPublicationChanged();
     showFlash(t('admin.saved'));
   };
 
@@ -380,7 +397,7 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
 
   return (
     <>
-      <AdminShell greek={lang === 'el'} tab={tab} onTab={setTab} unread={unreadOwnerChanges}
+      <AdminShell greek={lang === 'el'} tab={tab} onTab={navigateTab} unread={unreadOwnerChanges}
         email={user?.email} onBack={onBack} onSignOut={() => void signOut()} signingOut={signingOut}>
         {tab === 'settings' && <AdminStripeTest greek={lang === 'el'} />}
         {tab === 'overview' && <div>
@@ -394,7 +411,7 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
         )}
 
         {tab === 'overview' ? (
-          <AdminOverview greek={lang === 'el'} onNavigate={setTab} publishedSchoolCount={loading || storesError ? undefined : publishedSchoolGroups.length} />
+          <AdminOverview greek={lang === 'el'} onNavigate={navigateTab} ownerSeenKey={ownerActivitySeenKey} publishedSchoolCount={loading || storesError ? undefined : publishedSchoolGroups.length} />
         ) : tab === 'traffic' ? (
           <AdminTrafficTab greek={lang === 'el'} />
         ) : tab === 'bookings' ? (
@@ -435,7 +452,7 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
             publishedStoreIds={publishedStoreIds}
             onApprove={handleApproveClass}
             approvingClassId={approvingClassId}
-            onAdd={() => { setEditingClass(null); setShowClassForm(true); }}
+            onAdd={() => { setClassSchoolChoice(''); setChooseSchoolForClass(true); }}
             onEdit={(cls) => { setEditingClass(cls); setShowClassForm(true); }}
             onDelete={handleDeleteClass}
             tCat={tCat}
@@ -448,6 +465,66 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
             </button>
           </div>
         ) : tab === 'studios' ? (
+          <>
+          <AdminSchoolWorkspace greek={lang === 'el'} groups={schoolGroups} selectedId={selectedSchoolId}
+            onSelect={(id) => { setSelectedSchoolId(id); setSchoolPanel('profile'); }} panel={schoolPanel} onPanel={setSchoolPanel}>
+            {(group, panel) => {
+              const el = lang === 'el';
+              const tr = (greek: string, english: string) => el ? greek : english;
+              const lessons = classes.filter(c => group.storeIds.has(c.store_id));
+              const lessonIds = new Set(lessons.map(c => c.id));
+              const drafts = studioScheduleDrafts(group, classes);
+              const editSchool = () => { setEditingStore(group); setShowStudioForm(true); };
+              if (panel === 'profile') return <div className="space-y-3 rounded-xl border border-teal-100 bg-white p-5">
+                <p className="font-semibold">{group.school.name}</p>
+                <p className="text-sm text-stone-600">{group.school.description}</p>
+                <p className="text-sm">{tr('Κατάσταση', 'Status')} · {group.school.published_at ? tr('Δημοσιευμένη', 'Published') : tr('Αδημοσίευτη', 'Unpublished')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={editSchool} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{tr('Επεξεργασία σχολής', 'Edit school')}</button>
+                  <button type="button" onClick={() => setSchoolPreview(group)} className="rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-800">{tr('Προεπισκόπηση', 'Preview')}</button>
+                  {group.stores.some(s => !s.published_at) && <button type="button" disabled={approvingStoreId !== null}
+                    onClick={() => void handleApproveStore(group)} className="rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-800">{tr('Δημοσίευση σχολής', 'Publish school')}</button>}
+                </div>
+              </div>;
+              if (panel === 'lessons') return <div className="space-y-3">
+                <button type="button" onClick={() => setAddingSchoolClass(group)}
+                  className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{tr('+ Μάθημα', '+ Class')}</button>
+                {drafts.map(d => <div key={d.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div><p className="font-bold">{d.lesson.title}</p><p className="text-sm">{d.lesson.weekly_schedule} · {tr('Προς έγκριση', 'Awaiting approval')}</p></div>
+                  <button type="button" disabled={approvingClassId !== null} onClick={() => void approveStudioLesson(d)}
+                    className="rounded-lg border border-teal-300 px-3 py-2 text-sm font-semibold text-teal-800">{tr('Δημοσίευση', 'Publish')}</button>
+                </div>)}
+                {lessons.map(c => <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-100 bg-white p-4">
+                  <div><p className="font-bold">{c.title}</p><p className="text-sm text-stone-600">{tCat(c.category)} · {c.weekly_schedule}</p>
+                    <p className="text-sm text-stone-600">{tr('Ηλικίες', 'Ages')} {c.age_min}{c.age_max == null ? '+' : `–${c.age_max}`} · {c.schedule_cost || `€${c.price_eur}`} · {tr('Θέσεις', 'Places')} {isUnlimitedCapacity(c.capacity) ? tr('Απεριόριστες', 'Unlimited') : c.capacity}</p>
+                    <p className="text-xs text-stone-500">{c.published_at ? tr('Δημοσιευμένο', 'Published') : tr('Αδημοσίευτο', 'Unpublished')}</p></div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => { setClassStoreIds(group.storeIds); setEditingClass(c); setShowClassForm(true); }} className="rounded-lg border border-teal-200 px-3 py-2 text-sm text-teal-800">{tr('Επεξεργασία', 'Edit')}</button>
+                    {!c.published_at && <button type="button" onClick={() => void handleApproveClass(c)} disabled={approvingClassId !== null} className="rounded-lg border border-teal-200 px-3 py-2 text-sm text-teal-800">{tr('Δημοσίευση', 'Publish')}</button>}
+                    <button type="button" onClick={() => void handleDeleteClass(c)} className="rounded-lg border border-rose-200 px-3 py-2 text-sm text-rose-700">{tr('Διαγραφή', 'Delete')}</button>
+                  </div>
+                </div>)}
+                {!lessons.length && !drafts.length && <p className="text-sm text-stone-600">{tr('Δεν υπάρχουν μαθήματα.', 'No classes yet.')}</p>}
+              </div>;
+              if (panel === 'owner') return <AdminSchoolOwnersTab schools={[group]} storesError={storesError} onRetry={fetchData} />;
+              if (panel === 'teachers') return <AdminTeachersTab storeIds={group.storeIds} />;
+              if (panel === 'reviews') return <AdminReviewsTab key={group.school.id} greek={el} stores={group.stores} storeIds={group.storeIds} />;
+              if (panel === 'history') return <AdminOwnerActivityTab key={group.school.id} seenKey={ownerActivitySeenKey}
+                storeIds={group.storeIds} onRead={() => setUnreadOwnerChanges(0)} onEditSchool={editSchool} />;
+              const schoolBookings = bookings.filter(b => group.storeIds.has(b.store_id ?? '') || lessonIds.has(b.class_id));
+              return <div className="space-y-4">{(['trial', 'enrollment'] as const).map(kind => <section key={kind}>
+                <h2 className="mb-2 font-bold">{t(kind === 'trial' ? 'admin.trials' : 'admin.enrollments')}</h2>
+                <AdminBookingRequestsTab kind={kind} bookings={schoolBookings} classes={lessons} onChanged={fetchData} onFlash={showFlash} />
+              </section>)}</div>;
+            }}
+          </AdminSchoolWorkspace>
+          {!schoolGroups.some(g => g.storeIds.has(selectedSchoolId ?? '')) && <>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => { setEditingStore(null); setShowStudioForm(true); }} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">{trAdmin('Προσθήκη σχολής', 'Add school')}</button>
+            <button type="button" onClick={() => setShowDraftForm(true)} className="rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm font-semibold text-teal-800">{trAdmin('Προσθήκη αδημοσίευτης', 'Add unpublished')}</button>
+          </div>
+          <details className="rounded-xl border border-teal-100 bg-white p-4">
+          <summary className="cursor-pointer font-semibold text-teal-900">{trAdmin('Εγκρίσεις και επιπλέον επιλογές σχολών', 'Approvals and additional school options')}</summary>
           <StudiosTab
             groups={pendingSchoolGroups}
             allGroups={schoolGroups}
@@ -469,6 +546,9 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
             locating={locating}
             tCat={tCat}
           />
+          </details>
+          </>}
+          </>
         ) : tab === 'requests' ? (
           <AdminRequestsTab requests={requests} rejected={rejectedRequests} approved={approvedRequests} schools={schoolGroups} onChanged={() => {
             void fetchData();
@@ -504,11 +584,32 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
       {showClassForm && (
         <ClassFormModal
           cls={editingClass}
-          stores={stores}
-          onClose={() => { setShowClassForm(false); setEditingClass(null); }}
+          stores={classStoreIds ? stores.filter(s => classStoreIds.has(s.id)) : stores}
+          classes={classes}
+          onClose={() => { setShowClassForm(false); setEditingClass(null); setClassStoreIds(undefined); }}
           onSaved={handleSaveClass}
         />
       )}
+      {addingSchoolClass && <StudioFormModal store={addingSchoolClass.school} schoolGroup={addingSchoolClass}
+        schoolClasses={classes.filter(c => addingSchoolClass.storeIds.has(c.store_id))} addClass
+        onClose={() => setAddingSchoolClass(null)} onSaved={() => { setAddingSchoolClass(null); handleSaveStore(); }} />}
+      {chooseSchoolForClass && <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4">
+        <section role="dialog" aria-modal="true" aria-label={trAdmin('Επιλογή σχολής', 'Select school')} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-5 shadow-xl">
+          <h2 className="text-lg font-bold">{trAdmin('Επίλεξε σχολή για το μάθημα', 'Select a school for the class')}</h2>
+          <select value={classSchoolChoice} onChange={e => setClassSchoolChoice(e.target.value)} className="w-full rounded-lg border border-teal-200 p-2">
+            <option value="">{trAdmin('Επιλογή σχολής', 'Select school')}</option>
+            {schoolGroups.map(g => <option key={g.school.id} value={g.school.id}>{g.school.name} · {g.school.area}</option>)}
+          </select>
+          <div className="flex gap-2">
+            <button type="button" disabled={!classSchoolChoice} className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50" onClick={() => {
+              const group = schoolGroups.find(g => g.school.id === classSchoolChoice);
+              if (group) { setChooseSchoolForClass(false); setAddingSchoolClass(group); }
+            }}>{trAdmin('Συνέχεια', 'Continue')}</button>
+            <button type="button" onClick={() => setChooseSchoolForClass(false)} className="rounded-lg border px-4 py-2">{trAdmin('Κλείσιμο', 'Close')}</button>
+          </div>
+        </section>
+      </div>}
+      {schoolPreview && <AdminSchoolPreview group={schoolPreview} reviews={publicReviews} onClose={() => setSchoolPreview(null)} />}
 
       {branchParent && (
         <StudioFormModal
@@ -571,11 +672,13 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
 function ClassFormModal({
   cls,
   stores,
+  classes,
   onClose,
   onSaved,
 }: {
   cls: ClassItem | null;
   stores: Store[];
+  classes: ClassItem[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -614,7 +717,7 @@ function ClassFormModal({
       category: form.category,
       category_selected: !cls || form.category !== currentCategory(cls.category ?? '') || cls.category_selected,
       instructor: form.instructor.trim(),
-      age_min: parseInt(form.age_min, 10) || 4,
+      age_min: Number(form.age_min),
       age_max: form.age_max ? parseInt(form.age_max, 10) : null,
       price_eur: parsePrice(form.cost).value,
       schedule_cost: form.cost.trim() || null,
@@ -625,7 +728,24 @@ function ClassFormModal({
     };
 
     let errMsg = '';
-    if (cls) {
+    if (cls?.published_at) {
+      try {
+        const store = stores.find(s => s.id === cls.store_id);
+        if (!store) throw new Error('School not found');
+        const prepared = prepareAdminClassSchedule(cls, payload, store.weekly_schedule, classes);
+        const { data, error: syncError } = await supabase.rpc('admin_save_class_and_schedule', {
+          p_class_id: cls.id, p_expected_schedule: store.weekly_schedule,
+          p_schedule: prepared.schedule, p_lesson: prepared.lesson,
+        });
+        if (syncError || data !== true) throw syncError ?? new Error('Save failed');
+      } catch {
+        setError(t('admin.errorSave') + ' ' + (document.documentElement.lang === 'el'
+          ? 'Δεν ήταν δυνατός ο ασφαλής συγχρονισμός. Άνοιξε την επεξεργασία σχολής για έλεγχο του προγράμματος.'
+          : 'Could not safely synchronize the schedule. Check it in school editing.'));
+        setSaving(false);
+        return;
+      }
+    } else if (cls) {
       const res = await supabase.from('classes').update(payload).eq('id', cls.id);
       errMsg = res.error?.message ?? '';
     } else {
@@ -662,6 +782,7 @@ function ClassFormModal({
             <label className={labelCls}>{t('form.category')}</label>
             <select
               value={form.store_id}
+              disabled={Boolean(cls)}
               onChange={(e) => setForm({ ...form, store_id: e.target.value })}
               required
               className={inputCls}

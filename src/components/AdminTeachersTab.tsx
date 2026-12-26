@@ -10,16 +10,16 @@ type TeacherWithStore = Teacher & { store: { name: string } | null };
 
 const FILTERS: TeacherStatus[] = ['pending', 'published', 'draft'];
 
-export function AdminTeachersTab() {
+export function AdminTeachersTab({ storeIds }: { storeIds?: Set<string> }) {
   const { t } = useI18n();
-  const [filter, setFilter] = useState<TeacherStatus>('pending');
+  const [filter, setFilter] = useState<TeacherStatus>(storeIds ? 'published' : 'pending');
   const [teachers, setTeachers] = useState<TeacherWithStore[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const fetchTeachers = useCallback(async () => {
-    setLoading(true);
+  const fetchTeachers = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     const { data, error: fetchError } = await supabase
       .from('teachers')
@@ -34,7 +34,13 @@ export function AdminTeachersTab() {
   }, [t]);
 
   useEffect(() => {
-    fetchTeachers();
+    void fetchTeachers();
+    const refresh = () => { if (!document.hidden) void fetchTeachers(true); };
+    const timer = window.setInterval(refresh, 30_000);
+    const channel = supabase.channel('admin-teachers-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'teachers' }, refresh).subscribe();
+    window.addEventListener('focus', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); void supabase.removeChannel(channel); };
   }, [fetchTeachers]);
 
   const changeStatus = async (teacher: TeacherWithStore, status: TeacherStatus) => {
@@ -53,8 +59,9 @@ export function AdminTeachersTab() {
     setTeachers((prev) => prev.map((x) => (x.id === teacher.id ? { ...x, status } : x)));
   };
 
-  const visible = teachers.filter((tc) => tc.status === filter);
-  const counts = (status: TeacherStatus) => teachers.filter((tc) => tc.status === status).length;
+  const scoped = teachers.filter(tc => !storeIds || storeIds.has(tc.store_id));
+  const visible = scoped.filter((tc) => tc.status === filter);
+  const counts = (status: TeacherStatus) => scoped.filter((tc) => tc.status === status).length;
 
   return (
     <div>
