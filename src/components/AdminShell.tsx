@@ -83,8 +83,17 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     <div className="relative lg:grid lg:grid-cols-[220px_minmax(0,1fr)_250px] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
       <aside className={menu ? "fixed inset-x-0 top-14 z-50 max-h-[70vh] overflow-y-auto bg-[#073d3b] text-white lg:static lg:max-h-none lg:min-h-screen" : "hidden bg-[#073d3b] text-white lg:block lg:min-h-screen"}>
         <div className={menu ? 'block' : 'hidden lg:block'}>
-          <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="grid grid-cols-2 gap-1 px-3 py-3 lg:hidden">
-            {allItems.map(navButton)}
+          <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="grid grid-cols-3 gap-2 px-3 py-3 lg:hidden">
+            {mainItems.map(({ key, label, icon: Icon }) => {
+              const count = noticeItems.filter(n => sections[n.key] === key).reduce((sum, n) => sum + n.count, 0);
+              return <button key={key} type="button" aria-current={sections[tab] === key ? 'page' : undefined}
+                onClick={() => navigate(key)}
+                className="relative flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/20 px-1.5 py-2 text-center text-xs font-semibold leading-tight text-teal-50 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="break-words">{label}</span>
+                {count > 0 && <span className="absolute right-1 top-1 rounded-full bg-emerald-200 px-1.5 py-0.5 text-[10px] font-bold leading-none text-teal-950">{count > 99 ? '99+' : count}</span>}
+              </button>;
+            })}
           </nav>
           <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="hidden space-y-1 px-4 py-3 lg:block">
             {mainItems.map(navButton)}
