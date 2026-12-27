@@ -5,7 +5,7 @@ import { AdminDate, AdminWorldClocks } from '@/components/AdminWorldClocks';
 import { useSupportUnread } from '@/components/useSupportUnread';
 import { LifeBuoy } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'live' | 'bookings' | 'traffic' | 'settings' | 'classes' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support';
+export type AdminTab = 'overview' | 'live' | 'bookings' | 'traffic' | 'settings' | 'classes' | 'enrollments' | 'studios' | 'teachers' | 'requests' | 'waitlist' | 'members' | 'owners' | 'activity' | 'reviews' | 'support' | 'recentSchools';
 
 export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut, signingOut, children }: {
   greek: boolean; tab: AdminTab; onTab: (tab: AdminTab) => void; unread: number; email?: string;
@@ -35,6 +35,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'traffic', label: tr('Επισκεψιμότητα', 'Traffic'), icon: BarChart3 },
     { key: 'teachers', label: tr('Εκπαιδευτές', 'Teachers'), icon: GraduationCap },
     { key: 'studios', label: tr('Σχολές', 'Schools'), icon: Store },
+    { key: 'recentSchools', label: tr('Τελευταίες καταχωρήσεις σχολών', 'Recent school registrations'), icon: ClipboardList },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
     { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
@@ -44,7 +45,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   const sections: Record<AdminTab, AdminTab> = {
     overview: 'overview', live: 'live', requests: 'requests', reviews: 'reviews',
     waitlist: 'bookings', bookings: 'bookings', enrollments: 'bookings',
-    activity: 'studios', studios: 'studios', classes: 'studios', owners: 'studios', teachers: 'studios',
+    activity: 'studios', recentSchools: 'studios', studios: 'studios', classes: 'studios', owners: 'studios', teachers: 'studios',
     support: 'support', members: 'members', settings: 'settings', traffic: 'settings',
   };
   const allItems = [...primary, ...extra];
@@ -74,28 +75,31 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
   };
   const navButton = ({ key, label, icon: Icon }: typeof primary[number] | typeof extra[number]) =>
     <button key={key} type="button" aria-current={sections[tab] === key ? 'page' : undefined} onClick={() => navigate(key)}
-      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
-      <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{label}</span>
+      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 lg:min-h-0 text-left text-sm font-medium text-teal-50 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 aria-[current=page]:bg-[#287a70]">
+      <Icon className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1 break-words">{label}</span>
       {badge(noticeItems.filter(n => sections[n.key] === key).reduce((sum, n) => sum + n.count, 0))}
     </button>;
   return <div className="min-h-screen bg-[#f5f3ed] text-[#173c38]">
-    <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)_250px] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
-      <aside className="bg-[#073d3b] text-white lg:min-h-screen">
+    <div className="relative lg:grid lg:grid-cols-[220px_minmax(0,1fr)_250px] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
+      <aside className={menu ? "fixed inset-x-0 top-14 z-50 max-h-[70vh] overflow-y-auto bg-[#073d3b] text-white lg:static lg:max-h-none lg:min-h-screen" : "hidden bg-[#073d3b] text-white lg:block lg:min-h-screen"}>
         <div className={menu ? 'block' : 'hidden lg:block'}>
-          <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="space-y-1 px-4 py-3">
+          <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="grid grid-cols-2 gap-1 px-3 py-3 lg:hidden">
+            {allItems.map(navButton)}
+          </nav>
+          <nav aria-label={tr('Πλοήγηση διαχειριστή', 'Admin navigation')} className="hidden space-y-1 px-4 py-3 lg:block">
             {mainItems.map(navButton)}
           </nav>
 
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-[#d9d8d0] bg-[#faf8f2] px-4 py-3 sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-[#d9d8d0] bg-[#faf8f2] px-3 py-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 text-xs font-medium sm:text-sm">
-            <button type="button" className="rounded-lg p-2 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /></button>
-            <CalendarDays className="hidden h-5 w-5 shrink-0 sm:block" /><span><AdminDate greek={greek} /></span>
+            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-2.5 text-sm font-semibold text-teal-900 lg:hidden" aria-label={tr('Μενού', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu className="h-5 w-5" /><span>{tr('Μενού', 'Menu')}</span></button>
+            <CalendarDays className="hidden h-5 w-5 shrink-0 sm:block" /><span className="hidden sm:inline"><AdminDate greek={greek} /></span>
           </div>
           <button type="button" onClick={onBack} title={tr('Αρχική σελίδα', 'Home page')}
-            className="justify-self-center whitespace-nowrap text-lg font-bold tracking-tight text-teal-800 hover:text-teal-600">Book@Class</button>
+            className="whitespace-nowrap text-base font-bold sm:justify-self-center sm:text-lg tracking-tight text-teal-800 hover:text-teal-600">Book@Class</button>
           <div className="flex items-center justify-end gap-1">
           <details ref={bell} className="relative" onKeyDown={e => { if (e.key === 'Escape' && bell.current) { bell.current.open = false; bell.current.querySelector('summary')?.focus(); } }}>
             <summary aria-label={tr('Ειδοποιήσεις', 'Notifications')} className="relative flex cursor-pointer list-none items-center gap-1 rounded-lg p-2 hover:bg-emerald-100 [&::-webkit-details-marker]:hidden">
@@ -112,7 +116,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
             </div>
           </details>
           <details className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-2 font-semibold"><UserCircle className="h-6 w-6" />{tr('Διαχειριστής', 'Admin')}<ChevronDown className="h-4 w-4" /></summary>
+            <summary aria-label={tr('Λογαριασμός διαχειριστή', 'Admin account')} className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg p-2 font-semibold"><UserCircle className="h-6 w-6" /><span className="hidden sm:inline">{tr('Διαχειριστής', 'Admin')}</span><ChevronDown className="hidden h-4 w-4 sm:block" /></summary>
             <div className="absolute right-0 z-30 mt-1 min-w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
               <p className="break-all px-2 py-1 text-xs text-stone-500">{email}</p>
               <button onClick={() => navigate('settings')} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-teal-50">{tr('Ρυθμίσεις λογαριασμού', 'Account settings')}</button>
@@ -122,7 +126,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
           </details>
           </div>
         </header>
-        <div className="space-y-5 p-4 sm:p-6">
+        <div className="space-y-3 p-3 sm:space-y-5 sm:p-6">
           {relatedItems.length > 1 && <nav aria-label={tr('Ενότητες', 'Sections')} className="flex flex-wrap gap-2">
             {relatedItems.map(({ key, label }) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined}
               onClick={() => navigate(key)} className="rounded-lg border border-teal-200 bg-white px-3 py-1.5 text-sm font-semibold text-teal-900 hover:bg-teal-50 aria-[current=page]:bg-teal-100">{label}</button>)}
@@ -130,7 +134,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
           {children}
         </div>
       </div>
-      <aside className="bg-[#073d3b] px-3 py-4 text-white lg:min-h-screen">
+      <aside className="hidden bg-[#073d3b] px-3 py-4 text-white lg:block lg:min-h-screen">
         <AdminWorldClocks greek={greek} />
       </aside>
     </div>

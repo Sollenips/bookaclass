@@ -1,3 +1,4 @@
+import { AdminRecentSchoolsTab } from '@/components/AdminRecentSchoolsTab';
 import { ClassesTab, StudiosTab, AdminSchoolOwnersTab, AdminMembersTab } from '@/components/AdminSchoolTabs';
 import './MemberAuthBackground.css';
 import { isUnlimitedCapacity } from '@/lib/availability';
@@ -439,6 +440,8 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
           <div className="flex items-center justify-center py-20 text-stone-400">
             <Loader2 className="w-8 h-8 animate-spin" />
           </div>
+        ) : tab === 'recentSchools' ? (
+          <AdminRecentSchoolsTab groups={schoolGroups} onEdit={(group) => { setEditingStore(group); setShowStudioForm(true); }} />
         ) : tab === 'classes' && classesError ? (
           <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900">
             {lang === 'el' ? 'Δεν φορτώθηκαν τα μαθήματα.' : 'Could not load classes.'}

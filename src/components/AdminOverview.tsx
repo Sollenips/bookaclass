@@ -46,6 +46,7 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
   const tr = (el: string, en: string) => greek ? el : en;
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState(false);
+  const [mobileDetails, setMobileDetails] = useState(false);
   const refresh = useCallback(async () => {
     const [start, end] = monthBounds();
     const count = () => supabase.from('bookings').select('id', { count: 'exact', head: true }).gte('created_at', start).lt('created_at', end);
@@ -98,25 +99,31 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
     return `${c.color} ${start}% ${offset}%`;
   }).join(', ');
   const card = 'rounded-xl border border-[#d6d9d2] bg-[#faf9f5] p-5';
-  return <div className="space-y-5">
+  return <div className="space-y-3 sm:space-y-5">
     {error && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
       {tr('Δεν φορτώθηκαν όλα τα στοιχεία.', 'Could not load all data.')} <button className="font-semibold underline" onClick={() => void refresh()}>{tr('Επανάληψη', 'Retry')}</button>
     </div>}
-    {!reports && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {!reports && <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
       {[
         { label: tr('Σήμερα', 'Today'), value: data?.today, sub: tr('νέα αιτήματα', 'new requests'), icon: CalendarDays, tab: 'live' as const },
         { label: tr('Κρατήσεις', 'Bookings'), value: data?.total, sub: tr('σύνολο μήνα', 'monthly total'), icon: CalendarDays, tab: 'bookings' as const },
         { label: tr('Αλλαγές ιδιοκτητών', 'Owner changes'), value: changeCount, sub: tr('τελευταίες 24 ώρες', 'last 24 hours'), icon: ArrowLeftRight, tab: 'activity' as const },
         { label: tr('Σχολές', 'Schools'), value: publishedSchoolCount, sub: tr('δημοσιευμένες', 'published'), icon: Monitor, tab: 'studios' as const },
       ].map(({ label, value, sub, icon: Icon, tab }) => <button key={label} type="button" onClick={() => onNavigate(tab)}
-        className={card + ' text-left transition-colors hover:border-emerald-500 focus-visible:outline-2 focus-visible:outline-teal-700'}>
-        <div className="flex items-center gap-2 font-bold text-[#124a43]"><Icon className="h-5 w-5" />{label}</div>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-          <div><p className="text-3xl font-bold tabular-nums text-[#103c38]">{number(value)}</p><p className="text-sm text-stone-600">{sub}</p></div>
-          {value !== undefined && value > 0 && <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-900"><Check className="mr-1 inline h-3 w-3" />{tr('Ενημερωμένο', 'Updated')}</span>}
+        className="flex min-h-28 min-w-0 flex-col items-start justify-between rounded-xl border border-[#d6d9d2] bg-[#faf9f5] p-3 text-left transition-colors hover:border-emerald-500 focus-visible:outline-2 focus-visible:outline-teal-700 sm:min-h-0 sm:p-5">
+        <div className="flex items-center gap-1.5 text-sm font-bold text-[#124a43] sm:gap-2 sm:text-base"><Icon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />{label}</div>
+        <div className="mt-1 flex flex-wrap items-end justify-between gap-2 sm:mt-3">
+          <div><p className="text-2xl font-bold tabular-nums text-[#103c38] sm:text-3xl">{number(value)}</p><p className="text-xs text-stone-600 sm:text-sm">{sub}</p></div>
+          {value !== undefined && value > 0 && <span className="hidden rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-900 sm:inline-block"><Check className="mr-1 inline h-3 w-3" />{tr('Ενημερωμένο', 'Updated')}</span>}
         </div>
       </button>)}
     </div>}
+    {!reports && <button type="button" aria-expanded={mobileDetails} onClick={() => setMobileDetails(v => !v)}
+      className="flex w-full items-center justify-between rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm font-semibold text-teal-900 lg:hidden">
+      {mobileDetails ? tr('Απόκρυψη αναλυτικών στοιχείων', 'Hide details') : tr('Αναλυτικά στοιχεία', 'Show details')}
+      <span aria-hidden="true">{mobileDetails ? '−' : '+'}</span>
+    </button>}
+    <div className={reports || mobileDetails ? 'space-y-3 sm:space-y-5' : 'hidden space-y-3 sm:space-y-5 lg:block'}>
     <div className={reports ? '' : 'grid gap-4 xl:grid-cols-2'}>
       {!reports && <section className={card}>
         <h2 className="flex items-center gap-2 text-xl font-bold text-[#124a43]"><CalendarDays className="h-5 w-5" />{tr('Σήμερα', 'Today')}</h2>
@@ -170,5 +177,6 @@ export function AdminOverview({ greek, onNavigate, publishedSchoolCount, reports
         {tr('Προβολή όλων των αλλαγών', 'View all changes')} <ArrowRight className="h-4 w-4" />
       </button>
     </section>}
+    </div>
   </div>;
 }
