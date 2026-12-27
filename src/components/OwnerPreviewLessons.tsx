@@ -35,6 +35,13 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
   useEffect(() => {
     if (canReorder && orderRequest > 0) setEditingOrder(true);
   }, [canReorder, orderRequest]);
+  useEffect(() => {
+    if (!editingOrder) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('preview-lessons-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [editingOrder]);
   const baseGroups = [
     ...groupClassSchedules(classes.filter((cls) => cls.published_at)),
     ...groupClassSchedules(classes.filter((cls) => !cls.published_at)),
@@ -103,7 +110,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
     {orderError && <p role="alert" className="mb-3 text-sm text-rose-700">{lang === 'el'
       ? 'Η σειρά δεν αποθηκεύτηκε. Δοκίμασε ξανά ή άνοιξε ξανά την προεπισκόπηση.'
       : 'Could not save the order. Try again or reopen the preview.'}</p>}
-    <div ref={grid} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    <div ref={grid} className={editingOrder ? "grid grid-cols-2 items-start gap-2 sm:grid-cols-3 lg:grid-cols-4" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}
       onPointerMove={event => {
         if (dragging.current === null) return;
         const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-preview-card-index]');
@@ -144,10 +151,10 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
         </div>;
         const reviewSummary = reviews && <ClassReviewSummary title={cls.title}
           reviews={reviews.filter((review) => !review.hidden && options.some((option) => option.id === review.class_id))} />;
-        return <div key={first.id} data-preview-card-index={index} className="flex min-w-0 flex-col gap-2">
-          {editingOrder && <div className="flex items-center gap-2 rounded-lg border border-teal-200 bg-white p-1.5">
+        return <div key={first.id} data-preview-card-index={index} className={editingOrder ? "flex min-w-0 flex-col gap-1.5 rounded-xl border border-teal-200 bg-white p-2" : "flex min-w-0 flex-col gap-2"}>
+          {editingOrder && <div className="flex items-center gap-1 rounded-lg border border-teal-200 bg-white p-1">
             <button type="button" disabled={savingOrder} aria-label={lang === 'el' ? 'Σύρε την κάρτα' : 'Drag card'}
-              className="touch-none cursor-grab rounded p-2 text-teal-800 active:cursor-grabbing"
+              className="touch-none cursor-grab rounded p-1.5 text-teal-800 active:cursor-grabbing"
               onPointerDown={event => {
                 if (savingOrder || event.button !== 0) return;
                 event.preventDefault();
@@ -157,11 +164,21 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
             <span className="flex-1 text-sm font-semibold text-teal-900">#{index + 1}</span>
             <button type="button" disabled={savingOrder || index === 0 || Boolean(groups[index - 1]?.[0].published_at) !== Boolean(first.published_at)}
               aria-label={lang === 'el' ? 'Μετακίνηση πάνω' : 'Move up'} onClick={() => moveGroup(index, index - 1)}
-              className="rounded border border-teal-100 p-2 text-teal-800 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+              className="rounded border border-teal-100 p-1.5 text-teal-800 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
             <button type="button" disabled={savingOrder || index === groups.length - 1 || Boolean(groups[index + 1]?.[0].published_at) !== Boolean(first.published_at)}
               aria-label={lang === 'el' ? 'Μετακίνηση κάτω' : 'Move down'} onClick={() => moveGroup(index, index + 1)}
-              className="rounded border border-teal-100 p-2 text-teal-800 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+              className="rounded border border-teal-100 p-1.5 text-teal-800 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
           </div>}
+          {editingOrder ? <div className="min-w-0">
+            <div className="flex h-16 items-center justify-center overflow-hidden rounded-lg bg-stone-100 sm:h-20">
+              {(cls.image_url || schoolPhotos([cls.store ?? store])[0] || cover) &&
+                <img src={cls.image_url || schoolPhotos([cls.store ?? store])[0] || cover} alt="" loading="lazy"
+                  className="h-full w-full object-contain" />}
+            </div>
+            <p className="mt-1.5 break-words text-sm font-bold leading-tight text-stone-900">{cls.title}</p>
+            <div className="mt-1 break-words text-xs leading-snug text-stone-600">{formatWeeklyScheduleLines(cls.weekly_schedule, t).slice(0, 2).join(" · ") || "—"}</div>
+            {!cls.published_at && <p className="mt-1 text-xs font-semibold text-amber-800">{lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}</p>}
+          </div> : <>
           {!cls.published_at && <span className="self-start rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
             {lang === 'el' ? 'Μη δημοσιευμένο' : 'Unpublished'}
           </span>}
@@ -175,6 +192,7 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
             onSelect={() => onSelect(cls)} onTrial={noBooking} onAction={async () => false} />
             : <ClassCard preview cls={cls} cover={cls.image_url || schoolPhotos([cls.store ?? store])[0] || cover} schedule={schedule} reviewSummary={reviewSummary}
                 onSelect={() => onSelect(cls)} onTrial={noBooking} onEnroll={noBooking} onWaitlist={noBooking} />}
+          </>}
         </div>;
       })}
     </div>

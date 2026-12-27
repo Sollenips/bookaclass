@@ -42,7 +42,8 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
         <Link2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
         {el ? 'Σύνδεσμοι κρατήσεων της σχολής' : 'School booking links'}
       </h2>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <div className="flex shrink-0 flex-wrap gap-2">
         {channels.map(({ key, title, icon: Icon }) => (
           <button key={key} type="button" aria-pressed={selected === key}
             onClick={() => { setSelected(selected === key ? null : key); setCopied(null); setManual(null); }}
@@ -52,6 +53,16 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
             <Icon className="h-5 w-5" aria-hidden="true" />{title}
           </button>
         ))}
+      </div>
+
+        <div className="min-w-0 text-xs leading-relaxed text-stone-600 sm:border-s sm:border-stone-200 sm:ps-5">
+          <p>{el
+            ? 'Διάλεξε ένα εικονίδιο για να αντιγράψεις τον σύνδεσμο της σχολής σου. Οι επισκέπτες βλέπουν τα μαθήματά σου στο Book@Class και μπορούν να κάνουν κράτηση.'
+            : 'Choose an icon to copy your school link. Visitors can view your classes and book on Book@Class.'}</p>
+          <p className="mt-1">{el
+            ? 'Για τα social, βάλε τον σύνδεσμο στο bio ή σε διαθέσιμο πεδίο συνδέσμου. Για το site, πάτησε Web και αντέγραψε τον κώδικα κουμπιού στο πεδίο HTML της σελίδας σου.'
+            : 'For social media, paste the link in your bio or a supported link field. For your site, select Web and copy the button code into your page’s HTML block.'}</p>
+        </div>
       </div>
       {selected && <div className="mt-3 space-y-2 border-t border-stone-100 pt-3">
         <div className="flex flex-wrap gap-2">
