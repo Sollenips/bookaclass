@@ -1,3 +1,4 @@
+import { parseFormattedSchedule } from './scheduleDisplay.ts';
 import { scheduleAgeDetails, agesWithCompanion } from './listingForm.ts';
 import type { ClassItem } from '@/lib/supabase';
 
@@ -33,7 +34,14 @@ export function prepareAdminClassSchedule(cls: ClassItem, fields: Fields, weekly
   try {
     document = JSON.parse(weekly ?? 'null');
     if (typeof document === 'string') { wrapped = true; document = JSON.parse(document); }
-  } catch { throw new Error('Unrecognized school schedule'); }
+  } catch {
+    // Older published schools store the form's readable, one-lesson-per-line text.
+    // Accept it only when every line can be parsed, preserving all other lessons.
+    const parsed = parseFormattedSchedule(weekly ?? '');
+    if (!parsed) throw new Error('Unrecognized school schedule');
+    document = parsed;
+    wrapped = false;
+  }
   const object = document && typeof document === 'object' && !Array.isArray(document) ? document as Record<string, unknown> : null;
   const rows = object?.rows ?? document;
   if (!Array.isArray(rows) || !rows.every(r => r && typeof r === 'object' && !Array.isArray(r))) throw new Error('Unrecognized school schedule');
