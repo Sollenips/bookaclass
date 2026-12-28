@@ -542,6 +542,7 @@ function AppContent() {
         category={categoryForClass(cls)}
         cover={cls.image_url || classSchoolCovers.get(cls.store_id)}
         lesson={lesson}
+        groupMaxSize={cls.group_max_size}
         reviewSummary={reviewSummary}
         classDescription={cls.description}
         onSelect={() => handleSelectClass(cls)}

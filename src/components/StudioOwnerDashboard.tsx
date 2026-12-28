@@ -414,6 +414,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0">
                             <h3 className="font-semibold">{item.title}</h3>
+                            {item.group_max_size != null && <p className="text-xs text-teal-800">{el ? `Group έως ${item.group_max_size} άτομα` : `Group up to ${item.group_max_size} people`}</p>}
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                               {schedule && <span>{schedule}</span>}
                               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${full ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}>
@@ -459,6 +460,7 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0">
                             <h3 className="font-semibold">{item.title}</h3>
+                            {item.group_max_size != null && <p className="text-xs text-teal-800">{el ? `Group έως ${item.group_max_size} άτομα` : `Group up to ${item.group_max_size} people`}</p>}
                             {schedule && <p className="mt-1 text-sm text-stone-600">{schedule}</p>}
                             <p className="mt-1 text-sm font-semibold text-teal-800">{currentPrice}</p>
                           </div>

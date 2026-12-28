@@ -160,6 +160,7 @@ export type PreRegistration = {
 };
 
 export type ClassItem = {
+  group_max_size?: number | null;
   card_sort_order?: number | null;
   category_selected?: boolean;
   monthly_packages?: MonthlyPackages;

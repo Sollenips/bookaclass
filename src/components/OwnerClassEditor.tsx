@@ -9,9 +9,9 @@ import { supabase, type ClassItem, type Teacher } from '@/lib/supabase';
 import { getClassSpecificDescription } from '@/lib/descriptions';
 import { addOwnerTimeForDay, ownerScheduleDays as days, parseOwnerSchedule, type DayKey, type ScheduleSlot } from '@/lib/ownerSchedule';
 
-type OwnerClass = Pick<ClassItem, 'id' | 'image_url' | 'title' | 'category' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
+type OwnerClass = Pick<ClassItem, 'id' | 'group_max_size' | 'image_url' | 'title' | 'category' | 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'duration_minutes' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>;
 type ClassChanges = Pick<ClassItem, 'description' | 'age_min' | 'age_max' | 'weekly_schedule' | 'capacity' | 'price_eur' | 'schedule_cost' | 'schedule_ages' | 'teacher_id' | 'instructor'>
-  & Partial<Pick<ClassItem, 'title' | 'category' | 'category_selected' | 'schedule_key' | 'image_url'>>;
+  & Partial<Pick<ClassItem, 'group_max_size' | 'title' | 'category' | 'category_selected' | 'schedule_key' | 'image_url'>>;
 const times = Array.from({ length: 24 * 4 }, (_, index) => {
   const minutes = index * 15;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -28,6 +28,8 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
   const { t, lang } = useI18n();
   const [imageUrl, setImageUrl] = useState(item.image_url ?? '');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [groupMaxSize, setGroupMaxSize] = useState(item.group_max_size?.toString() ?? '');
+  const validGroupSize = groupMaxSize.trim() === '' || (Number.isInteger(Number(groupMaxSize)) && Number(groupMaxSize) > 0 && Number(groupMaxSize) <= 2147483647);
   const [title, setTitle] = useState(item.title);
   const [category, setCategory] = useState(() => currentCategory(item.category ?? ''));
   const [slots, setSlots] = useState(() => parseOwnerSchedule(item.weekly_schedule ?? '', item.duration_minutes));
@@ -67,7 +69,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || uploadingImage || (mode === 'schedule' && (!validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
+    if (saving || uploadingImage || (mode === 'schedule' && (!validGroupSize || !validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)) return;
     setSaving(true);
     setError('');
     try {
@@ -94,9 +96,10 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
         p_age_min: updates.age_min,
         p_age_max: updates.age_max,
       };
-      const { data, error: saveError } = await supabase.rpc('owner_save_class_synced', {
+      const { data, error: saveError } = await supabase.rpc('owner_save_class_with_group', {
         ...details,
         p_edit_details: mode === 'schedule',
+        p_group_max_size: groupMaxSize.trim() === '' ? null : Number(groupMaxSize),
         p_with_companion: withCompanion,
         p_title: title.trim(),
         p_category: category && category !== currentCategory(item.category ?? '') ? category : null,
@@ -111,6 +114,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
       if (mode === 'schedule') {
         onSaved({
           ...updates,
+          group_max_size: data.group_max_size,
           image_url: data.image_url,
           title: data.title,
           category: data.category,
@@ -150,6 +154,15 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
                 className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
             </label>
           </div>
+          <label className="block text-sm font-medium text-stone-700">
+            {lang === 'el' ? 'Μέγεθος Group (προαιρετικό)' : 'Group size (optional)'}
+            <input type="number" min={1} max={2147483647} step={1} value={groupMaxSize}
+              onChange={(event) => setGroupMaxSize(event.target.value)} placeholder={lang === 'el' ? 'π.χ. 8' : 'e.g. 8'}
+              className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-normal" />
+            <span className="mt-1 block text-xs font-normal text-stone-500">
+              {lang === 'el' ? 'Μέγιστος αριθμός ατόμων στο γκρουπ. Οι διαθέσιμες θέσεις ορίζονται ξεχωριστά.' : 'Maximum total group size. Available places are set separately.'}
+            </span>
+          </label>
           <label className="block text-sm font-medium text-stone-700">
             {t('owner.classDescription')}
             <textarea
@@ -291,7 +304,7 @@ export function OwnerClassEditor({ item, mode, onSaved, schoolDescription, schoo
       )}
 
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <button type="submit" disabled={saving || uploadingImage || (mode === 'schedule' && (!validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)}
+      <button type="submit" disabled={saving || uploadingImage || (mode === 'schedule' && (!validGroupSize || !validTitle || !validInstructor || !validCapacity || (scheduleEdited && !validSchedule) || !validAgeRange)) || (mode === 'price' && !validPrice)}
         className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
         {t('form.save')}
       </button>

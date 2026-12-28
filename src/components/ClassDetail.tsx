@@ -112,6 +112,7 @@ export function ClassDetail({ cls, favorite, schoolCover, onBack, onTrial, onEnr
           <div className="grid grid-cols-2 gap-4 mb-8">
             <InfoCard icon={User} label={t('detail.instructor')} value={cls.instructor} />
             <InfoCard icon={Users} label={t('detail.ageRange')} value={ageLabel} />
+            {cls.group_max_size != null && <InfoCard icon={Users} label="Group" value={lang === 'el' ? `Έως ${cls.group_max_size} άτομα` : `Up to ${cls.group_max_size} people`} />}
             <InfoCard icon={Clock} label={t('detail.duration')} value={`${cls.duration_minutes} ${t('detail.minutes')}`} />
             <InfoCard icon={Users} label={t('detail.classSize')} value={isClassFull(cls) ? t('waitlist.full') : isUnlimitedCapacity(cls.capacity) ? t('sched.unlimited') : `${t('detail.upTo')} ${cls.capacity}`} />
             <InfoCard icon={Calendar} label={t('detail.schedule')} value={schedule} />

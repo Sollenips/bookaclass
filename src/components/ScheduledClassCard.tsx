@@ -12,8 +12,8 @@ import { getClassSpecificDescription } from '@/lib/descriptions';
 import type { PlannedClass } from '@/lib/schoolPublish';
 import type { Store } from '@/lib/supabase';
 
-export function ScheduledClassCard({ school, category, cover, lesson, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary, preview = false }: { school: Store; category: string; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void; preview?: boolean }) {
-  const { t, tArea, tCat } = useI18n();
+export function ScheduledClassCard({ school, category, cover, lesson, groupMaxSize, classDescription, monthlyPackages, onAction, onTrial, onSelect, schedule, reviewSummary, preview = false }: { groupMaxSize?: number | null; school: Store; category: string; cover?: string; schedule?: ReactNode; reviewSummary?: ReactNode; classDescription?: string | null; monthlyPackages?: MonthlyPackages; lesson: Pick<PlannedClass, 'title' | 'weekly_schedule' | 'capacity' | 'submitted'>; onAction: () => Promise<boolean>; onTrial: () => void; onSelect: () => void; preview?: boolean }) {
+  const { t, tArea, tCat, lang } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const full = lesson.capacity <= 0;
@@ -32,6 +32,7 @@ export function ScheduledClassCard({ school, category, cover, lesson, classDescr
   const categoryColor = CATEGORY_COLORS[category] ?? 'bg-stone-100 text-stone-700';
   const hasMonthlyPackages = Object.keys(monthlyPackages ?? {}).length > 0;
   const details = [
+    ...(groupMaxSize != null ? [{ label: 'Group', value: lang === 'el' ? `Έως ${groupMaxSize} άτομα` : `Up to ${groupMaxSize} people` }] : []),
     { label: t('detail.schedule'), value: schedule ?? <WeeklySchedule schedule={lesson.weekly_schedule} /> },
     { label: t('sched.ages'), value: formatScheduleAges(lesson.submitted.ages, t('sched.withCompanion')) || '\u2014' },
     { label: t('sched.cost'), value: hasMonthlyPackages ? '' : localizeLessonCost(lesson.submitted.cost, t) },

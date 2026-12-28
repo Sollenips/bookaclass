@@ -114,6 +114,10 @@ export function ClassCard({ cls, cover, reviewSummary, schedule, onSelect, onTri
               {isUnlimitedCapacity(cls.capacity) ? t('sched.unlimited') : cls.capacity}
             </dd>
           </div>
+          {cls.group_max_size != null && <div className="flex flex-wrap justify-between gap-x-3">
+            <dt className="text-stone-500">Group</dt>
+            <dd className="font-medium text-stone-800">{lang === 'el' ? `Έως ${cls.group_max_size} άτομα` : `Up to ${cls.group_max_size} people`}</dd>
+          </div>}
         </dl>
         <span className="mt-2 inline-flex items-center gap-0.5 self-end text-sm font-semibold text-teal-600">
           {t('card.view')} <ChevronRight className="h-4 w-4" />
