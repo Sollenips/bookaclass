@@ -202,14 +202,15 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
 
   const cleanRejectedPhotos = async (id: string) => {
     try {
-      const { error } = await supabase.functions.invoke('cleanup-rejected-school-photos', { body: { id } });
-      return !error;
+      const { data, error } = await supabase.functions.invoke('cleanup-rejected-school-photos', { body: { id } });
+      return error ? null : data as { removed?: number; retained?: number; unlinked?: number };
     } catch {
-      return false;
+      return null;
     }
   };
 
   const [photoChecks, setPhotoChecks] = useState<Record<string, "checking" | "checked" | "error">>({});
+  const [photoResults, setPhotoResults] = useState<Record<string, string>>({});
   const checkedRejectedPhotos = useRef(new Set<string>());
   useEffect(() => {
     let active = true;
@@ -289,11 +290,14 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
                   setPhotoChecks(prev => ({ ...prev, [r.id]: 'checking' }));
                   const cleaned = await cleanRejectedPhotos(r.id);
                   setPhotoChecks(prev => ({ ...prev, [r.id]: cleaned ? 'checked' : 'error' }));
+                  if (cleaned) setPhotoResults(prev => ({ ...prev, [r.id]: lang === 'el'
+                    ? (cleaned.retained ? 'Κάποιες φωτογραφίες διατηρήθηκαν επειδή δεν μπορούν να διαγραφούν με ασφάλεια.' : cleaned.unlinked ? 'Ο καθαρισμός ολοκληρώθηκε.' : 'Δεν βρέθηκαν φωτογραφίες για καθαρισμό.')
+                    : (cleaned.retained ? 'Some photos were retained because they cannot be safely deleted.' : cleaned.unlinked ? 'Cleanup completed.' : 'No photos found to clean up.') }));
                   if (cleaned) onChanged();
-                }}>{photoChecks[r.id] === 'checking' ? (lang === 'el' ? 'Έλεγχος…' : 'Checking…') : (lang === 'el' ? 'Έλεγχος φωτογραφιών' : 'Check photos')}</button>
+                }}>{photoChecks[r.id] === 'checking' ? (lang === 'el' ? 'Έλεγχος…' : 'Checking…') : (lang === 'el' ? 'Καθαρισμός φωτογραφιών' : 'Clean up photos')}</button>
               )}{' '}
               {photoChecks[r.id] === 'error' && <span role="alert" className="text-rose-700">{lang === 'el' ? 'Ο καθαρισμός απέτυχε. Δοκίμασε ξανά.' : 'Cleanup failed. Please retry.'} </span>}
-              {photoChecks[r.id] === 'checked' && <span role="status" className="text-teal-800">{lang === 'el' ? 'Ο έλεγχος ολοκληρώθηκε.' : 'Photo check completed.'} </span>}
+              {photoChecks[r.id] === 'checked' && <span role="status" className="text-teal-800">{photoResults[r.id] ?? (lang === 'el' ? 'Ο έλεγχος ολοκληρώθηκε.' : 'Photo check completed.')} </span>}
               {new Date(r.rejected_at ?? r.created_at).toLocaleString(lang === 'el' ? 'el-GR' : 'en-GB', {
                 dateStyle: 'medium',
                 timeStyle: 'short',

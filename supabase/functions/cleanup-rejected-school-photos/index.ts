@@ -7,9 +7,34 @@ const headers = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Cache-Control": "no-store",
 };
-const reply = (status: number, message: string) => new Response(JSON.stringify({ message }), { status, headers });
+const reply = (status: number, message: string, counts = {}) =>
+  new Response(JSON.stringify({ message, ...counts }), { status, headers });
 const columns = ["image_url", "photo_url_1", "photo_url_2", "photo_url_3", "photo_url_4"] as const;
-const pathPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(?:image_url|photo_url_[1-4])\.(?:jpg|jpeg|png|webp)$/i;
+const schoolPath = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(?:image_url|photo_url_[1-4])\.(?:jpg|jpeg|png|webp)$/i;
+const studioPath = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|jpeg|png|webp)$/i;
+type Db = ReturnType<typeof createClient>;
+
+// Old applications used the shared studio-images bucket. Check all image
+// references before removing an object from that bucket.
+async function referencedElsewhere(db: Db, id: string, path: string) {
+  const tables = [
+    ["pre_registrations", "id,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4,branch_details,schedule_rows"],
+    ["stores", "id,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4"],
+    ["classes", "id,image_url,monthly_packages"],
+    ["teachers", "id,photo_url"],
+  ] as const;
+  for (const [table, fields] of tables) {
+    for (let offset = 0; ; offset += 500) {
+      let query = db.from(table).select(fields).order("id").range(offset, offset + 499);
+      if (table === "pre_registrations") query = query.neq("id", id);
+      const { data, error } = await query;
+      if (error || !data) throw new Error("Reference check failed");
+      if (data.some(row => JSON.stringify(row).toLowerCase().includes(path.toLowerCase()))) return true;
+      if (data.length < 500) break;
+    }
+  }
+  return false;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return reply(200, "OK");
@@ -33,26 +58,45 @@ Deno.serve(async (req) => {
   } catch { return reply(400, "Invalid request"); }
   const db = createClient(url, key, { auth: { persistSession: false } });
   const { data: application, error } = await db.from("pre_registrations")
-    .select("id,approved_at,rejected_at,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4")
+    .select("id,role,store_id,approved_at,rejected_at,image_url,photo_url_1,photo_url_2,photo_url_3,photo_url_4")
     .eq("id", id).maybeSingle();
-  if (error || !application || !application.rejected_at || application.approved_at) return reply(409, "Application is not rejected");
+  if (error || !application || application.role !== "store" || application.store_id ||
+      !application.rejected_at || application.approved_at) return reply(409, "Application is not eligible");
   let failed = false;
+  let removed = 0;
+  let retained = 0;
+  let unlinked = 0;
   for (const column of columns) {
     const original = application[column];
-    if (typeof original !== "string") continue;
+    if (typeof original !== "string" || !original.trim()) continue;
+    let bucket = "school-photos";
     let path = original;
-    if (original.startsWith(url + "/storage/v1/object/public/school-photos/")) {
-      path = original.slice((url + "/storage/v1/object/public/school-photos/").length);
+    const schoolPrefix = url + "/storage/v1/object/public/school-photos/";
+    const studioPrefix = url + "/storage/v1/object/public/studio-images/";
+    if (original.startsWith(studioPrefix)) {
+      bucket = "studio-images";
+      path = original.slice(studioPrefix.length);
+      if (!studioPath.test(path)) { retained++; continue; }
+    } else {
+      if (original.startsWith(schoolPrefix)) path = original.slice(schoolPrefix.length);
+      if (!schoolPath.test(path)) { retained++; continue; }
     }
-    if (!pathPattern.test(path)) continue;
-    const { data: safe, error: checkError } = await db.rpc("can_delete_rejected_school_photo", { p_id: id, p_path: path });
-    if (checkError) { failed = true; continue; }
-    if (!safe) continue;
-    const { error: removeError } = await db.storage.from("school-photos").remove([path]);
-    if (removeError) { failed = true; continue; }
-    const { error: updateError } = await db.from("pre_registrations").update({ [column]: null })
-      .eq("id", id).eq(column, original).not("rejected_at", "is", null).is("approved_at", null);
-    if (updateError) failed = true;
+    try {
+      if (bucket === "studio-images") {
+        if (await referencedElsewhere(db, id, path)) { retained++; continue; }
+      } else {
+        const { data: safe, error: checkError } = await db.rpc("can_delete_rejected_school_photo", { p_id: id, p_path: path });
+        if (checkError) throw checkError;
+        if (!safe) { retained++; continue; }
+      }
+      const { data: deleted, error: removeError } = await db.storage.from(bucket).remove([path]);
+      if (removeError) throw removeError;
+      const { data: updated, error: updateError } = await db.from("pre_registrations").update({ [column]: null })
+        .eq("id", id).eq(column, original).not("rejected_at", "is", null).is("approved_at", null).select("id");
+      if (updateError || !updated?.length) throw updateError ?? new Error("Application changed");
+      removed += deleted?.length ?? 0;
+      unlinked++;
+    } catch { failed = true; }
   }
-  return reply(failed ? 503 : 200, failed ? "Cleanup incomplete; retry" : "Cleanup complete");
+  return reply(failed ? 503 : 200, failed ? "Cleanup incomplete; retry" : "Cleanup complete", { removed, retained, unlinked });
 });
