@@ -26,3 +26,24 @@ export function FootballBall(props: IconProps) {
     </svg>
   );
 }
+
+
+export function YogaPose(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="3.5" r="2.1" />
+      <path d="M12 8.3v7M3 16h3l2.2-4.9a4.2 4.2 0 0 1 7.6 0L18 16h3" />
+      <path d="m12 16-7.3 3.2c-1.6.7-1.1 2.8.6 2.8h13.4c1.7 0 2.2-2.1.6-2.8L12 16Z" />
+      <path d="m8.1 20 3.9-1.7 3.9 1.7" />
+    </svg>
+  );
+}
+
+export function PilatesPose(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="5.1" cy="5.2" r="2.1" />
+      <path d="M6.1 9.1c.5 4 1.8 6.3 5.2 7.4L21 6.1M6.6 11.1l7.2-3.2M3 20.5h18" />
+    </svg>
+  );
+}

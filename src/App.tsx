@@ -7,9 +7,9 @@ import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
-import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Sparkles, Pencil, Amphora, Hand, PenLine, Camera, BookOpenText, Clapperboard, CookingPot, Paintbrush, Landmark } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Pencil, Amphora, Hand, PenLine, Camera, BookOpenText, Clapperboard, CookingPot, Paintbrush, Landmark } from 'lucide-react';
 import { Header } from '@/components/Header';
-import { BoxingGloves, FootballBall } from '@/components/SportIcons';
+import { BoxingGloves, FootballBall, YogaPose, PilatesPose } from '@/components/SportIcons';
 import { Hero } from '@/components/Hero';
 import { ScheduleTable } from '@/components/ScheduleTable';
 import { ScheduledClassCard } from '@/components/ScheduledClassCard';
@@ -68,7 +68,7 @@ const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>
   Fitness: Dumbbell, Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
-  Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
+  Dance: Footprints, Yoga: YogaPose, Pilates: PilatesPose, Swimming: Waves,
   Chess: Brain, Seminars: GraduationCap, Workshops: GraduationCap, Gym: Dumbbell, Sports: Dumbbell,
   'Cross Training': Dumbbell, Basketball: Dumbbell, Tennis: Dumbbell, Football: FootballBall,
 };

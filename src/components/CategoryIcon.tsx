@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
-import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Sparkles, Swords, Waves, Amphora, Hand, BookOpenText, PenLine, Clapperboard, Camera, CookingPot, Paintbrush, Landmark } from 'lucide-react';
-import { BoxingGloves, FootballBall } from '@/components/SportIcons';
+import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Languages, Music2, Palette, Pencil, Shapes, Swords, Waves, Amphora, Hand, BookOpenText, PenLine, Clapperboard, Camera, CookingPot, Paintbrush, Landmark } from 'lucide-react';
+import { BoxingGloves, FootballBall, YogaPose, PilatesPose } from '@/components/SportIcons';
 
 const icons = {
   fitness: Dumbbell, ceramics: Amphora, 'sensory play': Hand, 'fine arts': Paintbrush,
@@ -9,7 +9,7 @@ const icons = {
   art: Palette, painting: Palette, theater: Drama, theatre: Drama, languages: Languages,
   'foreign languages': Languages, 'secondary education': Pencil, robotics: Bot,
   'martial arts': Swords, 'kick boxing': BoxingGloves, boxing: BoxingGloves,
-  music: Music2, dance: Footprints, yoga: Sparkles, pilates: Sparkles, swimming: Waves,
+  music: Music2, dance: Footprints, yoga: YogaPose, pilates: PilatesPose, swimming: Waves,
   chess: Brain, seminars: GraduationCap, workshops: GraduationCap, gym: Dumbbell,
   sports: Dumbbell, 'cross training': Dumbbell, basketball: Dumbbell, tennis: Dumbbell,
   football: FootballBall, 'multi purpose venue': Building2,
