@@ -350,22 +350,22 @@ export function StudioOwnerDashboard({ onBack, embedded = false, onOpenBookings,
               </details>
             )}
 
-            <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <section aria-label={el ? 'Σύνοψη σχολής' : 'School overview'} className="grid grid-cols-3 gap-2 sm:gap-3">
               {([
                 [el ? 'Αιτήματα σε αναμονή' : 'Pending bookings', pendingBookings, onOpenBookings],
                 [el ? 'Δημοσιευμένα μαθήματα' : 'Published classes', classes?.filter((item) => item.published_at).length],
                 [el ? 'Διαθέσιμα μαθήματα' : 'Available classes', classes?.filter((item) => item.published_at && !isClassFull(item)).length],
               ] as const).map(([label, count, onOpen]) => (
                 typeof onOpen === 'function' ? (
-                  <button type="button" key={label} onClick={onOpen} className="rounded-2xl border border-teal-100 bg-teal-50 p-4 text-left hover:border-teal-300 focus-visible:outline focus-visible:outline-teal-700">
-                    <p className="text-2xl font-bold text-teal-800">{count ?? '—'}</p>
-                    <p className="mt-1 text-sm font-medium text-teal-950">{label}</p>
-                    <span className="mt-2 inline-block text-xs font-semibold text-teal-800 underline">{el ? 'Προβολή κρατήσεων' : 'View bookings'}</span>
+                  <button type="button" key={label} onClick={onOpen} className="flex min-w-0 flex-col items-start rounded-xl border border-teal-100 bg-teal-50 p-2 text-left hover:border-teal-300 focus-visible:outline focus-visible:outline-teal-700 sm:rounded-2xl sm:p-4">
+                    <p className="text-xl font-bold text-teal-800 sm:text-2xl">{count ?? '—'}</p>
+                    <p className="mt-1 break-words text-[11px] font-medium leading-tight text-teal-950 sm:text-sm">{label}</p>
+                    <span className="mt-1 inline-block break-words text-[11px] font-semibold leading-tight text-teal-800 underline sm:text-xs">{el ? 'Προβολή κρατήσεων' : 'View bookings'}</span>
                   </button>
                 ) : (
-                <div key={label} className="rounded-2xl border border-teal-100 bg-teal-50 p-4">
-                  <p className="text-2xl font-bold text-teal-800">{count ?? '—'}</p>
-                  <p className="mt-1 text-sm font-medium text-teal-950">{label}</p>
+                <div key={label} className="min-w-0 rounded-xl border border-teal-100 bg-teal-50 p-2 sm:rounded-2xl sm:p-4">
+                  <p className="text-xl font-bold text-teal-800 sm:text-2xl">{count ?? '—'}</p>
+                  <p className="mt-1 break-words text-[11px] font-medium leading-tight text-teal-950 sm:text-sm">{label}</p>
                 </div>
                 )
               ))}

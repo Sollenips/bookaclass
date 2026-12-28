@@ -223,13 +223,18 @@ export function PartnerPortal() {
           ) : ownedStoreId ? <>
             <nav aria-label={el ? 'Ενότητες συνεργατών' : 'Partner sections'} className="mx-auto flex max-w-5xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
               {(Object.keys(sections) as Array<keyof typeof sections>).map((id) => (
-                <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}
-                  className={section === id ? 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white' : 'rounded-lg border border-teal-100 bg-white px-4 py-2 text-sm font-semibold text-teal-900'}>
+                <div key={id} className={id === 'support' ? "flex min-w-0 items-center gap-1.5" : "contents"}>
+                <button type="button" aria-pressed={section === id} onClick={() => setSection(id)}
+                  className={section === id ? 'rounded-lg bg-teal-700 px-3 py-2 text-sm sm:px-4 font-semibold text-white' : 'rounded-lg border border-teal-100 bg-white px-3 py-2 text-sm sm:px-4 font-semibold text-teal-900'}>
                   {sections[id]}{id === 'support' && supportUnread > 0 && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-900">{supportUnread}</span>}
                 </button>
+                {id === 'support' && <div className="min-w-0 lg:hidden [&_button]:px-2 [&_button]:text-xs">
+                  <OwnerGuideLink el={el} compact onOpen={() => { setSection(section === 'guide' ? 'schedule' : 'guide'); window.scrollTo({ top: 0 }); }} />
+                </div>}
+                </div>
               ))}
             </nav>
-            <div className={section === 'schedule' ? 'mx-auto max-w-5xl px-4 pt-3 sm:px-6 lg:hidden' : 'mx-auto max-w-5xl px-4 pt-3 sm:px-6 lg:px-8'}>
+            <div className={section === 'schedule' ? 'hidden' : 'hidden lg:block mx-auto max-w-5xl px-4 pt-3 sm:px-6 lg:px-8'}>
               <OwnerGuideLink el={el} compact onOpen={() => setSection(section === 'guide' ? 'schedule' : 'guide')} />
             </div>
             {passwordUpdated && (

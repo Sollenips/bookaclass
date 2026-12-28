@@ -73,7 +73,7 @@ export function OwnerGuide({ el, onBookings, onSupport }: Props) {
         </article>
       </div>
       {(onBookings || onSupport) && <div className="flex flex-wrap gap-2">
-        {onBookings && <button className={button} type="button" onClick={onBookings}>{el ? 'Κρατήσεις' : 'Bookings'}</button>}
+        {onBookings && <button className={button + " hidden lg:inline-flex"} type="button" onClick={onBookings}>{el ? 'Κρατήσεις' : 'Bookings'}</button>}
         {onSupport && <button className={button} type="button" onClick={onSupport}>{el ? 'Βοήθεια' : 'Support'}</button>}
       </div>}
     </section>
