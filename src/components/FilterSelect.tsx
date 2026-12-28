@@ -22,7 +22,7 @@ const TennisRacket = forwardRef<SVGSVGElement, LucideProps>(function TennisRacke
   );
 });
 const categoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
-  Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Paintbrush, Chess: LayoutGrid, Sports: Dumbbell,
+  'Pilates & Fitness': Dumbbell, Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Paintbrush, Chess: LayoutGrid, Sports: Dumbbell,
   all: LayoutGrid, 'Martial Arts': Swords, Music: Music2, Dance: Footprints, Art: Palette,
   Yoga: Sparkles, Swimming: Waves, Languages, Tennis: TennisRacket, Basketball: Dribbble,
   Photography: Camera, Psychology: Brain, History: Landmark, Arts: Landmark,

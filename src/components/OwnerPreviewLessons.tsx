@@ -6,7 +6,7 @@ import { categoryForClass } from '@/lib/classSearch';
 import { ClassDetail } from '@/components/ClassDetail';
 import { ClassReviewSummary } from '@/components/SchoolReviews';
 import { groupClassSchedules } from '@/lib/classCardGroups';
-import { groupScheduleOptions, formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
+import { compactScheduleOptionDays, groupScheduleOptions, formatWeeklyScheduleLines } from '@/lib/scheduleDisplay';
 import { schoolPhotos } from '@/lib/schoolGroups';
 import { useI18n } from '@/lib/i18nContext';
 import type { SchoolReview } from '@/lib/schoolReviews';
@@ -133,11 +133,11 @@ export function OwnerPreviewLessons({ classes, store, reviews, selected, onSelec
         const select = (id: string) => setSelections((current) => ({ ...current, [first.id]: id }));
         const schedule = <div className="grid gap-1">
           {timed.map(({ time, days }) => <div key={time} className="flex flex-wrap items-baseline gap-x-1.5">
-            {days.map(({ label, id }, index) => <span key={`${label}:${id}`}>
+            {compactScheduleOptionDays(days).map(({ label, lastLabel, id }, index) => <span key={`${label}:${id}`}>
               {index > 0 && <span aria-hidden="true" className="mr-1.5">&amp;</span>}
               {options.length > 1 ? <button type="button" aria-pressed={id === lesson.id}
                 className="rounded px-0.5 hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
-                onClick={(event) => { event.stopPropagation(); select(id); }}>{t(label)}</button> : t(label)}
+                onClick={(event) => { event.stopPropagation(); select(id); }}>{(label === lastLabel ? t(label) : t('detail.scheduleDayRange', { first: t(label), last: t(lastLabel) }))}</button> : (label === lastLabel ? t(label) : t('detail.scheduleDayRange', { first: t(label), last: t(lastLabel) }))}
             </span>)}
             <span className="whitespace-nowrap">{time}</span>
           </div>)}

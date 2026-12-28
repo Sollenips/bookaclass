@@ -52,11 +52,11 @@ const SEMINAR_TOPICS = ['Cinema', 'Creative Writing', 'Photography', 'Psychology
 export const LESSON_CATEGORIES = [
   ...ACTIVITY_CATEGORIES,
   ...SEMINAR_TOPICS,
-  'Activities', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing',
+  'Activities', 'Storytime', 'Role Academy', 'Study', 'Cooking', 'Sewing', 'Pilates & Fitness',
   'Other',
 ] as const;
 
-export const INTEREST_OPTIONS = [...CATEGORIES, ...SEMINAR_TOPICS, 'Kick Boxing', 'Cross Training'] as const;
+export const INTEREST_OPTIONS = [...CATEGORIES, ...SEMINAR_TOPICS, 'Pilates & Fitness', 'Kick Boxing', 'Cross Training'] as const;
 
 /** Keep category choices as plain text in native selects. */
 export function categoryOptionLabel(category: string, label: string) {

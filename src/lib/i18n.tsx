@@ -913,6 +913,7 @@ const dict: Dict = {
   'cat.Role Academy': { en: 'Role Academy', el: 'Role Academy' },
   'cat.Study': { en: 'Study', el: 'Μελέτη' },
   'cat.Cooking': { en: 'Cooking', el: 'Μαγειρική' },
+  'cat.Pilates & Fitness': { en: 'Pilates & Fitness', el: 'Pilates & Fitness' },
   'cat.Sewing': { en: 'Sewing', el: 'Ραπτική' },
   'cat.Other': { en: 'Other', el: 'Άλλο' },
   'area.Agios Dimitrios': { en: 'Agios Dimitrios', el: 'Άγιος Δημήτριος' },

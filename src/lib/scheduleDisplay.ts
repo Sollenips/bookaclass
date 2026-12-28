@@ -185,6 +185,20 @@ export function groupScheduleOptions(options: { id: string; weekly_schedule: str
   return { timed, unparsed };
 }
 
+/** Compact consecutive days of one selectable lesson, without merging different lessons. */
+export function compactScheduleOptionDays(days: { label: string; id: string }[]) {
+  const ranges: { label: string; lastLabel: string; id: string }[] = [];
+  for (const day of days) {
+    const previous = ranges[ranges.length - 1];
+    const index = scheduleWeekdays.findIndex(key => `lf.${key}` === day.label);
+    const previousIndex = previous ? scheduleWeekdays.findIndex(key => `lf.${key}` === previous.lastLabel) : -1;
+    if (previous && previous.id === day.id && index >= 0 && previousIndex >= 0 && index === previousIndex + 1) {
+      previous.lastLabel = day.label;
+    } else ranges.push({ ...day, lastLabel: day.label });
+  }
+  return ranges;
+}
+
 export function formatWeeklyScheduleLines(schedule: string, t: (key: string, params?: Record<string, string>) => string) {
   const byTime = scheduleDaysByTime(schedule);
   if (!byTime) return schedule.trim() ? [localizeScheduleDays(schedule, t)] : [];

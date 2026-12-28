@@ -2,7 +2,7 @@ import { matchesSchoolInterest, schoolCategories } from '@/lib/schoolCategories'
 import { groupClassSchedules } from '@/lib/classCardGroups';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
-import { formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
+import { compactScheduleOptionDays, formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews } from '@/components/SchoolReviews';
 import { useSchoolReviews } from '@/lib/schoolReviews';
 import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
@@ -65,7 +65,7 @@ type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | '
 const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Paintbrush,
   Photography: Camera, Psychology: Brain, History: Landmark, Arts: Landmark,
-  Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
+  'Pilates & Fitness': Dumbbell, Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
@@ -634,14 +634,14 @@ function AppContent() {
       <div className="grid gap-1">
         {timed.map(({ time, days }) => (
           <div key={time} className="flex flex-wrap items-baseline gap-x-1.5">
-            {days.map(({ label, id }, index) => (
+            {compactScheduleOptionDays(days).map(({ label, lastLabel, id }, index) => (
               <span key={`${label}:${id}`}>
                 {index > 0 && <span aria-hidden="true" className="mr-1.5">&amp;</span>}
                 {options.length > 1 ? (
-                  <button type="button" aria-label={`${t(label)} ${time}`} aria-pressed={id === lesson.id}
+                  <button type="button" aria-label={`${(label === lastLabel ? t(label) : t('detail.scheduleDayRange', { first: t(label), last: t(lastLabel) }))} ${time}`} aria-pressed={id === lesson.id}
                     className="rounded px-0.5 hover:bg-teal-50 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
-                    onClick={(event) => selectSchedule(event, id)}>{t(label)}</button>
-                ) : t(label)}
+                    onClick={(event) => selectSchedule(event, id)}>{(label === lastLabel ? t(label) : t('detail.scheduleDayRange', { first: t(label), last: t(lastLabel) }))}</button>
+                ) : (label === lastLabel ? t(label) : t('detail.scheduleDayRange', { first: t(label), last: t(lastLabel) }))}
               </span>
             ))}
             <span className="whitespace-nowrap">{time}</span>
