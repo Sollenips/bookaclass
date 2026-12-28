@@ -394,7 +394,7 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl lg:max-w-[1600px] max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 sticky top-0 bg-white z-10">
           <h2 className="text-lg font-bold text-stone-900">
             {addClass ? t('lf.addLesson').replace(/^\+\s*/, '') : branchOf ? (el ? 'Προσθήκη παραρτήματος' : 'Add branch') : store ? t('admin.editStudio') : t('admin.addStudio')}

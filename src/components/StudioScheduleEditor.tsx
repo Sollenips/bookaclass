@@ -54,11 +54,11 @@ export function StudioScheduleEditor({ rows, onChange, newClassId, allowCompanio
             {rows.map((row, index) => {
               return (
                 <tr key={row.id} className="border-t border-stone-200">
-                  <td className="p-1.5 w-[18%]">
-                    <input autoFocus={row.id === newClassId || row.id === newLessonId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
+                  <td className="p-1.5 min-w-[16rem] w-[24%]">
+                    <input autoFocus={row.id === newClassId || row.id === newLessonId} required={row.id === newClassId} aria-label={t("sched.lesson")} value={row.lesson} title={row.lesson} onChange={(e) => setField(row.id, 'lesson', e.target.value)} placeholder={t('lf.lessonHint')} className={cellCls} />
                     {row.note && <p className="mt-1 break-words text-xs text-stone-600">{row.note}</p>}
                   </td>
-                  <td className="p-1.5 min-w-[10rem]">
+                  <td className="p-1.5 min-w-[8rem] w-[9rem]">
                     <LessonCategorySelect value={row.category} onChange={(value) => setField(row.id, 'category', value)} className={cellCls} />
                   </td>
                   <td className="p-1.5 align-top w-[14%]">
