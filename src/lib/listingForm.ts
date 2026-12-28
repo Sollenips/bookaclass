@@ -38,6 +38,7 @@ export const LISTING_AREAS = [
   { value: 'Kato Patisia', key: 'katoPatisia' },
   { value: 'Kato Petralona', key: 'katoPetralona' },
   { value: 'Petralona', key: 'petralona' },
+  { value: 'Kerameikos', key: 'kerameikos' },
   { value: 'Zografou', key: 'zografou' },
   { value: 'Ano Patisia', key: 'anoPatisia' },
   { value: 'Kypseli', key: 'kypseli' },

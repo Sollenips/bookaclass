@@ -6,6 +6,7 @@ export const AREAS = [
   'Kato Patisia',
   'Kato Petralona',
   'Petralona',
+  'Kerameikos',
   'Vironas',
   'Kaisariani',
   'Psychiko',

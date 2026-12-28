@@ -13,6 +13,7 @@ function areaKey(value: string | null | undefined) {
   if (key === 'vyronas' || key === 'byronas' || key === GREEK_VYRONAS) return 'vironas';
   if (['psychiko', 'psichiko', 'psychico', 'ψυχικο'].includes(key)) return 'psychiko';
   if (['neo psychiko', 'neo psichiko', 'neo psychico', 'νεο ψυχικο'].includes(key)) return 'neo psychiko';
+  if (key === 'κεραμεικος') return 'kerameikos';
   if (key === 'πετραλωνα') return 'petralona';
   if (key === 'κατω πετραλωνα') return 'kato petralona';
   return key;
