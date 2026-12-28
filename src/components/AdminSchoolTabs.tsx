@@ -1,6 +1,7 @@
+import { includesSearch, normalizeSearch } from '@/lib/classSearch';
 import { schoolCategories } from '@/lib/schoolCategories';
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight, Eye } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, Accessibility, MapPin, Check, ChevronRight, Eye, Search } from 'lucide-react';
 import { supabase, type ClassItem } from '@/lib/supabase';
 import { CATEGORY_COLORS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18nContext';
@@ -469,6 +470,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   const { lang, tArea } = useI18n();
   const el = lang === 'el';
   const [rows, setRows] = useState<SchoolOwnerAccess[] | null>(null);
+  const [search, setSearch] = useState('');
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -499,10 +501,22 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   const activityDate = new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB', {
     dateStyle: 'medium', timeStyle: 'short',
   });
+  const query = normalizeSearch(search);
   const ordered = [...schools].sort((a, b) => a.school.name.localeCompare(b.school.name, lang));
+  const visible = ordered.filter(group => includesSearch(query,
+    ...group.stores.flatMap(store => [store.name, store.area, tArea(store.area), store.address, store.email]),
+    ...(rows ?? []).filter(row => group.storeIds.has(row.store_id)).map(row => row.email),
+  ));
   return (
     <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
       <h2 className="mb-3 text-base font-semibold">{el ? 'Ιδιοκτήτες σχολών' : 'School owners'}</h2>
+      <div className="relative mb-4">
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+        <input type="search" value={search} onChange={event => setSearch(event.target.value)}
+          aria-label={el ? 'Αναζήτηση σχολής, περιοχής ή email' : 'Search school, area or email'}
+          placeholder={el ? 'Αναζήτηση σχολής, περιοχής ή email' : 'Search school, area or email'}
+          className="w-full rounded-xl border border-teal-200 bg-white py-3 pl-10 pr-3 text-sm outline-none placeholder:text-stone-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100" />
+      </div>
       {failed || storesError ? (
         <div role="alert" className="text-sm text-rose-700">
           <p>{el ? 'Δεν φορτώθηκε η πρόσβαση των ιδιοκτητών.' : 'Could not load school owner access.'}</p>
@@ -517,29 +531,31 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
         <p role="status" className="text-sm text-stone-600">{el ? 'Φόρτωση…' : 'Loading…'}</p>
       ) : ordered.length === 0 ? (
         <p className="text-sm text-stone-600">{el ? 'Δεν υπάρχουν δημοσιευμένες σχολές.' : 'There are no published schools.'}</p>
+      ) : visible.length === 0 ? (
+        <p role="status" className="text-sm text-stone-600">{el ? 'Δεν βρέθηκε σχολή με αυτά τα στοιχεία.' : 'No schools match your search.'}</p>
       ) : (
-        <ul className="divide-y divide-stone-200">
-          {ordered.map((group) => {
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {visible.map((group) => {
             const access = new Map<string, SchoolOwnerAccess>();
             for (const row of rows) {
               if (group.storeIds.has(row.store_id)) access.set(JSON.stringify([row.email, row.status]), row);
             }
             return (
-              <li key={group.school.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+              <li key={group.school.id} className="min-w-0 rounded-xl border border-teal-200 bg-white p-4 text-sm">
                 <div>
-                  <h3 className="font-semibold">{group.school.name}</h3>
+                  <h3 className="break-words font-semibold text-teal-950">{group.school.name}</h3>
                   <p className="text-xs text-stone-600">{tArea(group.school.area)}</p>
                 </div>
                 {access.size ? (
-                  <ul className="min-w-0 space-y-2">
+                  <ul className="mt-3 min-w-0 space-y-4">
                     {[...access].map(([key, row]) => (
-                      <li key={key} className="flex flex-wrap items-center gap-2">
-                        {row.email && <span className="break-all text-stone-700">{row.email}</span>}
+                      <li key={key} className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                        {row.email && <span className="min-w-0 break-all text-stone-700">{row.email}</span>}
                         <span className={row.status === 'linked' ? 'rounded-full bg-teal-50 px-2 py-1 text-xs text-teal-800' : 'rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800'}>
                           {labels[row.status]}
                         </span>
                         {row.status !== 'reserved' && (
-                          <dl className="flex w-full flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
+                          <dl className="grid w-full grid-cols-2 gap-3 border-t border-stone-100 pt-2 text-xs text-stone-600">
                             <div>
                               <dt className="font-medium">{el ? 'Τελευταία σύνδεση' : 'Last sign-in'}</dt>
                               <dd>{row.last_sign_in_at ? activityDate.format(new Date(row.last_sign_in_at))
@@ -557,7 +573,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
                       </li>
                     ))}
                   </ul>
-                ) : <span className="self-start rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
+                ) : <span className="mt-3 inline-block rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
                   {el ? 'Χωρίς λογαριασμό' : 'No account'}
                 </span>}
               </li>
