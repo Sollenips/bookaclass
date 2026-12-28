@@ -3,7 +3,7 @@ import { Bot, Brain, Building2, Dumbbell, Drama, Footprints, GraduationCap, Lang
 import { BoxingGloves, FootballBall } from '@/components/SportIcons';
 
 const icons = {
-  'pilates & fitness': Dumbbell, ceramics: Amphora, 'sensory play': Hand, 'fine arts': Paintbrush,
+  fitness: Dumbbell, ceramics: Amphora, 'sensory play': Hand, 'fine arts': Paintbrush,
   storytime: BookOpenText, 'creative writing': PenLine, cinema: Clapperboard,
   psychology: Brain, photography: Camera, cooking: CookingPot, history: Landmark, arts: Landmark,
   art: Palette, painting: Palette, theater: Drama, theatre: Drama, languages: Languages,

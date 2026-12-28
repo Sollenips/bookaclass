@@ -65,7 +65,7 @@ type View = 'student-return' | 'student-auth' | 'student-account' | 'browse' | '
 const lessonCategoryIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   Ceramics: Amphora, 'Sensory Play': Hand, 'Fine Arts': Paintbrush,
   Photography: Camera, Psychology: Brain, History: Landmark, Arts: Landmark,
-  'Pilates & Fitness': Dumbbell, Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
+  Fitness: Dumbbell, Cinema: Clapperboard, 'Creative Writing': PenLine, Storytime: BookOpenText, Cooking: CookingPot,
   Art: Palette, Theater: Drama, Languages, 'Secondary Education': Pencil,
   Robotics: Bot, 'Martial Arts': Swords, 'Kick Boxing': BoxingGloves, Boxing: BoxingGloves, Music: Music2,
   Dance: Footprints, Yoga: Sparkles, Pilates: Sparkles, Swimming: Waves,
