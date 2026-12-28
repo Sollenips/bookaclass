@@ -209,6 +209,7 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
     }
   };
 
+  const [photoChecks, setPhotoChecks] = useState<Record<string, "checking" | "checked" | "error">>({});
   const checkedRejectedPhotos = useRef(new Set<string>());
   useEffect(() => {
     let active = true;
@@ -281,11 +282,18 @@ export function AdminRequestsTab({ requests, rejected = [], approved = [], schoo
           {rejected.map((r) => (
             <li key={r.id} className="bg-white rounded-xl border border-stone-200 px-4 py-3 text-xs text-stone-600">
               <span className="font-semibold text-stone-800">{r.name}</span> · {r.email} · {t('admin.req.rejectedOn')}:{' '}
-              <button type="button" className="ml-2 underline text-teal-700" onClick={async () => {
-                const cleaned = await cleanRejectedPhotos(r.id);
-                alert(lang === 'el' ? (cleaned ? 'Ο έλεγχος φωτογραφιών ολοκληρώθηκε.' : 'Ο καθαρισμός απέτυχε. Δοκίμασε ξανά.') : (cleaned ? 'Photo check completed.' : 'Cleanup failed. Please retry.'));
-                if (cleaned) onChanged();
-              }}>{lang === 'el' ? 'Καθαρισμός φωτογραφιών' : 'Clean up photos'}</button>{' '}
+              {![r.image_url, r.photo_url_1, r.photo_url_2, r.photo_url_3, r.photo_url_4].some(Boolean) ? (
+                <span className="ml-2 font-semibold text-teal-800">{lang === 'el' ? 'Δεν υπάρχουν συνδεδεμένες φωτογραφίες' : 'No linked photos'}</span>
+              ) : (
+                <button type="button" disabled={photoChecks[r.id] === 'checking'} className="ml-2 underline text-teal-700 disabled:opacity-60" onClick={async () => {
+                  setPhotoChecks(prev => ({ ...prev, [r.id]: 'checking' }));
+                  const cleaned = await cleanRejectedPhotos(r.id);
+                  setPhotoChecks(prev => ({ ...prev, [r.id]: cleaned ? 'checked' : 'error' }));
+                  if (cleaned) onChanged();
+                }}>{photoChecks[r.id] === 'checking' ? (lang === 'el' ? 'Έλεγχος…' : 'Checking…') : (lang === 'el' ? 'Έλεγχος φωτογραφιών' : 'Check photos')}</button>
+              )}{' '}
+              {photoChecks[r.id] === 'error' && <span role="alert" className="text-rose-700">{lang === 'el' ? 'Ο καθαρισμός απέτυχε. Δοκίμασε ξανά.' : 'Cleanup failed. Please retry.'} </span>}
+              {photoChecks[r.id] === 'checked' && <span role="status" className="text-teal-800">{lang === 'el' ? 'Ο έλεγχος ολοκληρώθηκε.' : 'Photo check completed.'} </span>}
               {new Date(r.rejected_at ?? r.created_at).toLocaleString(lang === 'el' ? 'el-GR' : 'en-GB', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
