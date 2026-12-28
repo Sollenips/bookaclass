@@ -20,3 +20,24 @@ export function nextSchoolRegistrationChange(groups: SchoolGroup[], now: number)
   }
   return next;
 }
+
+
+export type SchoolOwnerSort = 'newest' | 'oldest' | 'name';
+
+/** A duplicate record does not change when a school first joined. */
+export function schoolRegistrationTime(group: SchoolGroup): number | null {
+  const dates = group.stores.map(store => Date.parse(store.created_at)).filter(Number.isFinite);
+  return dates.length ? Math.min(...dates) : null;
+}
+
+export function sortSchoolOwnerGroups(groups: SchoolGroup[], order: SchoolOwnerSort, locale: string) {
+  return [...groups].sort((a, b) => {
+    const byName = a.school.name.localeCompare(b.school.name, locale) || a.school.id.localeCompare(b.school.id);
+    if (order === 'name') return byName;
+    const left = schoolRegistrationTime(a);
+    const right = schoolRegistrationTime(b);
+    if (left === null) return right === null ? byName : 1;
+    if (right === null) return -1;
+    return (order === 'newest' ? right - left : left - right) || byName;
+  });
+}

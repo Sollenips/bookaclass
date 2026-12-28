@@ -12,7 +12,7 @@ import type { SchoolReview } from '@/lib/schoolReviews';
 import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
 import { adminClassGroups, nextPublicationWindowChange, publicationDate, recentPublishedClasses } from '@/lib/adminClassGroups';
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { nextSchoolRegistrationChange, recentSchoolRegistrations } from '@/lib/adminRecentSchools';
+import { nextSchoolRegistrationChange, recentSchoolRegistrations, schoolRegistrationTime, sortSchoolOwnerGroups, type SchoolOwnerSort } from '@/lib/adminRecentSchools';
 
 export function ClassesTab({
   classes,
@@ -471,6 +471,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   const el = lang === 'el';
   const [rows, setRows] = useState<SchoolOwnerAccess[] | null>(null);
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<SchoolOwnerSort>('newest');
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -502,7 +503,8 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
     dateStyle: 'medium', timeStyle: 'short',
   });
   const query = normalizeSearch(search);
-  const ordered = [...schools].sort((a, b) => a.school.name.localeCompare(b.school.name, lang));
+  const joinedDate = new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB');
+  const ordered = sortSchoolOwnerGroups(schools, sort, lang);
   const visible = ordered.filter(group => includesSearch(query,
     ...group.stores.flatMap(store => [store.name, store.area, tArea(store.area), store.address, store.email]),
     ...(rows ?? []).filter(row => group.storeIds.has(row.store_id)).map(row => row.email),
@@ -510,12 +512,27 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   return (
     <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
       <h2 className="mb-3 text-base font-semibold">{el ? 'Ιδιοκτήτες σχολών' : 'School owners'}</h2>
-      <div className="relative mb-4">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="relative min-w-0 flex-1 basis-72">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
         <input type="search" value={search} onChange={event => setSearch(event.target.value)}
           aria-label={el ? 'Αναζήτηση σχολής, περιοχής ή email' : 'Search school, area or email'}
           placeholder={el ? 'Αναζήτηση σχολής, περιοχής ή email' : 'Search school, area or email'}
           className="w-full rounded-xl border border-teal-200 bg-white py-3 pl-10 pr-3 text-sm outline-none placeholder:text-stone-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100" />
+      </div>
+        <label className="flex min-w-0 items-center gap-2 text-sm text-stone-700">
+          {el ? 'Ταξινόμηση' : 'Sort'}
+          <select value={sort} onChange={event => setSort(event.target.value as SchoolOwnerSort)}
+            className="min-w-0 rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm focus:outline-teal-600">
+            <option value="newest">{el ? 'Νεότερη ένταξη πρώτα' : 'Newest joining date first'}</option>
+            <option value="oldest">{el ? 'Παλαιότερη ένταξη πρώτα' : 'Oldest joining date first'}</option>
+            <option value="name">{el ? 'Αλφαβητικά Α–Ω' : 'Alphabetically A–Z'}</option>
+          </select>
+        </label>
+        <button type="button" aria-pressed={sort === 'name'} onClick={() => setSort('name')}
+          className="rounded-lg border border-teal-200 px-3 py-2.5 text-sm font-medium text-teal-800 aria-pressed:bg-teal-50">
+          {el ? 'Α–Ω' : 'A–Z'}
+        </button>
       </div>
       {failed || storesError ? (
         <div role="alert" className="text-sm text-rose-700">
@@ -534,52 +551,56 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
       ) : visible.length === 0 ? (
         <p role="status" className="text-sm text-stone-600">{el ? 'Δεν βρέθηκε σχολή με αυτά τα στοιχεία.' : 'No schools match your search.'}</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visible.map((group) => {
-            const access = new Map<string, SchoolOwnerAccess>();
-            for (const row of rows) {
-              if (group.storeIds.has(row.store_id)) access.set(JSON.stringify([row.email, row.status]), row);
-            }
-            return (
-              <li key={group.school.id} className="min-w-0 rounded-xl border border-teal-200 bg-white p-4 text-sm">
-                <div>
-                  <h3 className="break-words font-semibold text-teal-950">{group.school.name}</h3>
-                  <p className="text-xs text-stone-600">{tArea(group.school.area)}</p>
-                </div>
-                {access.size ? (
-                  <ul className="mt-3 min-w-0 space-y-4">
-                    {[...access].map(([key, row]) => (
-                      <li key={key} className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                        {row.email && <span className="min-w-0 break-all text-stone-700">{row.email}</span>}
-                        <span className={row.status === 'linked' ? 'rounded-full bg-teal-50 px-2 py-1 text-xs text-teal-800' : 'rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800'}>
-                          {labels[row.status]}
-                        </span>
-                        {row.status !== 'reserved' && (
-                          <dl className="grid w-full grid-cols-2 gap-3 border-t border-stone-100 pt-2 text-xs text-stone-600">
-                            <div>
-                              <dt className="font-medium">{el ? 'Τελευταία σύνδεση' : 'Last sign-in'}</dt>
-                              <dd>{row.last_sign_in_at ? activityDate.format(new Date(row.last_sign_in_at))
-                                : (el ? 'Δεν έχει συνδεθεί' : 'No sign-in recorded')}</dd>
-                            </div>
-                            <div>
-                              <dt className="font-medium">{el ? 'Αλλαγή κωδικού' : 'Password update'}</dt>
-                              <dd className={row.password_updated_at ? 'font-medium text-teal-800' : undefined}>
-                                {row.password_updated_at ? activityDate.format(new Date(row.password_updated_at))
-                                  : (el ? 'Άγνωστο' : 'Unknown')}
-                              </dd>
-                            </div>
-                          </dl>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : <span className="mt-3 inline-block rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
-                  {el ? 'Χωρίς λογαριασμό' : 'No account'}
-                </span>}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="overflow-x-auto rounded-xl border border-teal-200" tabIndex={0} role="region"
+          aria-label={el ? 'Πίνακας ιδιοκτητών σχολών' : 'School owners table'}>
+          <table className="w-full min-w-[1060px] border-collapse text-left text-sm">
+            <thead className="bg-teal-50 text-teal-950">
+              <tr>
+                <th scope="col" className="px-4 py-3" aria-sort={sort === 'name' ? 'ascending' : 'none'}>
+                  <button type="button" onClick={() => setSort('name')}>{el ? 'Σχολή' : 'School'}{sort === 'name' ? ' ↑' : ''}</button>
+                </th>
+                <th scope="col" className="px-4 py-3">Email</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3" aria-sort={sort === 'name' ? 'none' : sort === 'newest' ? 'descending' : 'ascending'}>
+                  <button type="button" title={el ? 'Ημερομηνία πρώτης καταχώρισης της σχολής' : 'First school registration date'}
+                    onClick={() => setSort(sort === 'newest' ? 'oldest' : 'newest')}>
+                    {el ? 'Ένταξη' : 'Joined'}{sort === 'name' ? '' : sort === 'newest' ? ' ↓' : ' ↑'}
+                  </button>
+                </th>
+                <th scope="col" className="px-4 py-3">{el ? 'Λογαριασμός' : 'Account'}</th>
+                <th scope="col" className="px-4 py-3">{el ? 'Τελευταία σύνδεση' : 'Last sign-in'}</th>
+                <th scope="col" className="px-4 py-3">{el ? 'Αλλαγή κωδικού' : 'Password update'}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200">
+              {visible.flatMap(group => {
+                const access = new Map<string, SchoolOwnerAccess>();
+                for (const row of rows) {
+                  if (group.storeIds.has(row.store_id)) access.set(JSON.stringify([row.email, row.status]), row);
+                }
+                const registration = schoolRegistrationTime(group);
+                const owners: (SchoolOwnerAccess | null)[] = access.size ? [...access.values()] : [null];
+                return owners.map((row, index) => <tr key={`${group.school.id}:${index}`} className="align-top even:bg-stone-50/60 hover:bg-teal-50/40">
+                  <th scope="row" className="min-w-[220px] px-4 py-3 text-left font-normal">
+                    <span className="block font-semibold text-teal-950">{group.school.name}</span>
+                    <span className="text-xs text-stone-600">{tArea(group.school.area)}</span>
+                  </th>
+                  <td className="max-w-[240px] break-words px-4 py-3 text-stone-700">{row?.email || '—'}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-stone-700">{registration === null ? '—' : <time dateTime={new Date(registration).toISOString()}>{joinedDate.format(registration)}</time>}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-block rounded-full px-2 py-1 text-xs ${!row ? 'bg-stone-100 text-stone-700' : row.status === 'linked' ? 'bg-teal-50 text-teal-800' : 'bg-amber-50 text-amber-800'}`}>
+                      {row ? labels[row.status] : el ? 'Χωρίς λογαριασμό' : 'No account'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-stone-600">{!row || row.status === 'reserved' ? '—' : row.last_sign_in_at
+                    ? activityDate.format(new Date(row.last_sign_in_at)) : el ? 'Δεν έχει συνδεθεί' : 'No sign-in recorded'}</td>
+                  <td className={`px-4 py-3 text-xs ${row?.password_updated_at ? 'font-medium text-teal-800' : 'text-stone-600'}`}>
+                    {!row || row.status === 'reserved' ? '—' : row.password_updated_at ? activityDate.format(new Date(row.password_updated_at)) : el ? 'Άγνωστο' : 'Unknown'}
+                  </td>
+                </tr>);
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
