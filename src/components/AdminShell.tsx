@@ -38,7 +38,7 @@ export function AdminShell({ greek, tab, onTab, unread, email, onBack, onSignOut
     { key: 'recentSchools', label: tr('Τελευταίες καταχωρήσεις σχολών', 'Recent school registrations'), icon: ClipboardList },
     { key: 'members', label: tr('Χρήστες', 'Users'), icon: UsersRound },
     { key: 'classes', label: tr('Μαθήματα', 'Classes'), icon: ListChecks },
-    { key: 'owners', label: tr('Ιδιοκτήτες σχολών', 'School owners'), icon: UsersRound },
+    { key: 'owners', label: tr('Λογαριασμοί σχολών', 'School accounts'), icon: UsersRound },
     { key: 'enrollments', label: tr('Εγγραφές', 'Enrollments'), icon: ClipboardList },
     { key: 'settings', label: tr('Ρυθμίσεις λογαριασμού', 'Account settings'), icon: Settings },
   ] as const;

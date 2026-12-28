@@ -511,7 +511,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   ));
   return (
     <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
-      <h2 className="mb-3 text-base font-semibold">{el ? 'Ιδιοκτήτες σχολών' : 'School owners'}</h2>
+      <h2 className="mb-3 text-base font-semibold">{el ? 'Κατάσταση λογαριασμών σχολών' : 'School account status'}</h2>
       <div className="mb-4 flex flex-wrap items-center gap-3">
       <div className="relative min-w-0 flex-1 basis-72">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
@@ -552,7 +552,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
         <p role="status" className="text-sm text-stone-600">{el ? 'Δεν βρέθηκε σχολή με αυτά τα στοιχεία.' : 'No schools match your search.'}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-teal-200" tabIndex={0} role="region"
-          aria-label={el ? 'Πίνακας ιδιοκτητών σχολών' : 'School owners table'}>
+          aria-label={el ? 'Πίνακας λογαριασμών σχολών' : 'School accounts table'}>
           <table className="w-full min-w-[1060px] border-collapse text-left text-sm">
             <thead className="bg-teal-50 text-teal-950">
               <tr>
