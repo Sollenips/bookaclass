@@ -1,3 +1,4 @@
+import { ModalViewport } from '@/components/ModalViewport';
 import { useState } from 'react';
 import { Loader2, AlertCircle, X, Check, UserRound } from 'lucide-react';
 import { supabase, type ClassItem, type Teacher, type TeacherInput } from '@/lib/supabase';
@@ -108,7 +109,7 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overflow-y-auto">
+    <ModalViewport>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 sticky top-0 bg-white z-10">
           <h2 className="text-lg font-bold text-stone-900">
@@ -339,6 +340,6 @@ export function TeacherFormModal({ teacher, storeId, classes, classesUnavailable
           </div>
         </form>
       </div>
-    </div>
+    </ModalViewport>
   );
 }

@@ -53,11 +53,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const [adminRes, ownerRes] = await Promise.all([
           supabase.from('app_admins').select('user_id').eq('user_id', userId).maybeSingle(),
-          supabase.from('store_owners').select('store_id').eq('user_id', userId).limit(1).maybeSingle(),
+          supabase.rpc('owner_primary_store'),
         ]);
         if (cancelled) return;
         const admin = !adminRes.error && Boolean(adminRes.data);
-        const storeId = ownerRes.error ? null : ownerRes.data?.store_id ?? null;
+        const storeId = ownerRes.error ? null : ownerRes.data ?? null;
         setRole({
           userId,
           isAdmin: admin,

@@ -1,3 +1,4 @@
+import { AdminSchoolReminders } from '@/components/AdminSchoolReminders';
 import { includesSearch, normalizeSearch } from '@/lib/classSearch';
 import { schoolCategories } from '@/lib/schoolCategories';
 import { useEffect, useState } from 'react';
@@ -512,6 +513,7 @@ export function AdminSchoolOwnersTab({ schools, storesError, onRetry }: {
   return (
     <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
       <h2 className="mb-3 text-base font-semibold">{el ? 'Κατάσταση λογαριασμών σχολών' : 'School account status'}</h2>
+      <AdminSchoolReminders owners={failed || storesError ? [] : rows ?? []} schools={schools.flatMap(group => group.stores.map(store => ({ id: store.id, name: store.name })))} el={el} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
       <div className="relative min-w-0 flex-1 basis-72">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />

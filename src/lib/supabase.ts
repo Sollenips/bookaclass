@@ -53,8 +53,7 @@ export async function signInAsAdmin(email: string, password: string, allowOwner 
   if (admin.error) throw admin.error;
   if (!admin.data) {
     if (!allowOwner) throw new Error('Invalid login');
-    const owner = await verificationClient.from('store_owners')
-      .select('store_id').eq('user_id', data.user.id).limit(1).maybeSingle();
+    const owner = await verificationClient.rpc('owner_primary_store');
     if (owner.error) throw owner.error;
     if (!owner.data) throw new Error('Invalid login');
   }

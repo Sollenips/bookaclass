@@ -12,18 +12,41 @@ const pinIcon = L.divIcon({
   iconAnchor: [14, 28],
 });
 
-function MapInteraction({ editing, onChange }: { editing: boolean; onChange: (point: LocationPoint) => void }) {
+function MapInteraction({ editing, point, onChange }: { editing: boolean; point: LocationPoint | null; onChange: (point: LocationPoint) => void }) {
   const map = useMap();
   useEffect(() => {
     if (editing) { map.dragging.enable(); map.touchZoom.enable(); }
     else { map.dragging.disable(); map.touchZoom.disable(); }
   }, [editing, map]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => { map.invalidateSize(); });
+    return () => cancelAnimationFrame(frame);
+  }, [editing, map]);
+  const latitude = point?.latitude;
+  const longitude = point?.longitude;
+  useEffect(() => {
+    if (latitude != null && longitude != null) map.setView([latitude, longitude], Math.max(map.getZoom(), 16), { animate: false });
+  }, [latitude, longitude, map]);
   useMapEvents({
     click(event) {
-      if (editing) onChange({ latitude: event.latlng.lat, longitude: event.latlng.lng });
+      if (editing) { const point = event.latlng.wrap(); onChange({ latitude: point.lat, longitude: point.lng }); }
     },
   });
   return null;
+}
+
+function LocationMarker({ point, editing, onChange }: {
+  point: LocationPoint | null;
+  editing: boolean;
+  onChange: (point: LocationPoint) => void;
+}) {
+  const map = useMap();
+  if (!point && !editing) return null;
+  return <Marker position={point ? [point.latitude, point.longitude] : map.getCenter()} icon={pinIcon} draggable={editing}
+    eventHandlers={{ dragend(event) {
+      const position = (event.target as L.Marker).getLatLng().wrap();
+      onChange({ latitude: position.lat, longitude: position.lng });
+    } }} />;
 }
 
 export default function OwnerLocationMap({ point, editing, onChange }: {
@@ -38,12 +61,8 @@ export default function OwnerLocationMap({ point, editing, onChange }: {
       className={`isolate w-full rounded-xl border border-teal-100 sm:h-52 ${editing ? 'h-48' : 'h-32'}`}>
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <MapInteraction editing={editing} onChange={onChange} />
-      {point && <Marker position={[point.latitude, point.longitude]} icon={pinIcon} draggable={editing}
-        eventHandlers={{ dragend(event) {
-          const position = (event.target as L.Marker).getLatLng();
-          onChange({ latitude: position.lat, longitude: position.lng });
-        } }} />}
+      <MapInteraction editing={editing} point={point} onChange={onChange} />
+      <LocationMarker point={point} editing={editing} onChange={onChange} />
     </MapContainer>
   );
 }

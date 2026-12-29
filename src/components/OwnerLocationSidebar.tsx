@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
+import { geocodeAddress } from '@/lib/geocode';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Headset, Mail, MapPin } from 'lucide-react';
 import { supabase, type Store } from '@/lib/supabase';
 import { useI18n } from '@/lib/i18nContext';
@@ -9,12 +10,15 @@ const OwnerLocationMap = lazy(() => import('@/components/OwnerLocationMap'));
 export function OwnerLocationSidebar({ store, el, onSaved, onOpenSupport }: {
   store: Store;
   el: boolean;
-  onSaved: (point: LocationPoint) => void;
+  onSaved: (point: LocationPoint & { geocoded_at: string }) => void;
   onOpenSupport?: () => void;
 }) {
   const { tArea } = useI18n();
   const savedPoint = store.latitude != null && store.longitude != null
     ? { latitude: store.latitude, longitude: store.longitude } : null;
+  const lookup = useRef(0);
+  const [locating, setLocating] = useState(false);
+  useEffect(() => () => { lookup.current++; }, []);
   const [draft, setDraft] = useState<LocationPoint | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -30,6 +34,18 @@ export function OwnerLocationSidebar({ store, el, onSaved, onOpenSupport }: {
     setMessage('');
     setFailed(false);
     setEditing(true);
+    if (!savedPoint && store.address) {
+      const request = ++lookup.current;
+      setLocating(true);
+      void geocodeAddress(store.address, store.area).then(found => {
+        if (request !== lookup.current) return;
+        setLocating(false);
+        if (found) setDraft(found);
+        setMessage(found
+          ? (el ? 'Βρέθηκε προτεινόμενη θέση από τη διεύθυνση. Έλεγξε την πινέζα και πάτησε «Αποθήκευση».' : 'A suggested location was found from the address. Check the pin and press “Save location”.')
+          : (el ? 'Δεν βρέθηκε ακριβής θέση από τη διεύθυνση. Σύρε την πινέζα ή πάτησε στο σωστό σημείο του χάρτη.' : 'The exact address could not be located. Drag the pin or tap the correct point on the map.'));
+      });
+    }
   };
   const save = async () => {
     if (!draft || !changed || saving) return;
@@ -41,9 +57,9 @@ export function OwnerLocationSidebar({ store, el, onSaved, onOpenSupport }: {
         latitude: draft.latitude,
         longitude: draft.longitude,
         geocoded_at: new Date().toISOString(),
-      }).eq('id', store.id).select('id,latitude,longitude').maybeSingle();
+      }).eq('id', store.id).select('id,latitude,longitude,geocoded_at').maybeSingle();
       if (error || !data || data.latitude == null || data.longitude == null) throw error ?? new Error('No update');
-      onSaved({ latitude: data.latitude, longitude: data.longitude });
+      onSaved({ latitude: data.latitude, longitude: data.longitude, geocoded_at: data.geocoded_at });
       setEditing(false);
       setMessage(el ? 'Η τοποθεσία ενημερώθηκε σε όλο το Book@Class.' : 'The location has been updated across Book@Class.');
     } catch {
@@ -58,7 +74,12 @@ export function OwnerLocationSidebar({ store, el, onSaved, onOpenSupport }: {
         {el ? 'Τοποθεσία σχολής' : 'School location'}
       </h2>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-teal-50" role="status" />}>
-        <OwnerLocationMap point={point} editing={editing} onChange={setDraft} />
+        <OwnerLocationMap point={point} editing={editing} onChange={next => {
+          lookup.current++;
+          setLocating(false);
+          setMessage('');
+          setDraft(next);
+        }} />
       </Suspense>
       <p className="mt-3 flex items-start gap-2 text-sm text-stone-700">
         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
@@ -68,15 +89,16 @@ export function OwnerLocationSidebar({ store, el, onSaved, onOpenSupport }: {
         ? 'Δεν έχει οριστεί πινέζα. Πατήστε «Αλλαγή πινέζας» για να την τοποθετήσετε.'
         : 'No pin has been set. Select “Move pin” to place it.'}</p>}
       {editing ? <>
+        {locating && <p role="status" className="mt-2 text-xs text-teal-800">{el ? 'Αναζήτηση της διεύθυνσης στον χάρτη…' : 'Looking up the address on the map…'}</p>}
         <p className="mt-2 text-xs text-stone-600">{el
           ? 'Σύρετε την πινέζα ή πατήστε στο σωστό σημείο του χάρτη.'
           : 'Drag the pin or tap the correct point on the map.'}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!changed || saving} onClick={() => void save()}
+          <button type="button" disabled={!changed || saving || locating} onClick={() => void save()}
             className="flex-1 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">
             {saving ? (el ? 'Αποθήκευση…' : 'Saving…') : (el ? 'Αποθήκευση' : 'Save location')}
           </button>
-          <button type="button" disabled={saving} onClick={() => { setEditing(false); setDraft(null); }}
+          <button type="button" disabled={saving} onClick={() => { lookup.current++; setLocating(false); setMessage(''); setEditing(false); setDraft(null); }}
             className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800">
             {el ? 'Ακύρωση' : 'Cancel'}
           </button>

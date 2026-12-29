@@ -56,6 +56,18 @@ Deno.serve(async (request) => {
     return reply(400, "Invalid email");
   }
 
+  // Only an authenticated administrator can attach an existing account.
+  // Reuse it without creating a second user or changing its password.
+  const caller = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false },
+  });
+  if (school.data.published_at) {
+    const existing = await caller.rpc("admin_link_existing_school_owner", { p_store_id: storeId, p_email: email });
+    if (existing.error) return reply(500, "Could not link the existing owner account");
+    if (existing.data === true) return Response.json({ linked: true, created: false, sent: false }, { headers: cors });
+  }
+  if (body?.action === "link-existing") return reply(404, "No existing account for this email");
+
   const creatingAccess = body?.action === "create-access";
   const password = typeof body?.password === "string" ? body.password : "";
   if (creatingAccess && !school.data.published_at) return reply(409, "School is not published");

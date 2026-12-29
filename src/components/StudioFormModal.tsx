@@ -1,3 +1,4 @@
+import { ModalViewport } from '@/components/ModalViewport';
 import { MonthlyPackageEditor } from '@/components/MonthlyPackageEditor';
 import { useEffect, useState } from 'react';
 import { Loader2, AlertCircle, Eye, EyeOff, X } from 'lucide-react';
@@ -90,6 +91,7 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
     && /\d/.test(ownerPassword) && /[\p{P}\p{S}]/u.test(ownerPassword)
     && new TextEncoder().encode(ownerPassword).length <= 72;
   const [ownerAccessCreated, setOwnerAccessCreated] = useState(false);
+  const [ownerExistingLinked, setOwnerExistingLinked] = useState(false);
   const [owners, setOwners] = useState<{ email: string; confirmed: boolean }[] | null>(null);
   const [ownerStatusError, setOwnerStatusError] = useState(false);
   const storeId = store?.id;
@@ -174,11 +176,15 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
       setError(lang === 'el' ? 'Η συνεδρία έληξε. Συνδέσου ξανά ως διαχειριστής.' : 'Your session expired. Sign in again as an administrator.');
       return false;
     }
-    const { error: sendError } = await supabase.functions.invoke('invite-school-owner', {
+    const { data, error: sendError } = await supabase.functions.invoke('invite-school-owner', {
       headers: { Authorization: `Bearer ${session.access_token}` },
       body: { email: ownerEmail.trim(), storeId: store.id },
     });
-    if (!sendError) return true;
+    if (!sendError) {
+      setOwnerExistingLinked(Boolean(data?.linked));
+      if (data?.linked) setOwnerAccessCreated(true);
+      return true;
+    }
     const context = sendError.context;
     if (context instanceof Response && context.status === 401) {
       setError(lang === 'el' ? 'Η πρόσκληση δεν στάλθηκε. Συνδέσου ξανά ως διαχειριστής.' : 'The invitation was not sent. Sign in again as an administrator.');
@@ -188,6 +194,27 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
     const message = lang === 'el' ? 'Δεν στάλθηκε η πρόσκληση.' : 'The invitation was not sent.';
     setError(detail?.message ? `${message} (${detail.message})` : message);
     return false;
+  };
+
+  const linkExistingOwner = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (saving || !store?.published_at || !isAdmin || !accessToken) return;
+    const input = event.currentTarget.form?.querySelector<HTMLInputElement>('[name="owner-invite-email"]');
+    if (!input?.reportValidity() || !ownerEmail.trim()) return;
+    setSaving(true); setError(null); setOwnerAccessCreated(false); setInvitationSaved(false);
+    try {
+      const { data, error } = await supabase.functions.invoke('invite-school-owner', {
+        headers: { Authorization: `Bearer ${accessToken}` }, body: { action: 'link-existing', storeId: store.id, email: ownerEmail.trim() },
+      });
+      if (error || !data?.linked) {
+        const detail = error?.context instanceof Response ? await error.context.json().catch(() => null) : null;
+        setError(detail?.message === 'No existing account for this email'
+          ? (el ? 'Δεν βρέθηκε υπάρχων λογαριασμός με αυτό το email.' : 'No existing account was found for this email.')
+          : (el ? 'Δεν ολοκληρώθηκε η σύνδεση του λογαριασμού.' : 'Could not link the account.'));
+      } else {
+        setOwnerExistingLinked(true); setOwnerAccessCreated(true); setCreatingOwnerAccess(false); setOwnerPassword('');
+      }
+    } catch { setError(el ? 'Δεν ολοκληρώθηκε η σύνδεση του λογαριασμού.' : 'Could not link the account.'); }
+    finally { setSaving(false); }
   };
 
   const createOwnerAccess = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -204,7 +231,8 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
         headers: { Authorization: `Bearer ${accessToken}` },
         body: { action: 'create-access', storeId: store.id, email: ownerEmail.trim(), password: ownerPassword },
       });
-      if (data?.created === true && !createError) {
+      if ((data?.created === true || data?.linked === true) && !createError) {
+        setOwnerExistingLinked(Boolean(data?.linked));
         setOwnerPassword('');
         setShowOwnerPassword(false);
         setOwnerEmail('');
@@ -393,7 +421,7 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overflow-y-auto">
+    <ModalViewport>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl lg:max-w-[1600px] max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 sticky top-0 bg-white z-10">
           <h2 className="text-lg font-bold text-stone-900">
@@ -534,7 +562,14 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
                 {lang === 'el' ? 'Αποστολή πρόσκλησης ιδιοκτήτη' : 'Send owner invitation'}
               </button>
               {store.published_at && isAdmin && (
-                <div className="mt-3">
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <button type="button" disabled={saving || !ownerEmail.trim()} onClick={linkExistingOwner}
+                      className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">
+                      {el ? 'Σύνδεση υπάρχοντος λογαριασμού' : 'Link existing account'}
+                    </button>
+                    <p className="mt-1 text-xs text-stone-500">{el ? 'Για ιδιοκτήτη που έχει ήδη λογαριασμό με αυτό το email. Διατηρεί τον ίδιο κωδικό.' : 'For an owner who already has an account with this email. Their password stays the same.'}</p>
+                  </div>
                   {creatingOwnerAccess ? (
                     <>
                       <label className={studioLabelCls} htmlFor="school-owner-password">
@@ -577,9 +612,9 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
                 </div>
               )}
               {ownerAccessCreated && <p role="status" className="mt-2 text-sm text-teal-800">
-                {el ? 'Η πρόσβαση δημιουργήθηκε. Δώσε στον ιδιοκτήτη το email και τον αρχικό κωδικό με ασφαλή τρόπο.' : 'Access created. Share the email and initial password with the owner securely.'}
+                {ownerExistingLinked ? (el ? 'Ο υπάρχων λογαριασμός συνδέθηκε με τη σχολή. Ο ιδιοκτήτης χρησιμοποιεί τον ίδιο κωδικό.' : 'The existing account is linked to the school. The owner keeps the same password.') : (el ? 'Η πρόσβαση δημιουργήθηκε. Δώσε στον ιδιοκτήτη το email και τον αρχικό κωδικό με ασφαλή τρόπο.' : 'Access created. Share the email and initial password with the owner securely.')}
               </p>}
-              {invitationSaved && <p role="status" className="mt-2 text-sm text-teal-800">
+              {invitationSaved && !ownerExistingLinked && <p role="status" className="mt-2 text-sm text-teal-800">
                 {lang === 'el' ? 'Στάλθηκε email ενεργοποίησης στον ιδιοκτήτη.' : 'The activation email was sent to the owner.'}
               </p>}
             </div>
@@ -611,6 +646,6 @@ export function StudioFormModal({ store, branchOf, ownerBranchRequest = false, o
           </div>
         </form>
       </div>
-    </div>
+    </ModalViewport>
   );
 }

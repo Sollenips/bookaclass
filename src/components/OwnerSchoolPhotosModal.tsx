@@ -1,3 +1,4 @@
+import { ModalViewport } from '@/components/ModalViewport';
 import { useState } from 'react';
 import { AlertCircle, ImagePlus, Loader2, X } from 'lucide-react';
 import { ImageUploadField } from '@/components/ImageUploadField';
@@ -52,7 +53,7 @@ export function OwnerSchoolPhotosModal({ store, onClose, onSaved }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm" onClick={onClose}>
+    <ModalViewport onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="owner-school-photos-title" onClick={(event) => event.stopPropagation()}
         className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 sm:px-6">
@@ -101,6 +102,6 @@ export function OwnerSchoolPhotosModal({ store, onClose, onSaved }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </ModalViewport>
   );
 }
