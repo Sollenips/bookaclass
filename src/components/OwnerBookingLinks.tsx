@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Code2, Copy, Facebook, Instagram, Link2, Globe } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown, ChevronUp, Code2, Copy, Facebook, Instagram, Link2, Globe } from 'lucide-react';
 import { schoolBookingButtonHtml, schoolBookingLink, type SchoolLinkSource } from '@/lib/schoolBookingLinks';
 
 function TikTokMark({ className }: { className?: string }) {
@@ -20,6 +20,8 @@ const channels = [
 
 export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolean }) {
   const [selected, setSelected] = useState<SchoolLinkSource | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const instructionsId = useId();
   const [copied, setCopied] = useState<string | null>(null);
   const [manual, setManual] = useState<string | null>(null);
   const link = selected ? schoolBookingLink(storeId, selected) : '';
@@ -38,15 +40,23 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
 
   return (
     <section className="order-2 rounded-xl border border-teal-100 bg-white px-4 py-3 lg:order-none">
+      <div className="flex items-start justify-between gap-2">
       <h2 className="flex items-center gap-2 text-sm font-bold text-stone-800">
         <Link2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
         {el ? 'Σύνδεσμοι κρατήσεων της σχολής' : 'School booking links'}
       </h2>
+      {selected && <button type="button" aria-expanded={expanded} aria-controls={instructionsId}
+        aria-label={el ? (expanded ? 'Κλείσιμο οδηγιών' : 'Άνοιγμα οδηγιών') : (expanded ? 'Collapse instructions' : 'Expand instructions')}
+        onClick={() => setExpanded(!expanded)}
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-teal-200 text-teal-800 hover:bg-teal-50">
+        {expanded ? <ChevronUp className="h-5 w-5" aria-hidden="true" /> : <ChevronDown className="h-5 w-5" aria-hidden="true" />}
+      </button>}
+      </div>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
       <div className="flex shrink-0 flex-wrap gap-2">
         {channels.map(({ key, title, icon: Icon }) => (
           <button key={key} type="button" aria-pressed={selected === key}
-            onClick={() => { setSelected(selected === key ? null : key); setCopied(null); setManual(null); }}
+            onClick={() => { setExpanded(selected === key ? !expanded : true); setSelected(key); setCopied(null); setManual(null); }}
             className={`flex h-16 w-16 flex-col items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold transition-colors ${
               selected === key ? 'border-teal-600 bg-teal-50 text-teal-900' : 'border-teal-100 bg-white text-teal-800 hover:bg-teal-50'
             }`}>
@@ -64,7 +74,8 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
             : 'Choose one of the four icons. We’ll show you what to do, step by step.'}</p>
         </div>
       </div>
-      {selected && <div className="mt-3 space-y-3 border-t border-stone-100 pt-3">
+      <div id={instructionsId} hidden={!expanded}>
+      {selected && expanded && <div className="mt-3 space-y-3 border-t border-stone-100 pt-3">
         <h3 className="text-sm font-semibold text-stone-800">{el ? 'Πώς το βάζω' : 'How to add it'} · {channels.find(channel => channel.key === selected)?.title}</h3>
         <ol className="list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-stone-700">
           <li>{el ? 'Πάτησε «Αντιγραφή συνδέσμου» παρακάτω.' : 'Press “Copy link” below.'}</li>
@@ -122,6 +133,7 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
           {copied === 'html' && <p role="status" className="mt-2 text-sm text-teal-800">{el ? 'Ο κώδικας κουμπιού αντιγράφηκε.' : 'Button code copied.'}</p>}
         </details>}
       </div>}
+      </div>
     </section>
   );
 }

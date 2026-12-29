@@ -313,7 +313,6 @@ function OwnerLocationDashboard({ onBack, embedded = false, onOpenBookings, onOp
               </p>}
             </section>
 
-            <OwnerBookingLinks storeId={store.id} el={el} />
             <div className="order-3 space-y-10 lg:order-none">
             {(branches === null || branches.length > 0) && (
               <details className="group rounded-2xl border border-teal-100 bg-white p-4 sm:p-5">
@@ -620,6 +619,7 @@ function OwnerLocationDashboard({ onBack, embedded = false, onOpenBookings, onOp
               )}
             </details>
 
+            <OwnerBookingLinks storeId={store.id} el={el} />
             <div className="hidden text-center text-teal-800 lg:block lg:text-left">
               <BookaclassShareButton label={el ? 'Πρότεινέ μας!' : 'Spread the word'} />
             </div>
