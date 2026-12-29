@@ -55,38 +55,72 @@ export function OwnerBookingLinks({ storeId, el }: { storeId: string; el: boolea
         ))}
       </div>
 
-        <div className="min-w-0 text-xs leading-relaxed text-stone-600 sm:border-s sm:border-stone-200 sm:ps-5">
+        <div className="min-w-0 text-sm leading-relaxed text-stone-600 sm:border-s sm:border-stone-200 sm:ps-5">
           <p>{el
-            ? 'Διάλεξε ένα εικονίδιο για να αντιγράψεις τον σύνδεσμο της σχολής σου. Οι επισκέπτες βλέπουν τα μαθήματά σου στο Book@Class και μπορούν να κάνουν κράτηση.'
-            : 'Choose an icon to copy your school link. Visitors can view your classes and book on Book@Class.'}</p>
-          <p className="mt-1">{el
-            ? 'Για τα social, βάλε τον σύνδεσμο στο bio ή σε διαθέσιμο πεδίο συνδέσμου. Για το site, πάτησε Web και αντέγραψε τον κώδικα κουμπιού στο πεδίο HTML της σελίδας σου.'
-            : 'For social media, paste the link in your bio or a supported link field. For your site, select Web and copy the button code into your page’s HTML block.'}</p>
+            ? 'Βάλε έναν σύνδεσμο στη σελίδα της σχολής σου. Όποιος τον πατάει βλέπει τα μαθήματά σου και μπορεί να κάνει κράτηση.'
+            : 'Add a link to your school’s page. Anyone who taps it can see your classes and make a booking.'}</p>
+          <p className="mt-1 font-medium text-teal-800">{el
+            ? 'Πάτησε ένα από τα τέσσερα εικονίδια. Θα σου δείξουμε τι να κάνεις, βήμα βήμα.'
+            : 'Choose one of the four icons. We’ll show you what to do, step by step.'}</p>
         </div>
       </div>
-      {selected && <div className="mt-3 space-y-2 border-t border-stone-100 pt-3">
+      {selected && <div className="mt-3 space-y-3 border-t border-stone-100 pt-3">
+        <h3 className="text-sm font-semibold text-stone-800">{el ? 'Πώς το βάζω' : 'How to add it'} · {channels.find(channel => channel.key === selected)?.title}</h3>
+        <ol className="list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-stone-700">
+          <li>{el ? 'Πάτησε «Αντιγραφή συνδέσμου» παρακάτω.' : 'Press “Copy link” below.'}</li>
+          {selected === 'instagram' && <>
+            <li>{el ? 'Άνοιξε το Instagram της σχολής και πάτησε «Επεξεργασία προφίλ».' : 'Open your school’s Instagram profile and choose “Edit profile”.'}</li>
+            <li>{el ? 'Στους «Συνδέσμους», πρόσθεσε τον σύνδεσμο που αντέγραψες. Ως τίτλο γράψε «Κλείσε μάθημα» και αποθήκευσε.' : 'Under “Links”, add the link you copied. Use “Book a class” as the title and save.'}</li>
+          </>}
+          {selected === 'facebook' && <>
+            <li>{el ? 'Άνοιξε τη σελίδα της σχολής στο Facebook και την επεξεργασία των στοιχείων της.' : 'Open your school’s Facebook Page and edit its details.'}</li>
+            <li>{el ? 'Στο πεδίο για ιστότοπο ή σύνδεσμο, βάλε αυτόν που αντέγραψες και αποθήκευσε.' : 'Paste the copied link into the website or links field and save.'}</li>
+          </>}
+          {selected === 'tiktok' && <>
+            <li>{el ? 'Άνοιξε το TikTok της σχολής και πάτησε «Επεξεργασία προφίλ».' : 'Open your school’s TikTok profile and choose “Edit profile”.'}</li>
+            <li>{el ? 'Αν υπάρχει επιλογή για σύνδεσμο ή ιστότοπο, βάλε αυτόν που αντέγραψες και αποθήκευσε.' : 'If a links or website option is available, paste the copied link there and save.'}</li>
+          </>}
+          {selected === 'website' && <>
+            <li>{el ? 'Στείλε τον σύνδεσμο στον άνθρωπο που διαχειρίζεται το site της σχολής.' : 'Send the link to the person who manages your school’s website.'}</li>
+            <li>{el ? 'Ζήτησέ του να προσθέσει κουμπί «Κλείσε μάθημα» που να ανοίγει αυτόν τον σύνδεσμο.' : 'Ask them to add a “Book a class” button that opens this link.'}</li>
+          </>}
+        </ol>
+        <p className="text-xs leading-relaxed text-stone-600">{el
+          ? 'Για να βάλεις τον σύνδεσμο σε ένα πεδίο, στο κινητό κράτησε πατημένο μέσα στο πεδίο και διάλεξε «Επικόλληση». Στον υπολογιστή κάνε δεξί κλικ μέσα στο πεδίο και διάλεξε «Επικόλληση».'
+          : 'To paste the link into a field, touch and hold inside it on your phone, then choose “Paste”. On a computer, right-click inside the field and choose “Paste”.'}</p>
+        {selected === 'tiktok' && <p className="rounded-lg bg-stone-50 p-2 text-xs text-stone-600">{el
+          ? 'Δεν βλέπεις πεδίο συνδέσμου; Το TikTok δεν το διαθέτει σε όλους τους λογαριασμούς. Μπορείς να χρησιμοποιήσεις τον σύνδεσμο στο Instagram ή στο Facebook της σχολής.'
+          : 'Can’t see a link field? TikTok does not offer it to every account. You can use your school’s Instagram or Facebook link instead.'}</p>}
         <div className="flex flex-wrap gap-2">
           <input aria-label={el ? 'Σύνδεσμος κράτησης' : 'Booking link'} readOnly value={link}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-w-0 flex-1 rounded-lg border border-stone-200 px-2 py-1.5 text-xs text-stone-700" />
+            className="min-w-0 flex-1 basis-48 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-700" />
           <button type="button" onClick={() => void copy('link', link)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50">
-            <Copy className="h-4 w-4" aria-hidden="true" />{el ? 'Αντιγραφή' : 'Copy'}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800">
+            <Copy className="h-4 w-4" aria-hidden="true" />{el ? 'Αντιγραφή συνδέσμου' : 'Copy link'}
           </button>
         </div>
-        {selected === 'website' && <>
-          <a href={link} target="_blank" rel="noopener noreferrer"
-            className="inline-block rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white">{label}</a>
+        {manual === 'link' && <p role="status" className="text-sm text-stone-600">{el
+          ? 'Δεν έγινε αυτόματη αντιγραφή. Πάτησε μέσα στο πλαίσιο του συνδέσμου για να τον επιλέξεις και διάλεξε «Αντιγραφή» από το μενού της συσκευής σου.'
+          : 'Automatic copying did not work. Tap the link field to select it, then choose “Copy” from your device’s menu.'}</p>}
+        {copied === 'link' && <p role="status" className="text-sm font-medium text-teal-800">{el
+          ? 'Ο σύνδεσμος αντιγράφηκε! Συνέχισε με το βήμα 2 παραπάνω.'
+          : 'Link copied! Continue with step 2 above.'}</p>}
+        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium text-teal-800 underline underline-offset-2">
+          {el ? 'Δες τη σελίδα που θα ανοίγει στους πελάτες σου' : 'Preview the page your customers will see'}
+        </a>
+        {selected === 'website' && <details className="rounded-lg border border-stone-200 p-3">
+          <summary className="cursor-pointer text-sm font-medium text-teal-800">{el ? 'Για τον διαχειριστή του site σου' : 'For your website manager'}</summary>
+          <p className="mt-2 text-sm text-stone-600">{el ? 'Ο διαχειριστής μπορεί να χρησιμοποιήσει τον σύνδεσμο παραπάνω ή να ενσωματώσει το έτοιμο κουμπί με τον παρακάτω κώδικα.' : 'Your website manager can use the link above or embed the ready-made button using the code below.'}</p>
           <button type="button" onClick={() => void copy('html', schoolBookingButtonHtml(storeId, label))}
-            className="ms-2 inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-800">
             <Code2 className="h-4 w-4" aria-hidden="true" />{el ? 'Αντιγραφή κώδικα κουμπιού' : 'Copy button code'}
           </button>
-        </>}
-        {manual === 'html' && <textarea readOnly value={schoolBookingButtonHtml(storeId, label)}
-          onFocus={(event) => event.currentTarget.select()} aria-label={el ? 'Κώδικας κουμπιού' : 'Button code'}
-          className="w-full rounded-lg border border-stone-300 p-2 text-xs" />}
-        {manual === 'link' && <p className="text-xs text-stone-600">{el ? 'Επιλέξτε τον σύνδεσμο για χειροκίνητη αντιγραφή.' : 'Select the link to copy it manually.'}</p>}
-        {copied && <p role="status" className="text-xs text-teal-800">{el ? 'Αντιγράφηκε.' : 'Copied.'}</p>}
+          {manual === 'html' && <textarea readOnly value={schoolBookingButtonHtml(storeId, label)}
+            onFocus={(event) => event.currentTarget.select()} aria-label={el ? 'Κώδικας κουμπιού' : 'Button code'}
+            className="mt-2 w-full rounded-lg border border-stone-300 p-2 text-xs" />}
+          {copied === 'html' && <p role="status" className="mt-2 text-sm text-teal-800">{el ? 'Ο κώδικας κουμπιού αντιγράφηκε.' : 'Button code copied.'}</p>}
+        </details>}
       </div>}
     </section>
   );
