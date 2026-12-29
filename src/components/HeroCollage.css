@@ -59,32 +59,12 @@
     display: block;
   }
 
-  .hero-collage__bow {
-    top: 6px;
-    left: 6px;
-    width: clamp(44px, 12vw, 64px);
-    transform-origin: top left;
-    transform: rotate(12deg);
-  }
 }
 
 .hero-collage__frame {
   position: relative;
   min-width: 0;
   min-height: 0;
-}
-
-.hero-collage__bow {
-  position: absolute;
-  top: 4px;
-  left: -5px;
-  z-index: 1;
-  width: clamp(83.52px, 8.64vw, 126.72px);
-  height: auto;
-  pointer-events: none;
-  transform-origin: 46% 75%;
-  transform: translate(-46%, -75%) rotate(12deg);
-  filter: drop-shadow(0 3px 3px #30251965);
 }
 
 

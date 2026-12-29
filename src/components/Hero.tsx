@@ -44,19 +44,55 @@ export function Hero({
   const { t, tArea, tCat } = useI18n();
   const collage = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const clips = collage.current?.querySelectorAll('video');
+    const clips = collage.current?.querySelectorAll<HTMLVideoElement>('video');
     if (!clips) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePlayback = () => clips.forEach((clip) => {
-      if (!preference.matches && clip.getClientRects().length) void clip.play().catch(() => undefined);
-      else clip.pause();
+    const visible = new Set<HTMLVideoElement>();
+    const timers = new Set<number>();
+    let ready = false;
+    let idle: number | undefined;
+    const updatePlayback = () => {
+      timers.forEach(timer => window.clearTimeout(timer));
+      timers.clear();
+      clips.forEach((clip, index) => {
+        if (!ready || preference.matches || !visible.has(clip) || !clip.getClientRects().length) {
+          clip.pause();
+          return;
+        }
+        const timer = window.setTimeout(() => {
+          timers.delete(timer);
+          if (preference.matches || !visible.has(clip)) return;
+          if (!clip.src && clip.dataset.src) clip.src = clip.dataset.src;
+          void clip.play().catch(() => undefined);
+        }, index * 120);
+        timers.add(timer);
+      });
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        const clip = target as HTMLVideoElement;
+        if (isIntersecting) visible.add(clip);
+        else visible.delete(clip);
+      });
+      updatePlayback();
     });
-    const mobile = window.matchMedia('(max-width: 639px)');
-    updatePlayback();
-    mobile.addEventListener('change', updatePlayback);
+    clips.forEach(clip => observer.observe(clip));
+    const afterLoad = () => {
+      const start = () => { ready = true; updatePlayback(); };
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(start, { timeout: 2000 });
+      else idle = window.setTimeout(start, 300);
+    };
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
     preference.addEventListener('change', updatePlayback);
     return () => {
-      mobile.removeEventListener('change', updatePlayback);
+      window.removeEventListener('load', afterLoad);
+      if (idle !== undefined) {
+        if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
+        else window.clearTimeout(idle);
+      }
+      timers.forEach(timer => window.clearTimeout(timer));
+      observer.disconnect();
       preference.removeEventListener('change', updatePlayback);
       clips.forEach(clip => clip.pause());
     };
@@ -175,11 +211,12 @@ export function Hero({
               const mediaPath = `${import.meta.env.BASE_URL}hero/${activity}`;
               return (
                 <div key={activity} className={`hero-collage__frame hero-collage__tile--${activity}`}>
-                  <img className="hero-collage__tile" src={mediaPath + '.jpg'} alt="" decoding="async" />
-                  <video className="hero-collage__tile hero-collage__video" src={mediaPath + '.mp4'}
+                  <img className="hero-collage__tile" src={mediaPath + '.jpg'} alt="" decoding="async"
+                    loading={['dance', 'painting', 'guitar'].includes(activity) ? 'eager' : 'lazy'}
+                    fetchPriority={activity === 'dance' ? 'high' : 'low'} />
+                  <video className="hero-collage__tile hero-collage__video" data-src={mediaPath + '.mp4'}
                     poster={mediaPath + '.jpg'} muted loop playsInline preload="none"
                     onError={event => { event.currentTarget.style.display = 'none'; }} />
-                  {activity === 'painting' && <img className="hero-collage__bow" src={import.meta.env.BASE_URL + 'hero/christmas-bow.png'} alt="" />}
                 </div>
               );
             })}

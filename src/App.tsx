@@ -5,7 +5,6 @@ import { useMemberFavorites, type FavoriteKind } from '@/lib/memberFavorites';
 import { compactScheduleOptionDays, formatWeeklyScheduleLines, groupScheduleOptions, isScheduledOnWeekday, weekdayInAthens } from '@/lib/scheduleDisplay';
 import { ClassReviewSummary, SchoolReviewForm, SchoolReviewRating, SchoolReviews } from '@/components/SchoolReviews';
 import { useSchoolReviews } from '@/lib/schoolReviews';
-import { SchoolPartnerAgreement } from '@/components/SchoolPartnerAgreement';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ComponentType, type SVGProps } from 'react';
 import { Loader2, AlertCircle, ArrowLeft, LayoutList, Map as MapIcon, MapPin, X, Swords, Footprints, Music2, Palette, Languages, Dumbbell, Drama, BookOpen, Shapes, ArrowRight, Bot, Waves, Brain, GraduationCap, Pencil, Amphora, Hand, PenLine, Camera, BookOpenText, Clapperboard, CookingPot, Paintbrush, Landmark } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -18,23 +17,26 @@ import { schoolIdFromSearch } from '@/lib/schoolBookingLinks';
 import { LessonComparison } from '@/components/SchoolComparison';
 import { MEMBER_PLANS, useMemberPlan } from '@/lib/memberPlans';
 import { ClassCard } from '@/components/ClassCard';
-import { ClassDetail } from '@/components/ClassDetail';
-import { RequestForm, RequestSuccess } from '@/components/RequestForm';
-import { WaitlistForm } from '@/components/WaitlistForm';
 import { MapView } from '@/components/DeferredMaps';
-import { SchoolProfileOverview } from '@/components/SchoolProfileOverview';
-import { StudentAccount, type AccountSection } from '@/components/StudentAccount';
-import { HowItWorks } from '@/components/HowItWorks';
+import type { AccountSection } from '@/components/StudentAccount';
+import { DeferredHowItWorks } from '@/components/DeferredHowItWorks';
 import { Footer } from '@/components/Footer';
 import { CookieConsentProvider } from '@/components/CookieConsent';
 import { ClassRecommendations } from '@/components/ClassRecommendations';
 import { rememberInterest, resolveInterest } from '@/lib/classRecommendations';
 import { useSiteMetrics } from '@/lib/siteMetrics';
-import { StudioListingModal } from '@/components/StudioListingModal';
-import { AuthPage } from '@/components/AuthPage';
 import { AdminDashboard, StudioOwnerDashboard, PanelLoading } from '@/components/DeferredPanels';
 
 const PartnerPortal = lazy(() => import('@/components/PartnerPortal').then((module) => ({ default: module.PartnerPortal })));
+const SchoolPartnerAgreement = lazy(() => import('@/components/SchoolPartnerAgreement').then(m => ({ default: m.SchoolPartnerAgreement })));
+const ClassDetail = lazy(() => import('@/components/ClassDetail').then(m => ({ default: m.ClassDetail })));
+const RequestForm = lazy(() => import('@/components/RequestForm').then(m => ({ default: m.RequestForm })));
+const RequestSuccess = lazy(() => import('@/components/RequestForm').then(m => ({ default: m.RequestSuccess })));
+const WaitlistForm = lazy(() => import('@/components/WaitlistForm').then(m => ({ default: m.WaitlistForm })));
+const SchoolProfileOverview = lazy(() => import('@/components/SchoolProfileOverview').then(m => ({ default: m.SchoolProfileOverview })));
+const StudentAccount = lazy(() => import('@/components/StudentAccount').then(m => ({ default: m.StudentAccount })));
+const StudioListingModal = lazy(() => import('@/components/StudioListingModal').then(m => ({ default: m.StudioListingModal })));
+const AuthPage = lazy(() => import('@/components/AuthPage').then(m => ({ default: m.AuthPage })));
 import { CATEGORY_COLORS } from '@/lib/constants';
 import {
   CLASS_GROUPS,
@@ -178,22 +180,36 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
-  const fetchClasses = useCallback(async (silent = false) => {
-    if (!silent) {
-      setLoading(true);
-      setLoadError(false);
-    }
-    const [classesRes, storesRes] = await Promise.all([
-      supabase.from('classes').select(`*, store:stores!inner(${STORE_DISPLAY_FIELDS})`).not('published_at', 'is', null).not('store.published_at', 'is', null).order('created_at', { ascending: false }),
-      supabase.from('stores').select(`${STORE_DISPLAY_FIELDS},parent_store_id`).not('published_at', 'is', null).order('name', { ascending: true }),
-    ]);
-    if (classesRes.error || !Array.isArray(classesRes.data) || storesRes.error || !Array.isArray(storesRes.data)) {
-      if (!silent) setLoadError(true);
-    } else {
-      setClasses(classesRes.data as ClassItem[]);
-      setSchools(storesRes.data as Store[]);
-    }
-    if (!silent) setLoading(false);
+  const publicFetch = useRef<Promise<void> | null>(null);
+  const lastPublicFetch = useRef(0);
+  const fetchClasses = useCallback((silent = false): Promise<void> => {
+    if (publicFetch.current) return publicFetch.current;
+    const request = (async () => {
+      if (!silent) {
+        setLoading(true);
+        setLoadError(false);
+      }
+      try {
+        const [classesRes, storesRes] = await Promise.all([
+          supabase.from('classes').select(`*, store:stores!inner(${STORE_DISPLAY_FIELDS})`).not('published_at', 'is', null).not('store.published_at', 'is', null).order('created_at', { ascending: false }),
+          supabase.from('stores').select(`${STORE_DISPLAY_FIELDS},parent_store_id`).not('published_at', 'is', null).order('name', { ascending: true }),
+        ]);
+        if (classesRes.error || !Array.isArray(classesRes.data) || storesRes.error || !Array.isArray(storesRes.data)) {
+          if (!silent) setLoadError(true);
+        } else {
+          setClasses(classesRes.data as ClassItem[]);
+          setSchools(storesRes.data as Store[]);
+          lastPublicFetch.current = Date.now();
+        }
+      } catch {
+        if (!silent) setLoadError(true);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    })();
+    publicFetch.current = request;
+    void request.finally(() => { if (publicFetch.current === request) publicFetch.current = null; });
+    return request;
   }, []);
 
   useEffect(() => {
@@ -204,7 +220,7 @@ function AppContent() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
-      if (document.visibilityState === 'visible') void fetchClasses(true);
+      if (document.visibilityState === 'visible' && Date.now() - lastPublicFetch.current > 5000) void fetchClasses(true);
     };
     const scheduleRefresh = () => {
       clearTimeout(timer);
@@ -967,7 +983,7 @@ function AppContent() {
 
       {memberFavorites.favoritesFailed && <p role="alert" className="mx-auto max-w-7xl px-4 text-sm text-rose-700">{t('student.favoriteError')}</p>}
       <LessonComparison lessons={distinctComparedLessons} covers={classSchoolCovers} onRemove={removeComparisonLesson} onSelectClass={handleSelectClass} />
-      <HowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
+      <DeferredHowItWorks onListSchool={openListing} onOpenSearch={handleOpenSearch} onJoin={user ? undefined : () => goTo('student-auth')} />
     </>
   );
 
@@ -1117,7 +1133,7 @@ function AppContent() {
         : <div className="mx-auto my-12 max-w-lg space-y-3 rounded-2xl border bg-white p-6">
           <p role="alert">{t('reviews.linkError')}</p>
           <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={closeReview}>{t('reviews.back')}</button>
-        </div>) : renderView()}</main>
+        </div>) : <Suspense fallback={<PanelLoading />}>{renderView()}</Suspense>}</main>
       {!reviewCode && view === 'browse' && browseMode === 'home' && !listingOpen && (
         <ClassRecommendations classes={classes} onOpenClass={handleSelectClass} onSelect={(category) => {
           clearFilters();
@@ -1127,7 +1143,9 @@ function AppContent() {
         }} />
       )}
       {!(view === 'dashboard' && isAdmin && !reviewCode) && <Footer />}
-      <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
+      {listingOpen && <Suspense fallback={<PanelLoading />}>
+        <StudioListingModal open={listingOpen} onClose={() => setListingOpen(false)} />
+      </Suspense>}
     </div>
   );
 }
@@ -1138,7 +1156,7 @@ function App() {
     || (import.meta.env.DEV && params.get('portal') === 'schools');
   if (!partnerPortal && params.has('school-partner-agreement')) {
     return <I18nProvider><CookieConsentProvider>
-      <SchoolPartnerAgreement />
+      <Suspense fallback={<PanelLoading />}><SchoolPartnerAgreement /></Suspense>
       <Footer forSchools />
     </CookieConsentProvider></I18nProvider>;
   }

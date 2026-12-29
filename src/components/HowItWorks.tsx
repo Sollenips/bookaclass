@@ -110,7 +110,7 @@ export function HowItWorks({ onListSchool, onOpenSearch, onJoin }: { onListSchoo
   const action = selected === 3 ? onJoin : selected === 0 || selected === 1 ? onOpenSearch : undefined;
 
   return (
-    <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 scroll-mt-20">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 scroll-mt-20">
       <div className="text-center mb-10">
         <h2 className="text-3xl font-extrabold text-stone-900 mb-2">{t('how.title')}</h2>
         <p className="text-stone-500">{t('how.subtitle')}</p>
