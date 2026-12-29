@@ -534,7 +534,6 @@ export function AdminDashboard({ onBack, onPublicationChanged, publicReviews }: 
           <summary className="cursor-pointer font-semibold text-teal-900">{trAdmin('Εγκρίσεις και επιπλέον επιλογές σχολών', 'Approvals and additional school options')}</summary>
           <StudiosTab
             groups={pendingSchoolGroups}
-            allGroups={schoolGroups}
             pendingLessons={pendingStudioLessons}
             approvingLessonKey={approvingClassId}
             onApproveLesson={approveStudioLesson}

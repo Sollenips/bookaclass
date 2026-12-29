@@ -13,7 +13,7 @@ import type { SchoolReview } from '@/lib/schoolReviews';
 import { AdminPhotoPreview } from '@/components/AdminPhotoPreview';
 import { adminClassGroups, nextPublicationWindowChange, publicationDate, recentPublishedClasses } from '@/lib/adminClassGroups';
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { nextSchoolRegistrationChange, recentSchoolRegistrations, schoolRegistrationTime, sortSchoolOwnerGroups, type SchoolOwnerSort } from '@/lib/adminRecentSchools';
+import { schoolRegistrationTime, sortSchoolOwnerGroups, type SchoolOwnerSort } from '@/lib/adminRecentSchools';
 
 export function ClassesTab({
   classes,
@@ -203,7 +203,6 @@ export function StudiosTab({
   groups,
   publishedGroups,
   publicReviews,
-  allGroups,
   pendingLessons,
   approvingLessonKey,
   onApproveLesson,
@@ -223,7 +222,6 @@ export function StudiosTab({
   groups: SchoolGroup[];
   publishedGroups: SchoolGroup[];
   publicReviews: SchoolReview[] | null;
-  allGroups: SchoolGroup[];
   pendingLessons: { group: SchoolGroup; lessons: Parameters<typeof publishStudioClass>[0][] }[];
   approvingLessonKey: string | null;
   onApproveLesson: (lesson: Parameters<typeof publishStudioClass>[0]) => void;
